@@ -1,113 +1,126 @@
 # CloudCut
 
-AI cloud architecture review board for the SSI Agent-A-Thon 2026. One Next.js app on Vercel, no external database.
+**SSI Agent-A-Thon 2026** — multi-agent architecture review board for **AWS** and **Azure**. One project brief becomes comparable variants, catalogue-backed cost bands, specialist reviews, critic-driven **designer rework**, and a ranked recommendation. One **Next.js** app on **Vercel**, no external database.
 
-## Phase 4 (current)
+| Surface | URL |
+|---------|-----|
+| Homepage | `/` |
+| Workspace (3D campus + intake) | `/app` |
+| Agents & architecture | `/architecture` |
+| Deep-dive doc | [`docs/agents-architecture.md`](docs/agents-architecture.md) |
 
-- React Three Fiber campus — **Kenney CC0 GLB** city (`public/models/campus/kenney/`), roads, vehicles; low-poly agents + event-driven movement
-- Asset map: `src/campus/kenney-models.ts` (per-department building models)
-- Avatars and status derive from workflow `events` (`derive-avatar-states.ts`, `locomotion.ts`); replay on completed review
-- Agent details panel (right column); header toggle **2D campus** when WebGL is unavailable or for testing
+**Repository:** [github.com/RehanAsifpk/CloudCut](https://github.com/RehanAsifpk/CloudCut)
 
-3D buildings by [Kenney](https://kenney.nl/assets/city-kit-commercial) (CC0), bundled for Vercel static hosting.
+---
 
-## Phase 3 (done)
+## What makes it different
 
-- SaaS homepage at `/` (sample architecture + pricing methodology); workspace at `/app` with **3D/Simple**, raw intake, **live handoff stream**, catalogue cost tools
-- Report tabs: Overview, Architecture, Cost, Reviews & Risks, Assumptions, Implementation Plan
-- Download JSON / Markdown; optional **Resume previous** in the same browser tab (not auto-loaded on `/app`)
+- **Eleven orchestrated agents** — requirements, logical design, provider designers, cost (tools only), review lenses, optimization critic, report composer.
+- **Chunked production API** — `POST /api/review/step` with workflow `state` in the browser; each step is a bounded serverless call (Fluid **300s**).
+- **Designer feedback loop** — critic can route to `design_revision`; variants are reworked, re-costed, and re-reviewed before the report.
+- **Pricing integrity** — the cost agent must call in-repo pricing tools; dollars are not invented in free text.
+- **Visible orchestration** — event stream drives a **3D campus** (WebGL) and handoff panel; **Simple** layout for low-end devices.
 
-## Phase 2 (done)
+Design-time guidance only — not a binding quote or compliance certification.
 
-- Multi-agent workflow in `src/orchestration/run-review.ts` (no 3D dependency)
-- Agent roles in `src/agents/*` with JSON schema validation + one repair attempt
-- AWS/Azure catalogues, deterministic pricing (`src/pricing/*`)
-- `POST /api/review` — returns ordered `events` + `report` (or clarification questions)
+---
 
-## Phase 1 (done)
-
-- Strict TypeScript + Zod contracts (`src/schemas`, `src/types`)
-- Server-side LLM client (OpenAI-compatible): LiteLLM at the event, OpenRouter locally
-- `GET /api/health` — configuration status without secrets
-
-## Setup
+## Quick start (local)
 
 ```bash
 cd cloudcut
 npm install
-cp .env.example .env.local
+npm run dev
 ```
 
-### OpenRouter (before the event)
+Open [http://localhost:3000](http://localhost:3000). Workspace: `/app`.
+
+Create `.env.local` with either **LiteLLM** (event) or **OpenRouter** (local dev):
 
 ```env
-LLM_BASE_URL=https://openrouter.ai/api/v1
-LLM_API_KEY=your_key
-LLM_MODEL=openai/gpt-4o-mini
-```
-
-### SSI LiteLLM (event)
-
-```env
+# Event / production (takes precedence when set)
 LITELLM_BASE_URL=
 LITELLM_API_KEY=
 LITELLM_MODEL=
+
+# Local OpenRouter example
+# LLM_BASE_URL=https://openrouter.ai/api/v1
+# LLM_API_KEY=
+# LLM_MODEL=openai/gpt-4o-mini
 ```
 
-When `LITELLM_*` is set, it takes precedence over `LLM_*`.
+**Optional performance (LiteLLM gateway with headroom):**
 
-For OpenRouter, set `LLM_MAX_CONCURRENCY=1` in `.env.local` to avoid 402 in-flight credit errors during multi-agent reviews. On a dedicated **LiteLLM** gateway, `LLM_MAX_CONCURRENCY=2` or `3` is usually safe and speeds up review passes when `REVIEW_CHUNK_MODE=all`.
+```env
+LLM_MAX_CONCURRENCY=4
+REVIEW_CHUNK_MODE=all
+DESIGN_CHUNK_MODE=all
+COST_ESTIMATOR_MAX_STEPS=10
+```
 
-Each workflow step shares the same wall clock locally and on Vercel (**285s** default, `REVIEW_STEP_BUDGET_MS` to override). API routes set `maxDuration = 300` and `vercel.json` sets `"fluid": true` so Hobby gets the **5-minute** limit (not legacy **60s**). On Vercel: **Settings → Functions → Fluid Compute ON**, redeploy, then confirm a fresh deployment (not an old one). By default, reviews run **one LLM lens per `/api/review/step`** (legacy 60s safety). Optional `REVIEW_CHUNK_MODE=all` runs all three lenses in one step (needs Fluid + a fast enough model). If a step fails with `STEP_TIME_BUDGET_EXCEEDED`, retry with the returned `state`.
+OpenRouter: keep `LLM_MAX_CONCURRENCY=1` to avoid 402 in-flight limits.
 
-### Why a full review can take ~8–12 minutes (production)
+---
 
-Each review is **many sequential HTTP calls** to `/api/review/step`, not one long job. Your logs showing ~13 calls over ~8 minutes are expected.
+## Deploy (Vercel Hobby)
 
-| Phase | Typical `/api/review/step` calls | What dominates time |
-|-------|----------------------------------|---------------------|
-| Requirements + logical | 2 | 1 LLM call each (~15–45s) |
-| AWS + Azure design | 2 | 1 LLM call each |
-| Finalize + cost | 2 | Cost agent **tool loop** (often **45–90s**) |
-| Reviews | 3 (default) or 1 (`REVIEW_CHUNK_MODE=all`) | Large JSON + 1 LLM per lens |
-| Critic + compose | 2 | 1 LLM each |
-| **Designer rework** (if triggered) | +1 per variant, then **+4** (cost + 3 reviews + critic) | Can add **several minutes** |
+1. Connect the GitHub repo; root directory = `cloudcut` if the monorepo layout applies.
+2. **Settings → Functions → Fluid Compute → ON** (required for long agent steps).
+3. Set environment variables: `LITELLM_*` (and optional tuning vars above).
+4. Redeploy after any env change.
+5. Confirm a fresh deployment URL (not an old preview).
+6. `GET /api/health` — checks LLM config, `maxConcurrency`, `review.chunkMode`, `design.chunkMode` (no secrets).
 
-**Safe speed-ups (env on Vercel):**
+`vercel.json` sets `"fluid": true` and `maxDuration: 300` on `app/api/**/*.ts`.
 
-| Variable | Value (example) | Saves |
-|----------|-----------------|--------|
-| `LLM_MAX_CONCURRENCY` | `4` | Parallel lenses / designers |
-| `REVIEW_CHUNK_MODE` | `all` | 2 fewer HTTP calls per review pass |
-| `DESIGN_CHUNK_MODE` | `all` | AWS+Azure in **one** design step (needs concurrency ≥ 2) |
-| `COST_ESTIMATOR_MAX_STEPS` | `10` (optional) | Shorter cost step; still runs `price_variant` via tools |
+---
 
-Also: **faster model** (`LITELLM_MODEL`), **one cloud** when comparing both is not needed, **Fluid Compute ON**. Variant **finalize** is now folded into the last design step automatically (one less HTTP call for everyone). Check `/api/health` for `review.chunkMode`, `design.chunkMode`, `cost.estimatorMaxSteps`.
+## Production review flow
 
-**Do not disable** reviewer lenses or designer rework for demo integrity unless you accept weaker reports.
+The UI calls **`POST /api/review/step`** in a loop (`lib/chunked-review-client.ts`). The client holds **`state`** between calls.
+
+Typical step sequence:
+
+`requirements` → `logical` → `design_provider` → `cost` → `reviews` → `critic` → (`design_revision` → `cost` → `reviews` → `critic`)\* → optional `revision_round` → `compose`
+
+\* Up to two critic-driven rework cycles.
+
+**Note:** Variant finalize runs at the end of the last design step (no separate HTTP hop). With `DESIGN_CHUNK_MODE=all`, AWS and Azure design in one step when concurrency allows.
+
+**One-shot API** (local bench / integration): `POST /api/review` or `POST /api/review/stream`.
+
+### Time budget
+
+Default per-step wall clock: **285s** (`REVIEW_STEP_BUDGET_MS`). If a step returns `STEP_TIME_BUDGET_EXCEEDED`, retry the **same** request body including `state`.
+
+A full dual-cloud review is often **~8–12 minutes** wall time (many LLM calls). Tunable env vars above and a faster model reduce round-trips and parallelize lenses/designers.
+
+---
+
+## Workspace behavior
+
+- **`/app` opens on setup** with a new session — it does not auto-load a previous completed review.
+- If this browser tab still has a saved session, an amber bar offers **Resume previous** or **Dismiss**.
+- **`New review`** clears the tab snapshot and starts fresh.
+
+---
 
 ## Commands
 
-| Command        | Purpose              |
-|----------------|----------------------|
-| `npm run dev`  | Local dev server — open http://localhost:3000 |
-| `npm run build`| Production build     |
-| `npm run lint` | ESLint               |
-| `npm test`     | Vitest (schemas/LLM) |
+| Command | Purpose |
+|---------|---------|
+| `npm run dev` | Dev server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest (138+ tests) |
 
-## Health check
+### Health
 
 ```bash
 curl http://localhost:3000/api/health
 ```
 
-## Production workflow (Vercel)
-
-The UI runs reviews as **chunked steps**: `POST /api/review/step` with `{ request, state }`. The browser keeps `state` between calls (no database). Each step is a separate serverless function (up to **300s** `maxDuration` on Hobby). Steps: requirements → logical → design per provider → finalize → cost → reviews → critic → optional revision rounds → compose.
-
-For a full review in one HTTP call (local bench), use `POST /api/review` or `/api/review/stream`.
-
-## Start a review (requires LLM env)
+### Example review (single HTTP call)
 
 ```bash
 curl -X POST http://localhost:3000/api/review \
@@ -115,9 +128,27 @@ curl -X POST http://localhost:3000/api/review \
   -d "{\"projectDescription\":\"Job processing API with queue, workers, PostgreSQL, and email alerts. 5000 job runs per month, 10000 MAU, US region, $300/mo budget.\",\"providers\":[\"aws\",\"azure\"],\"constraints\":{\"monthlyBudgetUsd\":300,\"preferredRegions\":[\"us-east-1\",\"eastus\"],\"complianceRequirements\":[]},\"skipClarification\":true}"
 ```
 
-Response includes `events[]` (drives the 3D campus) and `report` when `status` is `completed`.
-If `status` is `needs_clarification`, resubmit with `clarificationAnswers` or `skipClarification: true`.
+Returns `events[]` (campus) and `report` when `status` is `completed`. Use `skipClarification: true` or answer `clarificationQuestions` on follow-up.
+
+---
 
 ## Project layout
 
-See `CloudCut_Cursor_Handoff_Specification.md` in the parent folder for the full product spec and later phases.
+| Path | Role |
+|------|------|
+| `app/` | Routes, API (`review`, `review/step`, `health`) |
+| `components/` | Workspace, campus, marketing, report UI |
+| `src/orchestration/` | Step machine (`execute-review-workflow-step.ts`) |
+| `src/agents/` | Agent implementations |
+| `src/pricing/` | AWS/Azure catalogues and tools |
+| `src/campus/` | 3D campus, locomotion, events |
+| `docs/agents-architecture.md` | Mermaid diagrams + step table |
+| `tests/` | Vitest suites |
+
+3D building assets: [Kenney City Kit Commercial](https://kenney.nl/assets/city-kit-commercial) (CC0), under `public/models/campus/kenney/`.
+
+---
+
+## License & attribution
+
+Built for SSI Agent-A-Thon 2026. Kenney assets CC0 as noted above.
