@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CloudCut — Pitch deck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #0b3d6d;
+        --navy-deep: #062a4d;
+        --amber: #d97706;
+        --amber-soft: #fffbeb;
+        --slate: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --bg: #f4f6f9;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        font-family: "DM Sans", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--slate);
+      }
+      .deck {
+        height: 100%;
+        width: 100%;
+        position: relative;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.75rem, 5vw, 4.5rem);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(24px);
+        transition:
+          opacity 0.45s ease,
+          transform 0.45s ease,
+          visibility 0.45s;
+        background: linear-gradient(165deg, #f8fafc 0%, #eef2f7 55%, #e8eef5 100%);
+      }
+      .slide.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(0);
+      }
+      .slide--hero {
+        background: linear-gradient(145deg, var(--navy-deep) 0%, var(--navy) 50%, #0e4a82 100%);
+        color: #f8fafc;
+      }
+      .slide--hero h1,
+      .slide--hero h2 {
+        color: #fff;
+      }
+      .slide--hero p,
+      .slide--hero .lead {
+        color: #cbd5e1;
+      }
+      .slide--accent {
+        background: linear-gradient(160deg, var(--amber-soft) 0%, #f8fafc 45%, #f1f5f9 100%);
+        border-left: 6px solid var(--amber);
+      }
+      .badge {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.15);
+        color: #e2e8f0;
+        margin-bottom: 1rem;
+      }
+      .slide:not(.slide--hero) .badge {
+        background: var(--navy);
+        color: #fff;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.25rem);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin-bottom: 0.5rem;
+        color: var(--navy);
+      }
+      h2 {
+        font-size: clamp(1.35rem, 3vw, 1.85rem);
+        font-weight: 700;
+        color: var(--navy);
+        margin-bottom: 0.75rem;
+        letter-spacing: -0.02em;
+      }
+      .lead {
+        font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+        line-height: 1.45;
+        max-width: 42rem;
+        margin-bottom: 1rem;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        max-width: 52rem;
+      }
+      ul li {
+        position: relative;
+        padding-left: 1.35rem;
+        margin: 0.55rem 0;
+        font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+        line-height: 1.45;
+      }
+      ul li::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.55em;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--navy);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.25rem;
+        max-width: 56rem;
+        margin-top: 0.5rem;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 1.15rem 1.35rem;
+        box-shadow: 0 2px 8px rgb(15 23 42 / 0.05);
+      }
+      .card h3 {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin-bottom: 0.5rem;
+      }
+      .card p,
+      .card ul li {
+        font-size: 0.95rem;
+      }
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        max-width: 58rem;
+        margin: 0.75rem 0;
+      }
+      .flow span {
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.45rem 0.7rem;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid var(--border);
+        color: var(--navy);
+      }
+      .flow .arr {
+        color: var(--muted);
+        border: none;
+        background: none;
+        padding: 0 0.15rem;
+      }
+      .flow .loop {
+        border-color: var(--amber);
+        background: var(--amber-soft);
+        color: #92400e;
+      }
+      table {
+        width: 100%;
+        max-width: 52rem;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.55rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .chrome {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.65rem 1.25rem;
+        background: rgb(255 255 255 / 0.92);
+        border-top: 1px solid var(--border);
+        backdrop-filter: blur(8px);
+        font-size: 0.8rem;
+        z-index: 10;
+      }
+      .chrome button {
+        font: inherit;
+        font-weight: 600;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--navy);
+        cursor: pointer;
+      }
+      .chrome button:hover {
+        background: #f1f5f9;
+      }
+      .chrome button.primary {
+        background: var(--navy);
+        color: #fff;
+        border-color: var(--navy);
+      }
+      .progress {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .kbd {
+        font-size: 0.7rem;
+        padding: 0.15rem 0.4rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: #f8fafc;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .slide {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="deck" id="deck" aria-live="polite">
+      <section class="slide slide--hero active" data-title="Title">
+        <span class="badge">SSI Agent-A-Thon 2026</span>
+        <h1>CloudCut</h1>
+        <p class="lead">
+          Compare <strong style="color: #fff">AWS</strong> and
+          <strong style="color: #fff">Azure</strong> architectures from one project brief.
+        </p>
+        <p class="lead" style="font-size: 1.05rem">
+          Multi-agent review · catalogue-backed costs · live 3D orchestration
+        </p>
+        <p class="muted" style="margin-top: 1.5rem; color: #94a3b8">
+          Design-time guidance — not a binding quote
+        </p>
+      </section>
+
+      <section class="slide" data-title="Problem">
+        <span class="badge">Context</span>
+        <h2>The problem</h2>
+        <ul>
+          <li>Teams need a <strong>defensible first pass</strong> before deep cloud framework work.</li>
+          <li>Comparing <strong>two providers</strong> from the same brief is painful and inconsistent.</li>
+          <li>LLM cost estimates are often <strong>invented</strong>, with no review trail.</li>
+        </ul>
+        <p class="muted" style="margin-top: 1rem">
+          For pre-sales, architects, and delivery teams on AWS, Azure, or both.
+        </p>
+      </section>
+
+      <section class="slide" data-title="Solution">
+        <span class="badge">Product</span>
+        <h2>What CloudCut does</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Input</h3>
+            <ul>
+              <li>Plain-language workload brief</li>
+              <li>Budget, regions, compliance hints</li>
+              <li>Optional clarifications</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Output</h3>
+            <ul>
+              <li>Comparable AWS / Azure variants</li>
+              <li>Monthly cost low / expected / high</li>
+              <li>Findings + ranked recommendation</li>
+              <li>JSON / Markdown export</li>
+            </ul>
+          </div>
+        </div>
+        <p class="muted" style="margin-top: 1rem">Next.js on Vercel · no external database</p>
+      </section>
+
+      <section class="slide" data-title="Agents">
+        <span class="badge">Agents</span>
+        <h2>Eleven specialized agents</h2>
+        <div class="flow">
+          <span>Brief</span><span class="arr">→</span>
+          <span>Requirements</span><span class="arr">→</span>
+          <span>Logical design</span><span class="arr">→</span>
+          <span>Cloud variants</span><span class="arr">→</span>
+          <span>Costing</span><span class="arr">→</span>
+          <span>Review</span><span class="arr">→</span>
+          <span>Critic</span><span class="arr">→</span>
+          <span>Report</span>
+        </div>
+        <p class="lead" style="font-size: 1rem; margin-top: 1rem">
+          Each box is one orchestrated <code>POST /api/review/step</code> (chunked, up to 300s with Fluid).
+        </p>
+      </section>
+
+      <section class="slide slide--accent" data-title="Feedback loop">
+        <span class="badge">Differentiator</span>
+        <h2>Designer feedback loop</h2>
+        <ul>
+          <li>Optimization <strong>Critic</strong> can send work to <code>design_revision</code>.</li>
+          <li><strong>AWS / Azure Designers</strong> rework variants from findings.</li>
+          <li>Pipeline <strong>re-enters at Cloud variants</strong> → re-cost → re-review.</li>
+          <li>Up to <strong>2 rounds</strong>, then optional catalogue patch → final report.</li>
+        </ul>
+        <div class="flow" style="margin-top: 1.25rem">
+          <span class="loop">Critic ↓</span>
+          <span class="loop">Designer rework</span>
+          <span class="loop">↑ Cloud variants</span>
+          <span class="arr">→</span>
+          <span>Cost</span>
+          <span class="arr">→</span>
+          <span>Review</span>
+          <span class="arr">→</span>
+          <span>Critic</span>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Campus">
+        <span class="badge">Experience</span>
+        <h2>Orchestration you can watch</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>3D campus</h3>
+            <ul>
+              <li>Buildings = agent departments</li>
+              <li>Avatars follow handoffs</li>
+              <li>Live cost & variant overlays</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Session log</h3>
+            <ul>
+              <li>Handoffs & pricing tool calls</li>
+              <li>Same events as API response</li>
+              <li>Simple 2D layout fallback</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" data-title="Pricing">
+        <span class="badge">Integrity</span>
+        <h2>Pricing you can defend</h2>
+        <ul>
+          <li>Cost Estimator <strong>must</strong> call in-repo pricing tools — no invented dollars.</li>
+          <li>AWS / Azure rate snapshots bundled in the repository.</li>
+          <li>Zod validation + repair on every agent JSON payload.</li>
+        </ul>
+      </section>
+
+      <section class="slide" data-title="Stack">
+        <span class="badge">Stack</span>
+        <h2>Architecture</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Tech</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>UI</td>
+              <td>Next.js, React Three Fiber campus, chunked client</td>
+            </tr>
+            <tr>
+              <td>API</td>
+              <td><code>/api/review/step</code>, workflow state in browser</td>
+            </tr>
+            <tr>
+              <td>Agents</td>
+              <td>LiteLLM gateway, 11 roles in <code>src/agents</code></td>
+            </tr>
+            <tr>
+              <td>Quality</td>
+              <td>138+ Vitest tests, Fluid Compute on Vercel</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="slide" data-title="Try it">
+        <span class="badge">Demo</span>
+        <h2>Try CloudCut</h2>
+        <table>
+          <tbody>
+            <tr>
+              <td>Home</td>
+              <td><code>/</code></td>
+            </tr>
+            <tr>
+              <td>Workspace</td>
+              <td><code>/app</code></td>
+            </tr>
+            <tr>
+              <td>Architecture</td>
+              <td><code>/architecture</code></td>
+            </tr>
+            <tr>
+              <td>Docs</td>
+              <td><code>docs/agents-architecture.md</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="lead" style="font-size: 1rem; margin-top: 1.25rem">
+          GitHub: <strong>github.com/RehanAsifpk/CloudCut</strong>
+        </p>
+      </section>
+
+      <section class="slide slide--hero" data-title="Thanks">
+        <h1>Thank you</h1>
+        <p class="lead">Run a review at <strong style="color: #fff">/app</strong> — questions welcome.</p>
+        <p class="muted" style="color: #94a3b8; margin-top: 2rem">SSI · Agent-A-Thon 2026</p>
+      </section>
+    </div>
+
+    <div class="chrome">
+      <span class="progress" id="progress">1 / 10</span>
+      <span class="muted"
+        ><span class="kbd">←</span> <span class="kbd">→</span> or click</span
+      >
+      <div>
+        <button type="button" id="prev" aria-label="Previous slide">Back</button>
+        <button type="button" id="next" class="primary" aria-label="Next slide">Next</button>
+      </div>
+    </div>
+
+    <script>
+      const slides = [...document.querySelectorAll(".slide")];
+      let idx = 0;
+
+      function show(i) {
+        idx = Math.max(0, Math.min(i, slides.length - 1));
+        slides.forEach((s, n) => s.classList.toggle("active", n === idx));
+        document.getElementById("progress").textContent =
+          idx + 1 + " / " + slides.length + " · " + (slides[idx].dataset.title || "");
+      }
+
+      document.getElementById("next").addEventListener("click", () => show(idx + 1));
+      document.getElementById("prev").addEventListener("click", () => show(idx - 1));
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          show(idx + 1);
+        }
+        if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          show(idx - 1);
+        }
+        if (e.key === "Home") show(0);
+        if (e.key === "End") show(slides.length - 1);
+      });
+    </script>
+  </body>
+</html>

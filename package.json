@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "slides:pptx": "npx --yes @marp-team/marp-cli docs/slides/cloudcut-pitch.md --pptx --allow-local-files -o docs/slides/CloudCut-Pitch.pptx",
     "test": "vitest run",
     "test:watch": "vitest"
   },

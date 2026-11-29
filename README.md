@@ -8,6 +8,7 @@
 | Workspace (3D campus + intake) | `/app` |
 | Agents & architecture | `/architecture` |
 | Deep-dive doc | [`docs/agents-architecture.md`](docs/agents-architecture.md) |
+| **Pitch deck (PPTX)** | [`docs/slides/CloudCut-Pitch.pptx`](docs/slides/CloudCut-Pitch.pptx) |
 
 **Repository:** [github.com/RehanAsifpk/CloudCut](https://github.com/RehanAsifpk/CloudCut)
 
