@@ -58,7 +58,7 @@ When `LITELLM_*` is set, it takes precedence over `LLM_*`.
 
 For OpenRouter, set `LLM_MAX_CONCURRENCY=1` in `.env.local` to avoid 402 in-flight credit errors during multi-agent reviews.
 
-Each workflow step shares the same wall clock locally and on Vercel (**285s** default, `REVIEW_STEP_BUDGET_MS` to override). API routes set `maxDuration = 300` to match the hackathon guide and Vercel Hobby (Fluid compute). If a step fails with `STEP_TIME_BUDGET_EXCEEDED`, retry with the returned `state`.
+Each workflow step shares the same wall clock locally and on Vercel (**285s** default, `REVIEW_STEP_BUDGET_MS` to override). API routes set `maxDuration = 300` and `vercel.json` sets `"fluid": true` so Hobby gets the **5-minute** limit (not legacy **60s**). On Vercel: **Settings → Functions → Fluid Compute ON**, redeploy, then confirm a fresh deployment (not an old one). Reviews run **one LLM lens per `/api/review/step`** so each call fits under 60s even without Fluid. If a step fails with `STEP_TIME_BUDGET_EXCEEDED`, retry with the returned `state`.
 
 ## Commands
 

@@ -20,7 +20,13 @@ import { variantServiceFacts } from "@/src/providers/load-catalogue";
 import { buildFallbackReviewFindings } from "./fallback-review-findings";
 import { REVIEW_RUBRIC, SYSTEM_GUARDRAILS } from "./prompts/common";
 
-type ReviewLens = "performance" | "security_reliability" | "reliability";
+export type ReviewLens = "performance" | "security_reliability" | "reliability";
+
+export const REVIEW_LENS_ORDER: ReviewLens[] = [
+  "performance",
+  "security_reliability",
+  "reliability",
+];
 
 const LENS_GUIDANCE: Record<ReviewLens, string> = {
   performance:
@@ -164,6 +170,16 @@ function mergeFindingMaps(
     out.set(id, merged);
   }
   return out;
+}
+
+/** One LLM review pass (performance, security, or reliability) for all variants. */
+export async function runReviewLensBatch(input: {
+  lens: ReviewLens;
+  variants: ArchitectureVariant[];
+  requirements: RequirementsModel;
+  costs: CostEstimate[];
+}): Promise<Map<string, ReviewFinding[]>> {
+  return runLensBatch(input.lens, input.variants, input.requirements, input.costs);
 }
 
 /** Runs parallel performance, security, and reliability LLM review passes. */

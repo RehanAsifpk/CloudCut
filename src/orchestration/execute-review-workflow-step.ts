@@ -1,6 +1,10 @@
 import { runOptimizationCritic, type CriticResult } from "@/src/agents/optimization-critic";
 import { runCombinedReviewer } from "@/src/agents/combined-reviewer";
-import { runSpecializedReviewBoard } from "@/src/agents/specialized-reviewers";
+import {
+  REVIEW_LENS_ORDER,
+  runReviewLensBatch,
+  type ReviewLens,
+} from "@/src/agents/specialized-reviewers";
 import { attachCriticFindingsToVariants } from "@/src/orchestration/attach-critic-findings";
 import { runProviderDesigner } from "@/src/agents/provider-designer";
 import { runReportComposer } from "@/src/agents/report-composer";
@@ -41,7 +45,7 @@ import {
 import { findingTopicKey } from "@/lib/dedupe-findings";
 import { estimateVariantCost } from "@/src/pricing/estimate-for-variant";
 import { finalArchitectureReportSchema } from "@/src/schemas";
-import type { FinalArchitectureReport, ReviewRequest } from "@/src/types";
+import type { FinalArchitectureReport, ReviewFinding, ReviewRequest } from "@/src/types";
 import { pickRecommendedVariant } from "@/lib/pick-recommended-variant";
 import { buildWorkloadInterpretation } from "@/lib/workload-interpretation";
 import { reconcileRequirementsWithBrief } from "@/lib/workload-reconcile";
@@ -522,6 +526,56 @@ async function stepCost(state: ReviewWorkflowState, rt: WorkflowRuntime): Promis
   };
 }
 
+function lensAgentMeta(lens: ReviewLens): {
+  agentId: AgentId;
+  title: string;
+  message: string;
+} {
+  switch (lens) {
+    case "performance":
+      return {
+        agentId: "performance_reviewer",
+        title: "Reviewing performance",
+        message: "Assessing scalability and latency risks.",
+      };
+    case "security_reliability":
+      return {
+        agentId: "security_reviewer",
+        title: "Reviewing security",
+        message: "Assessing identity, exposure, and data handling.",
+      };
+    case "reliability":
+      return {
+        agentId: "security_reviewer",
+        title: "Reviewing reliability",
+        message: "Assessing resilience, recovery, and batch semantics.",
+      };
+    default:
+      return { agentId: "performance_reviewer", title: "Reviewing", message: "" };
+  }
+}
+
+function mergeLensReviews(
+  accumulated: Record<string, ReviewFinding[]>,
+  lensMap: Map<string, ReviewFinding[]>,
+): Record<string, ReviewFinding[]> {
+  const next = { ...accumulated };
+  for (const [variantId, findings] of lensMap.entries()) {
+    const seen = new Set((next[variantId] ?? []).map((f) => `${f.reviewer}:${f.title}`));
+    const merged = [...(next[variantId] ?? [])];
+    for (const f of findings) {
+      const key = `${f.reviewer}:${f.title}`;
+      if (seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      merged.push(f);
+    }
+    next[variantId] = merged;
+  }
+  return next;
+}
+
 async function stepReviews(
   state: ReviewWorkflowState,
   rt: WorkflowRuntime,
@@ -532,55 +586,87 @@ async function stepReviews(
     return { status: "failed", state, error: "Missing bundles for review." };
   }
 
-  rt.emitOrchestratorVisit(
-    AGENT_BUILDINGS.performance_reviewer,
-    "Visiting Quality & Risk Center",
-    "Observing parallel performance and security reviews.",
-  );
-  rt.emitAgentStart("performance_reviewer", "Reviewing performance", "Assessing scalability and latency risks.");
-  rt.emitAgentStart(
-    "security_reviewer",
-    "Reviewing security & reliability",
-    "Assessing identity, exposure, and resilience.",
-  );
-  assertStepTime();
+  const pending =
+    state.pendingReviewLenses === undefined ? [...REVIEW_LENS_ORDER] : state.pendingReviewLenses;
+  const accumulated = state.accumulatedLensReviews ?? {};
 
-  const reviewMap = await runSpecializedReviewBoard({
-    variants: state.bundles.map((b) => b.architecture),
-    requirements,
-    costs: state.bundles.map((b) => b.cost),
-  });
+  if (pending.length > 0) {
+    const lens = pending[0]!;
+    const meta = lensAgentMeta(lens);
 
-  const bundles = state.bundles.map((bundle) => {
-    const perfSec = reviewMap.get(bundle.architecture.id) ?? [];
-    const reliability = [
-      ...buildReliabilityReviewFindings(bundle.architecture, requirements),
-      ...buildCoverageGapFindings(bundle.architecture, requirements),
-      ...buildModelingReviewFindings(bundle.architecture, bundle.cost, requirements),
-    ];
-    return { ...bundle, findings: [...bundle.findings, ...perfSec, ...reliability] };
-  });
+    if (pending.length === REVIEW_LENS_ORDER.length) {
+      rt.emitOrchestratorVisit(
+        AGENT_BUILDINGS.performance_reviewer,
+        "Visiting Quality & Risk Center",
+        "Running specialized reviews one lens per request.",
+      );
+    }
 
-  rt.emitAgentDone("performance_reviewer", "Performance review complete", "Documented scalability findings.");
-  rt.emitAgentDone("security_reviewer", "Security review complete", "Documented security and reliability findings.");
-  rt.emit({
-    type: "reviews_completed",
-    agentId: "performance_reviewer",
-    agentName: AGENT_NAMES.performance_reviewer,
-    buildingId: AGENT_BUILDINGS.performance_reviewer,
-    title: "Reviews complete",
-    message: "Performance and security reviews finished.",
-    data: {
-      findings: findingCountsForEvent(
-        bundles.map((b) => ({ variantId: b.architecture.id, findings: b.findings })),
-      ),
-    },
-  });
+    rt.emitAgentStart(meta.agentId, meta.title, meta.message);
+    assertStepTime();
 
-  return {
-    status: "continue",
-    state: { ...state, bundles, nextStep: "critic" },
-  };
+    const lensMap = await runReviewLensBatch({
+      lens,
+      variants: state.bundles.map((b) => b.architecture),
+      requirements,
+      costs: state.bundles.map((b) => b.cost),
+    });
+
+    const nextAccumulated = mergeLensReviews(accumulated, lensMap);
+    const remaining = pending.slice(1);
+
+    rt.emitAgentDone(meta.agentId, `${meta.title} complete`, "Lens pass finished.");
+
+    if (remaining.length > 0) {
+      return {
+        status: "continue",
+        state: {
+          ...state,
+          pendingReviewLenses: remaining,
+          accumulatedLensReviews: nextAccumulated,
+          nextStep: "reviews",
+        },
+      };
+    }
+
+    const reviewMap = new Map(Object.entries(nextAccumulated));
+    const bundles = state.bundles.map((bundle) => {
+      const perfSec = reviewMap.get(bundle.architecture.id) ?? [];
+      const reliability = [
+        ...buildReliabilityReviewFindings(bundle.architecture, requirements),
+        ...buildCoverageGapFindings(bundle.architecture, requirements),
+        ...buildModelingReviewFindings(bundle.architecture, bundle.cost, requirements),
+      ];
+      return { ...bundle, findings: [...bundle.findings, ...perfSec, ...reliability] };
+    });
+
+    rt.emit({
+      type: "reviews_completed",
+      agentId: "performance_reviewer",
+      agentName: AGENT_NAMES.performance_reviewer,
+      buildingId: AGENT_BUILDINGS.performance_reviewer,
+      title: "Reviews complete",
+      message: "Performance, security, and reliability reviews finished.",
+      data: {
+        findings: findingCountsForEvent(
+          bundles.map((b) => ({ variantId: b.architecture.id, findings: b.findings })),
+        ),
+      },
+    });
+
+    return {
+      status: "continue",
+      state: {
+        ...state,
+        bundles,
+        pendingReviewLenses: undefined,
+        accumulatedLensReviews: undefined,
+        nextStep: "critic",
+      },
+    };
+  }
+
+  return { status: "failed", state, error: "Reviews step had no pending lenses." };
 }
 
 async function stepCritic(

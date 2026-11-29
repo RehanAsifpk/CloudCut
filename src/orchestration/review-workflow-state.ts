@@ -76,6 +76,11 @@ export const reviewWorkflowStateSchema = z.object({
     }),
   ),
   revisionCount: z.number().int().nonnegative(),
+  /** One LLM lens per `reviews` step when avoiding long single invocations (e.g. 60s hobby cap). */
+  pendingReviewLenses: z
+    .array(z.enum(["performance", "security_reliability", "reliability"]))
+    .optional(),
+  accumulatedLensReviews: z.record(z.string(), z.array(reviewFindingSchema)).optional(),
 });
 
 export type ReviewWorkflowState = z.infer<typeof reviewWorkflowStateSchema>;
