@@ -27,9 +27,9 @@ const CRITIC_SHAPE = `{
   "targetVariantIds": ["<variant id>"]
 }`;
 
-const REVISABLE_FIXES = `Automated revisions can: add a durable queue with dead-lettering in front of workers; configure dead-letter/retry on an existing queue;
-configure worker retry and queue-depth autoscaling; add a managed secrets store; add monitoring/alerting; enable database multi-AZ/zone redundancy;
-downsize an over-provisioned SKU to the cost-conscious tier. Request a revision only for issues one of these fixes addresses.`;
+const REVISABLE_FIXES = `When needsRevision is true, the AWS/Azure Designer agents rework targeted variants with your findings (full catalogue-aware redesign), then costing and review repeat.
+A smaller catalogue patch step can still run afterward for queue/DLQ/secrets/monitoring/multi-AZ tweaks.
+Request revision when findings need a service change, sizing fix, or missing tier — not for vague advice the report can carry as an open risk.`;
 
 type CriticInput = {
   requirements: RequirementsModel;

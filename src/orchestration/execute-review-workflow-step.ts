@@ -3,10 +3,16 @@ import { runCombinedReviewer } from "@/src/agents/combined-reviewer";
 import {
   REVIEW_LENS_ORDER,
   runReviewLensBatch,
+  runSpecializedReviewBoard,
   type ReviewLens,
 } from "@/src/agents/specialized-reviewers";
+import { parseDesignChunkMode } from "@/lib/design-chunk-mode";
+import { parseReviewChunkMode } from "@/lib/review-chunk-mode";
 import { attachCriticFindingsToVariants } from "@/src/orchestration/attach-critic-findings";
-import { runProviderDesigner } from "@/src/agents/provider-designer";
+import {
+  runProviderDesigner,
+  runProviderDesignerRevision,
+} from "@/src/agents/provider-designer";
 import { runReportComposer } from "@/src/agents/report-composer";
 import { runRequirementsAnalyst } from "@/src/agents/requirements-analyst";
 import { runSolutionArchitect } from "@/src/agents/solution-architect";
@@ -45,7 +51,12 @@ import {
 import { findingTopicKey } from "@/lib/dedupe-findings";
 import { estimateVariantCost } from "@/src/pricing/estimate-for-variant";
 import { finalArchitectureReportSchema } from "@/src/schemas";
-import type { FinalArchitectureReport, ReviewFinding, ReviewRequest } from "@/src/types";
+import type {
+  ArchitectureVariant,
+  FinalArchitectureReport,
+  ReviewFinding,
+  ReviewRequest,
+} from "@/src/types";
 import { pickRecommendedVariant } from "@/lib/pick-recommended-variant";
 import { buildWorkloadInterpretation } from "@/lib/workload-interpretation";
 import { reconcileRequirementsWithBrief } from "@/lib/workload-reconcile";
@@ -194,6 +205,8 @@ async function runStep(
       return stepLogical(state, rt, assertStepTime);
     case "design_provider":
       return stepDesignProvider(state, rt, assertStepTime);
+    case "design_revision":
+      return stepDesignRevision(state, rt, assertStepTime);
     case "finalize_variants":
       return stepFinalizeVariants(state, rt);
     case "cost":
@@ -360,6 +373,77 @@ async function stepLogical(
   };
 }
 
+type Provider = ReviewWorkflowState["allowedProviders"][number];
+
+async function runProviderDesignStep(
+  provider: Provider,
+  requirements: NonNullable<ReviewWorkflowState["requirements"]>,
+  logical: NonNullable<ReviewWorkflowState["logical"]>,
+  rt: WorkflowRuntime,
+): Promise<{ variants: ArchitectureVariant[]; failure?: string }> {
+  const designerId: AgentId = provider === "aws" ? "aws_designer" : "azure_designer";
+  rt.emitAgentStart(
+    designerId,
+    `Designing ${provider.toUpperCase()} variants`,
+    "Mapping logical components to catalogue services.",
+  );
+  try {
+    const designed = await runProviderDesigner(provider, requirements, logical);
+    rt.emitAgentDone(
+      designerId,
+      `${provider.toUpperCase()} variants ready`,
+      `Generated ${designed.length} variant(s).`,
+    );
+    return { variants: designed };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Provider design failed";
+    rt.emit({
+      type: "agent_failed",
+      agentId: designerId,
+      agentName: AGENT_NAMES[designerId],
+      buildingId: AGENT_BUILDINGS[designerId],
+      status: "failed",
+      title: `${provider.toUpperCase()} design failed`,
+      message: msg,
+    });
+    return { variants: [], failure: `${provider}: ${msg}` };
+  }
+}
+
+function continueAfterDesign(
+  state: ReviewWorkflowState,
+  rt: WorkflowRuntime,
+  variants: ReviewWorkflowState["variants"],
+  providerFailures: string[],
+  pendingProviders: Provider[],
+  warning?: string,
+): StepResult {
+  if (pendingProviders.length > 0) {
+    return {
+      status: "continue",
+      state: {
+        ...state,
+        variants,
+        providerFailures,
+        pendingProviders,
+        nextStep: "design_provider",
+      },
+      warning,
+    };
+  }
+
+  if (variants.length === 0) {
+    return {
+      status: "failed",
+      state: { ...state, variants, providerFailures, pendingProviders },
+      error: providerFailures.join("; ") || "No architecture variants were generated.",
+    };
+  }
+
+  const finalized = stepFinalizeVariants({ ...state, variants, providerFailures, pendingProviders }, rt);
+  return { ...finalized, warning: warning ?? finalized.warning };
+}
+
 async function stepDesignProvider(
   state: ReviewWorkflowState,
   rt: WorkflowRuntime,
@@ -372,68 +456,47 @@ async function stepDesignProvider(
   }
 
   const queue = [...state.pendingProviders];
-  const provider = queue.shift();
-  if (!provider) {
+  if (queue.length === 0) {
     return { status: "failed", state, error: "No provider left in design queue." };
   }
 
-  const designerId: AgentId = provider === "aws" ? "aws_designer" : "azure_designer";
-  rt.emitAgentStart(
-    designerId,
-    `Designing ${provider.toUpperCase()} variants`,
-    "Mapping logical components to catalogue services.",
-  );
+  const designChunkMode = parseDesignChunkMode();
+  const runInParallel =
+    designChunkMode === "all" && queue.length === state.allowedProviders.length;
+
   assertStepTime();
 
   const providerFailures = [...state.providerFailures];
   let variants = [...state.variants];
+  let remaining: Provider[] = queue;
 
-  try {
-    const designed = await runProviderDesigner(provider, requirements, logical);
-    variants.push(...designed);
-    rt.emitAgentDone(
-      designerId,
-      `${provider.toUpperCase()} variants ready`,
-      `Generated ${designed.length} variant(s).`,
+  if (runInParallel) {
+    const results = await Promise.all(
+      queue.map((provider) => runProviderDesignStep(provider, requirements, logical, rt)),
     );
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Provider design failed";
-    providerFailures.push(`${provider}: ${msg}`);
-    rt.emit({
-      type: "agent_failed",
-      agentId: designerId,
-      agentName: AGENT_NAMES[designerId],
-      buildingId: AGENT_BUILDINGS[designerId],
-      status: "failed",
-      title: `${provider.toUpperCase()} design failed`,
-      message: msg,
-    });
+    for (const result of results) {
+      variants.push(...result.variants);
+      if (result.failure) {
+        providerFailures.push(result.failure);
+      }
+    }
+    remaining = [];
+  } else {
+    const provider = queue.shift()!;
+    const result = await runProviderDesignStep(provider, requirements, logical, rt);
+    variants.push(...result.variants);
+    if (result.failure) {
+      providerFailures.push(result.failure);
+    }
+    remaining = queue;
   }
 
-  const nextStep: ReviewStepId = queue.length > 0 ? "design_provider" : "finalize_variants";
+  const warning =
+    providerFailures.length > 0 && remaining.length === 0
+      ? `Partial provider success: ${providerFailures.join("; ")}`
+      : undefined;
 
-  if (queue.length === 0 && variants.length === 0) {
-    return {
-      status: "failed",
-      state: { ...state, variants, providerFailures, pendingProviders: queue },
-      error: providerFailures.join("; ") || "No architecture variants were generated.",
-    };
-  }
-
-  return {
-    status: "continue",
-    state: {
-      ...state,
-      variants,
-      providerFailures,
-      pendingProviders: queue,
-      nextStep,
-    },
-    warning:
-      providerFailures.length > 0 && nextStep === "finalize_variants"
-        ? `Partial provider success: ${providerFailures.join("; ")}`
-        : undefined,
-  };
+  return continueAfterDesign(state, rt, variants, providerFailures, remaining, warning);
 }
 
 function stepFinalizeVariants(state: ReviewWorkflowState, rt: WorkflowRuntime): StepResult {
@@ -586,9 +649,74 @@ async function stepReviews(
     return { status: "failed", state, error: "Missing bundles for review." };
   }
 
+  const chunkMode = parseReviewChunkMode();
   const pending =
     state.pendingReviewLenses === undefined ? [...REVIEW_LENS_ORDER] : state.pendingReviewLenses;
   const accumulated = state.accumulatedLensReviews ?? {};
+
+  if (
+    chunkMode === "all" &&
+    pending.length === REVIEW_LENS_ORDER.length &&
+    state.accumulatedLensReviews === undefined
+  ) {
+    rt.emitOrchestratorVisit(
+      AGENT_BUILDINGS.performance_reviewer,
+      "Visiting Quality & Risk Center",
+      "Running performance, security, and reliability reviews in one step.",
+    );
+    rt.emitAgentStart(
+      "performance_reviewer",
+      "Review board",
+      "All review lenses in a single orchestrated step.",
+    );
+    assertStepTime();
+
+    const reviewMap = await runSpecializedReviewBoard({
+      variants: state.bundles.map((b) => b.architecture),
+      requirements,
+      costs: state.bundles.map((b) => b.cost),
+    });
+
+    const bundles = state.bundles.map((bundle) => {
+      const perfSec = reviewMap.get(bundle.architecture.id) ?? [];
+      const reliability = [
+        ...buildReliabilityReviewFindings(bundle.architecture, requirements),
+        ...buildCoverageGapFindings(bundle.architecture, requirements),
+        ...buildModelingReviewFindings(bundle.architecture, bundle.cost, requirements),
+      ];
+      return { ...bundle, findings: [...bundle.findings, ...perfSec, ...reliability] };
+    });
+
+    rt.emitAgentDone(
+      "performance_reviewer",
+      "Reviews complete",
+      "Performance, security, and reliability lenses finished.",
+    );
+    rt.emit({
+      type: "reviews_completed",
+      agentId: "performance_reviewer",
+      agentName: AGENT_NAMES.performance_reviewer,
+      buildingId: AGENT_BUILDINGS.performance_reviewer,
+      title: "Reviews complete",
+      message: "Performance, security, and reliability reviews finished.",
+      data: {
+        findings: findingCountsForEvent(
+          bundles.map((b) => ({ variantId: b.architecture.id, findings: b.findings })),
+        ),
+      },
+    });
+
+    return {
+      status: "continue",
+      state: {
+        ...state,
+        bundles,
+        pendingReviewLenses: undefined,
+        accumulatedLensReviews: undefined,
+        nextStep: "critic",
+      },
+    };
+  }
 
   if (pending.length > 0) {
     const lens = pending[0]!;
@@ -710,14 +838,143 @@ async function stepCritic(
     };
   }
 
-  const nextStep: ReviewStepId | null =
-    critic.needsRevision && state.revisionCount < MAX_REVISION_ROUNDS
-      ? "revision_round"
-      : "compose";
+  const targets =
+    critic.targetVariantIds.length > 0
+      ? critic.targetVariantIds
+      : state.bundles.map((b) => b.architecture.id);
+
+  let nextStep: ReviewStepId | null = "compose";
+  let pendingVariantRedesigns = state.pendingVariantRedesigns;
+  const designerReworkCompletedForCriticCycle =
+    state.designerReworkCompletedForCriticCycle ?? false;
+
+  if (critic.needsRevision && state.revisionCount < MAX_REVISION_ROUNDS) {
+    if (!designerReworkCompletedForCriticCycle) {
+      nextStep = "design_revision";
+      pendingVariantRedesigns = targets;
+    } else {
+      nextStep = "revision_round";
+    }
+  }
 
   return {
     status: "continue",
-    state: { ...state, critic, nextStep },
+    state: {
+      ...state,
+      critic,
+      nextStep,
+      pendingVariantRedesigns,
+    },
+  };
+}
+
+async function stepDesignRevision(
+  state: ReviewWorkflowState,
+  rt: WorkflowRuntime,
+  assertStepTime: () => void,
+): Promise<StepResult> {
+  const requirements = state.requirements;
+  const logical = state.logical;
+  const critic = state.critic;
+  const queue = [...(state.pendingVariantRedesigns ?? [])];
+  if (!requirements || !logical || queue.length === 0) {
+    return { status: "failed", state, error: "Missing state for design revision." };
+  }
+
+  const variantId = queue.shift()!;
+  const bundle = state.bundles.find((b) => b.architecture.id === variantId);
+  if (!bundle) {
+    if (queue.length > 0) {
+      return {
+        status: "continue",
+        state: { ...state, pendingVariantRedesigns: queue, nextStep: "design_revision" },
+      };
+    }
+    return { status: "failed", state, error: `Variant ${variantId} not found for redesign.` };
+  }
+
+  const provider = bundle.architecture.provider;
+  const designerId: AgentId = provider === "aws" ? "aws_designer" : "azure_designer";
+
+  rt.emitOrchestratorVisit(
+    AGENT_BUILDINGS[designerId],
+    "Returning to Architecture Studio",
+    `Designer rework for ${variantId} after review findings.`,
+  );
+  rt.emitAgentHandoff(
+    "optimization_critic",
+    designerId,
+    "Send back to designer",
+    critic?.revisionSummary ?? "Revise architecture to address reviewer findings.",
+  );
+
+  const findingsForVariant = [
+    ...bundle.findings,
+    ...(critic?.findings.filter((f) => findingBelongsToVariant(f, bundle.architecture)) ?? []),
+  ];
+
+  rt.emitAgentStart(
+    designerId,
+    `Revising ${provider.toUpperCase()} variant`,
+    `Reworking ${variantId} with ${findingsForVariant.length} finding(s) in scope.`,
+  );
+  assertStepTime();
+
+  const revised = await runProviderDesignerRevision(bundle.architecture, requirements, logical, {
+    findings: findingsForVariant,
+    revisionSummary: critic?.revisionSummary,
+  });
+
+  const variants = state.variants.map((v) => (v.id === variantId ? revised : v));
+  const bundles = state.bundles.map((b) =>
+    b.architecture.id === variantId
+      ? { architecture: revised, cost: b.cost, findings: [] }
+      : b,
+  );
+
+  rt.emitAgentDone(
+    designerId,
+    "Design revision complete",
+    revised.summary.slice(0, 200),
+  );
+  rt.emit({
+    type: "agent_message",
+    agentId: designerId,
+    agentName: AGENT_NAMES[designerId],
+    buildingId: AGENT_BUILDINGS[designerId],
+    title: "Revised variant",
+    message: `Updated ${variantId} (${revised.components.length} components).`,
+    data: { variantId, componentCount: revised.components.length },
+  });
+
+  if (queue.length > 0) {
+    return {
+      status: "continue",
+      state: {
+        ...state,
+        variants,
+        bundles,
+        pendingVariantRedesigns: queue,
+        nextStep: "design_revision",
+      },
+    };
+  }
+
+  const revisionCount = state.revisionCount + 1;
+
+  return {
+    status: "continue",
+    state: {
+      ...state,
+      variants,
+      bundles,
+      pendingVariantRedesigns: undefined,
+      designerReworkCompletedForCriticCycle: true,
+      revisionCount,
+      pendingReviewLenses: undefined,
+      accumulatedLensReviews: undefined,
+      nextStep: "cost",
+    },
   };
 }
 
@@ -888,6 +1145,8 @@ async function stepRevisionRound(
       revisionCount,
       revisionLog,
       architectureRevisionEntries,
+      designerReworkCompletedForCriticCycle: false,
+      pendingVariantRedesigns: undefined,
       nextStep,
     },
   };

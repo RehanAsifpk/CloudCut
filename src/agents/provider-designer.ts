@@ -9,6 +9,7 @@ import type {
   LogicalArchitecture,
   Provider,
   RequirementsModel,
+  ReviewFinding,
 } from "@/src/types";
 
 import { SYSTEM_GUARDRAILS } from "./prompts/common";
@@ -124,4 +125,82 @@ Omit catalogue services that the project does not need.`,
   }
 
   return mapVariants(buildFallbackVariants(provider, logical, requirements));
+}
+
+/** Rework one variant using reviewer/critic feedback — same catalogue rules as initial design. */
+export async function runProviderDesignerRevision(
+  prior: ArchitectureVariant,
+  requirements: RequirementsModel,
+  logical: LogicalArchitecture,
+  input: { findings: ReviewFinding[]; revisionSummary?: string },
+): Promise<ArchitectureVariant> {
+  const provider = prior.provider;
+  const catalogue = catalogueSummaryForPrompt(provider);
+  const agentLabel = provider === "aws" ? "AWS Designer" : "Azure Designer";
+  const findingsBlock = input.findings
+    .map(
+      (f) =>
+        `- [${f.reviewer}/${f.severity}] ${f.title}: ${f.description}${
+          f.recommendation ? ` → ${f.recommendation}` : ""
+        }`,
+    )
+    .join("\n");
+
+  const mapVariants = (variants: ArchitectureVariant[]) =>
+    variants
+      .filter((v) => v.provider === provider)
+      .map(validateVariantServices)
+      .map(consolidateDuplicateServices);
+
+  try {
+    const { data } = await completeJson({
+      schema: createProviderDesignFromLlmSchema(provider),
+      label: `${provider}_designer_revision`,
+      maxTokens: 12_000,
+      system: `${SYSTEM_GUARDRAILS}\nYou are the ${agentLabel}. You are revising an existing architecture that failed review — fix the design, do not repeat the same mistakes.`,
+      user: `Return JSON with ROOT KEY "variants" (array length 1).
+Revise variant id "${prior.id}" for provider "${provider}". Keep the same id and strategy unless the findings require a strategy shift (explain in summary).
+
+Address every finding below with concrete catalogue service or configuration changes.
+
+REVISION DIRECTIVE:
+${input.revisionSummary ?? "Address reviewer and critic findings."}
+
+FINDINGS TO ADDRESS:
+${findingsBlock || "(none listed — strengthen weak components called out in the prior variant)"}
+
+PRIOR VARIANT:
+${JSON.stringify(prior, null, 2)}
+
+${CONFIG_KEYS}
+
+OUTPUT SHAPE:
+${OUTPUT_EXAMPLE}
+
+SERVICE_CATALOGUE:
+${catalogue}
+
+REQUIREMENTS_MODEL:
+${JSON.stringify(requirements, null, 2)}
+
+LOGICAL_ARCHITECTURE:
+${JSON.stringify(logical, null, 2)}`,
+    });
+
+    const revised = data.variants[0];
+    if (revised) {
+      const mapped = mapVariants([{ ...revised, id: prior.id, provider: prior.provider }])[0];
+      if (mapped) {
+        return mapped;
+      }
+    }
+  } catch (err) {
+    console.warn(
+      `[${provider}_designer_revision] LLM revision failed, keeping prior variant: ${
+        err instanceof Error ? err.message.slice(0, 400) : String(err)
+      }`,
+    );
+  }
+
+  return prior;
 }

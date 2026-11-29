@@ -48,6 +48,29 @@ const STAGES = [
     doneTypes: ["critic_feedback"] as const,
   },
   {
+    key: "redesign",
+    label: "Designer rework",
+    doneTypes: [] as const,
+    doneWhen: (events: CloudCutEvent[]) =>
+      events.some(
+        (e) =>
+          e.type === "agent_message" &&
+          e.title === "Revised variant",
+      ),
+    activeWhen: (events: CloudCutEvent[], running: boolean) =>
+      running &&
+      events.some(
+        (e) =>
+          e.type === "agent_handoff" &&
+          e.title === "Send back to designer",
+      ) &&
+      !events.some(
+        (e) =>
+          e.type === "agent_message" &&
+          e.title === "Revised variant",
+      ),
+  },
+  {
     key: "report",
     label: "Report",
     doneTypes: ["final_report_ready", "session_completed"] as const,
@@ -66,7 +89,9 @@ export function WorkflowProgress({ events, running }: Props) {
   return (
     <ol className="space-y-2">
       {STAGES.map((stage) => {
-        const done = stage.doneTypes.some((t) => typeSet.has(t));
+        const done =
+          stage.doneTypes.some((t) => typeSet.has(t)) ||
+          ("doneWhen" in stage && stage.doneWhen(events));
         const active =
           !done &&
           "activeWhen" in stage &&

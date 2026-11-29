@@ -3,11 +3,13 @@
 import { listItemKey } from "@/lib/react-list-keys";
 import { PRICING_TOOL_NAMES } from "@/src/pricing/pricing-tools";
 
-import { useReportTheme } from "./ReportThemeContext";
+import { useReportTheme, type ReportThemeMode } from "./ReportThemeContext";
 
 type Props = {
   toolCallCount?: number;
   pricingAssumptions?: string[];
+  /** Override theme when used outside ReportThemeProvider (e.g. marketing page). */
+  theme?: ReportThemeMode;
 };
 
 const LIMITATIONS = [
@@ -17,8 +19,13 @@ const LIMITATIONS = [
   "Taxes, reservations, and enterprise discounts are not modeled.",
 ] as const;
 
-export function CostMethodology({ toolCallCount, pricingAssumptions }: Props) {
-  const light = useReportTheme() === "light";
+export function CostMethodology({
+  toolCallCount,
+  pricingAssumptions,
+  theme,
+}: Props) {
+  const ctxTheme = useReportTheme();
+  const light = (theme ?? ctxTheme) === "light";
   const shell = light
     ? "border-slate-200 bg-white text-slate-800"
     : "border-slate-800 bg-slate-900/40 text-slate-300";

@@ -18,6 +18,7 @@ export const reviewStepIdSchema = z.enum([
   "requirements",
   "logical",
   "design_provider",
+  "design_revision",
   "finalize_variants",
   "cost",
   "reviews",
@@ -81,6 +82,10 @@ export const reviewWorkflowStateSchema = z.object({
     .array(z.enum(["performance", "security_reliability", "reliability"]))
     .optional(),
   accumulatedLensReviews: z.record(z.string(), z.array(reviewFindingSchema)).optional(),
+  /** Variant ids queued for AWS/Azure designer rework after critic or reviewers. */
+  pendingVariantRedesigns: z.array(z.string()).optional(),
+  /** True after designers have reworked variants for the current critic cycle (enables catalogue revision_round). */
+  designerReworkCompletedForCriticCycle: z.boolean().optional(),
 });
 
 export type ReviewWorkflowState = z.infer<typeof reviewWorkflowStateSchema>;

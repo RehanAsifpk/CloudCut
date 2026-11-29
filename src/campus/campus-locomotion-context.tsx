@@ -12,7 +12,11 @@ import {
 
 import type { CampusAgentId } from "./buildings";
 import { computeLocomotion, type LocomotionPose } from "./locomotion";
-import { campusSimulationTimeMs, maxEventTimelineMs } from "./session-clock";
+import {
+  campusSimulationTimeMs,
+  locomotionAnchorForNewEvents,
+  maxEventTimelineMs,
+} from "./session-clock";
 import type { CloudCutEvent } from "@/src/types";
 
 const LocomotionPosesContext = createContext<RefObject<
@@ -35,7 +39,7 @@ type ProviderProps = {
   children: ReactNode;
 };
 
-/** Live wall-clock simulation tied to session event timestamps. */
+/** Client-side locomotion clock (sequence-based; one walk per chunked API batch). */
 export function CampusLocomotionProvider({
   events,
   onLabelsSync,
@@ -44,22 +48,45 @@ export function CampusLocomotionProvider({
   const posesRef = useRef(computeLocomotion(events, 0));
   const lastLabelSync = useRef(0);
   const liveAdvanceMs = useRef(0);
+  const simAnchorMs = useRef(0);
+  const prevEventCount = useRef(0);
 
   useEffect(() => {
-    liveAdvanceMs.current = 0;
-    const t = campusSimulationTimeMs(events, 0);
+    if (events.length === 0) {
+      simAnchorMs.current = 0;
+      liveAdvanceMs.current = 0;
+      prevEventCount.current = 0;
+      posesRef.current = computeLocomotion(events, 0);
+      onLabelsSync?.(posesRef.current);
+      return;
+    }
+
+    if (prevEventCount.current === 0 || events.length > prevEventCount.current) {
+      const anchor = locomotionAnchorForNewEvents(events, prevEventCount.current);
+      if (anchor !== null) {
+        simAnchorMs.current = anchor;
+        liveAdvanceMs.current = 0;
+      } else if (prevEventCount.current === 0) {
+        simAnchorMs.current = 0;
+        liveAdvanceMs.current = 0;
+      }
+    }
+
+    prevEventCount.current = events.length;
+    const t = campusSimulationTimeMs(simAnchorMs.current, liveAdvanceMs.current);
     posesRef.current = computeLocomotion(events, t);
     onLabelsSync?.(posesRef.current);
   }, [events, onLabelsSync]);
 
   useFrame((state, delta) => {
     liveAdvanceMs.current += delta * 1000;
-    // Stop advancing long after the last event (idle between chunked steps).
-    const cap = maxEventTimelineMs(events) + 45_000;
-    if (campusSimulationTimeMs(events, liveAdvanceMs.current) > cap) {
-      liveAdvanceMs.current = cap - maxEventTimelineMs(events);
+    const maxT = maxEventTimelineMs(events);
+    const cap = maxT + 60_000;
+    let timeMs = campusSimulationTimeMs(simAnchorMs.current, liveAdvanceMs.current);
+    if (timeMs > cap) {
+      liveAdvanceMs.current = cap - simAnchorMs.current;
+      timeMs = cap;
     }
-    const timeMs = campusSimulationTimeMs(events, liveAdvanceMs.current);
     posesRef.current = computeLocomotion(events, timeMs);
     if (
       onLabelsSync &&

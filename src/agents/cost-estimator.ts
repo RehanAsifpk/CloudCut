@@ -1,3 +1,4 @@
+import { parseCostEstimatorMaxSteps } from "@/lib/cost-estimator-limits";
 import { AGENT_BUILDINGS, AGENT_NAMES } from "@/src/orchestration/agents-metadata";
 import { runAgentTools } from "@/src/lib/llm/run-agent-tools";
 import {
@@ -66,7 +67,7 @@ export async function runCostEstimatorAgent(input: {
     user: JSON.stringify(userPayload, null, 2),
     tools: PRICING_OPENAI_TOOLS,
     label: "cost_estimator",
-    maxSteps: 16,
+    maxSteps: parseCostEstimatorMaxSteps(),
     executeTool: (name, args) => executePricingTool(name, args, ctx),
     onToolCall: (info) => {
       input.onToolCall?.({

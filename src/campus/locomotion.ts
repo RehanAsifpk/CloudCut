@@ -11,7 +11,7 @@ import {
   deriveAvatarStates,
   type AvatarStatus,
 } from "./derive-avatar-states";
-import { eventOffsetMs, sessionStartMs } from "./session-clock";
+import { simulatedEventOffsetMs } from "./session-clock";
 
 export type LocomotionPose = {
   agentId: CampusAgentId;
@@ -117,8 +117,6 @@ function parseWalkTasks(events: CloudCutEvent[]): Partial<Record<CampusAgentId, 
   if (events.length === 0) {
     return tasks;
   }
-  const sessionStart = sessionStartMs(events);
-
   for (const event of events) {
     if (!event.agentId || !isCampusAgent(event.agentId)) {
       continue;
@@ -135,7 +133,7 @@ function parseWalkTasks(events: CloudCutEvent[]): Partial<Record<CampusAgentId, 
       const path = pathBetweenBuildings(from, to);
       tasks[agentId] = {
         to,
-        startMs: eventOffsetMs(event, sessionStart),
+        startMs: simulatedEventOffsetMs(event),
         path,
         length: Math.max(0.01, pathLength(path)),
       };

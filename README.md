@@ -56,9 +56,35 @@ LITELLM_MODEL=
 
 When `LITELLM_*` is set, it takes precedence over `LLM_*`.
 
-For OpenRouter, set `LLM_MAX_CONCURRENCY=1` in `.env.local` to avoid 402 in-flight credit errors during multi-agent reviews.
+For OpenRouter, set `LLM_MAX_CONCURRENCY=1` in `.env.local` to avoid 402 in-flight credit errors during multi-agent reviews. On a dedicated **LiteLLM** gateway, `LLM_MAX_CONCURRENCY=2` or `3` is usually safe and speeds up review passes when `REVIEW_CHUNK_MODE=all`.
 
-Each workflow step shares the same wall clock locally and on Vercel (**285s** default, `REVIEW_STEP_BUDGET_MS` to override). API routes set `maxDuration = 300` and `vercel.json` sets `"fluid": true` so Hobby gets the **5-minute** limit (not legacy **60s**). On Vercel: **Settings → Functions → Fluid Compute ON**, redeploy, then confirm a fresh deployment (not an old one). Reviews run **one LLM lens per `/api/review/step`** so each call fits under 60s even without Fluid. If a step fails with `STEP_TIME_BUDGET_EXCEEDED`, retry with the returned `state`.
+Each workflow step shares the same wall clock locally and on Vercel (**285s** default, `REVIEW_STEP_BUDGET_MS` to override). API routes set `maxDuration = 300` and `vercel.json` sets `"fluid": true` so Hobby gets the **5-minute** limit (not legacy **60s**). On Vercel: **Settings → Functions → Fluid Compute ON**, redeploy, then confirm a fresh deployment (not an old one). By default, reviews run **one LLM lens per `/api/review/step`** (legacy 60s safety). Optional `REVIEW_CHUNK_MODE=all` runs all three lenses in one step (needs Fluid + a fast enough model). If a step fails with `STEP_TIME_BUDGET_EXCEEDED`, retry with the returned `state`.
+
+### Why a full review can take ~8–12 minutes (production)
+
+Each review is **many sequential HTTP calls** to `/api/review/step`, not one long job. Your logs showing ~13 calls over ~8 minutes are expected.
+
+| Phase | Typical `/api/review/step` calls | What dominates time |
+|-------|----------------------------------|---------------------|
+| Requirements + logical | 2 | 1 LLM call each (~15–45s) |
+| AWS + Azure design | 2 | 1 LLM call each |
+| Finalize + cost | 2 | Cost agent **tool loop** (often **45–90s**) |
+| Reviews | 3 (default) or 1 (`REVIEW_CHUNK_MODE=all`) | Large JSON + 1 LLM per lens |
+| Critic + compose | 2 | 1 LLM each |
+| **Designer rework** (if triggered) | +1 per variant, then **+4** (cost + 3 reviews + critic) | Can add **several minutes** |
+
+**Safe speed-ups (env on Vercel):**
+
+| Variable | Value (example) | Saves |
+|----------|-----------------|--------|
+| `LLM_MAX_CONCURRENCY` | `4` | Parallel lenses / designers |
+| `REVIEW_CHUNK_MODE` | `all` | 2 fewer HTTP calls per review pass |
+| `DESIGN_CHUNK_MODE` | `all` | AWS+Azure in **one** design step (needs concurrency ≥ 2) |
+| `COST_ESTIMATOR_MAX_STEPS` | `10` (optional) | Shorter cost step; still runs `price_variant` via tools |
+
+Also: **faster model** (`LITELLM_MODEL`), **one cloud** when comparing both is not needed, **Fluid Compute ON**. Variant **finalize** is now folded into the last design step automatically (one less HTTP call for everyone). Check `/api/health` for `review.chunkMode`, `design.chunkMode`, `cost.estimatorMaxSteps`.
+
+**Do not disable** reviewer lenses or designer rework for demo integrity unless you accept weaker reports.
 
 ## Commands
 

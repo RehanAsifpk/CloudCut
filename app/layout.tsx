@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CloudCut — AI Cloud Architecture Review",
+  title: "CloudCut — Cloud Architecture Review Board",
   description:
-    "Design-time AWS and Azure architecture advisor for the SSI Agent-A-Thon.",
+    "Compare AWS and Azure options from one brief: structured agents, audited costing, specialist review.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

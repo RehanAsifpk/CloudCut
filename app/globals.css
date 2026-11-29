@@ -186,3 +186,73 @@ body {
   }
 }
 
+@keyframes pipelineDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes flowPulse {
+  0%,
+  100% {
+    transform: scaleX(0.15);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes nodeGlow {
+  0%,
+  100% {
+    border-color: rgb(226 232 240);
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
+  50% {
+    border-color: rgb(11 61 109 / 0.45);
+    box-shadow: 0 0 0 3px rgb(11 61 109 / 0.08);
+  }
+}
+
+@keyframes dotPulse {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes flowArrow {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-flow-animated * {
+    animation: none !important;
+  }
+  .review-flow-animated animate,
+  .review-flow-animated animateMotion {
+    display: none;
+  }
+  .motion-safe\:animate-\[flowPulse_2\.4s_ease-in-out_infinite\],
+  .motion-safe\:animate-\[nodeGlow_2\.4s_ease-in-out_infinite\],
+  .motion-safe\:animate-\[dotPulse_2\.4s_ease-in-out_infinite\],
+  .motion-safe\:animate-\[flowArrow_1\.6s_ease-in-out_infinite\] {
+    animation: none !important;
+  }
+}
+

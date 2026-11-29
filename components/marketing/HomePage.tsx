@@ -1,135 +1,322 @@
 import Link from "next/link";
 
+import { AgentPipelineAnimation } from "@/components/marketing/AgentPipelineAnimation";
 import { ArchitectureFlowDiagram } from "@/components/marketing/ArchitectureFlowDiagram";
 import { SampleArchitectureDiagram } from "@/components/marketing/SampleArchitectureDiagram";
+import { SystemArchitectureDiagram } from "@/components/marketing/SystemArchitectureDiagram";
 import { CostMethodology } from "@/components/report/CostMethodology";
-import { AGENT_NAMES } from "@/src/orchestration/agents-metadata";
+import { AGENTS_ARCHITECTURE_GITHUB_URL } from "@/lib/marketing/site-links";
 
-const VALUE_PROPS = [
+const OUTCOMES = [
   {
-    title: "Multi-agent review board",
-    body: "Requirements, logical design, provider variants, cost, performance, security, and a devil’s advocate — not one monolithic chat reply.",
+    title: "Comparable architectures",
+    body: "AWS and Azure options are designed from the same requirements model, so trade-offs are visible side by side.",
   },
   {
-    title: "Live 3D agent campus",
-    body: "Watch orchestrator handoffs and pricing tool calls stream in real time as NDJSON events. 2D fallback if WebGL is unavailable.",
+    title: "Monthly cost bands",
+    body: "The Cost Estimator calls in-repo pricing tools. Figures tie to catalogue formulas, not free-form model text.",
   },
   {
-    title: "Catalogue-backed costs",
-    body: "The Cost agent calls pricing tools — no invented dollar amounts. Indicative ranges with formulas you can audit.",
+    title: "Recorded review",
+    body: "Reviewers and the critic can send variants back to AWS/Azure Designers for rework, then re-cost and re-review before the report.",
   },
   {
-    title: "AWS, Azure, or both",
-    body: "Compare balanced strategies side by side with differentiated scorecards and a reasoned winner — never “cheapest wins.”",
+    title: "Visible orchestration",
+    body: "A 3D campus mirrors agent handoffs while the run is in progress. A simpler layout is available if WebGL is slow.",
   },
 ] as const;
 
-const STEPS = [
-  "Paste a raw brief in plain English (budget, regions, and AWS/Azure preferences can live in the same paragraph).",
-  "Agents extract requirements and ask up to three clarifications — or proceed on assumptions.",
-  "Provider designers map logical components to real catalogue services.",
-  "Reviewers flag risks; the critic challenges weak choices; composer ranks variants.",
-  "Download JSON/Markdown with service mappings, costs, and an implementation roadmap.",
+const WHO_IT_IS_FOR = [
+  "Pre-sales and delivery teams scoping a workload on AWS, Azure, or both.",
+  "Architects who want a structured first pass before detailed well-architected work.",
+  "Anyone comparing provider options against a stated budget and region preference.",
 ] as const;
 
-const AGENT_ROSTER = Object.entries(AGENT_NAMES);
+const WORKFLOW = [
+  {
+    step: "1",
+    title: "Describe the workload",
+    detail:
+      "One brief: users, data volumes, compliance hints, budget, and provider preference if you have one.",
+  },
+  {
+    step: "2",
+    title: "Structured requirements",
+    detail:
+      "Agents extract constraints and call out gaps. You can answer up to three clarifications or continue on stated assumptions.",
+  },
+  {
+    step: "3",
+    title: "Design and price",
+    detail:
+      "Logical architecture, provider-specific variants, catalogue costing, and specialist review passes.",
+  },
+  {
+    step: "4",
+    title: "Recommendation report",
+    detail:
+      "Ranked variant, rationale, risks, feasibility vs budget, and export as JSON or Markdown.",
+  },
+] as const;
+
+const AGENT_GROUPS = [
+  {
+    name: "Discovery & design",
+    roles: [
+      "Requirements Analyst — brief to structured model",
+      "Solution Architect — logical components and flows",
+      "AWS / Azure Designers — catalogue-aligned variants",
+    ],
+  },
+  {
+    name: "Economics & quality",
+    roles: [
+      "Cost Estimator — pricing tool calls only",
+      "Performance & Security Reviewers — workload-fit findings",
+      "Optimization Critic — may route to designer rework (`design_revision`)",
+    ],
+  },
+  {
+    name: "Delivery",
+    roles: [
+      "Variant Generator — normalizes competing options",
+      "Report Composer — executive summary and scores",
+      "Orchestrator — routes work across the campus",
+    ],
+  },
+] as const;
 
 export function HomePage() {
   return (
-    <div className="min-h-full bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 text-sm font-bold text-white">
+    <div className="min-h-full bg-[#f4f6f9] text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-sm">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-md bg-[#0b3d6d] text-sm font-bold text-white"
+              aria-hidden
+            >
               CC
             </span>
-            <span className="text-lg font-semibold tracking-tight">CloudCut</span>
+            <div className="leading-tight">
+              <span className="block text-base font-semibold tracking-tight text-slate-900">
+                CloudCut
+              </span>
+              <span className="hidden text-[11px] text-slate-500 sm:block">
+                Cloud architecture review board
+              </span>
+            </div>
           </Link>
-          <nav className="flex items-center gap-2 sm:gap-4">
+          <nav className="flex items-center gap-2 sm:gap-6">
             <a
-              href="#how-it-works"
-              className="hidden text-sm text-slate-400 hover:text-slate-200 sm:inline"
+              href="#value"
+              className="hidden text-sm font-medium text-slate-600 hover:text-slate-900 sm:inline"
             >
-              How it works
+              Value
             </a>
             <a
-              href="#agents"
-              className="hidden text-sm text-slate-400 hover:text-slate-200 sm:inline"
+              href="#workflow"
+              className="hidden text-sm font-medium text-slate-600 hover:text-slate-900 sm:inline"
             >
-              Agents
+              Workflow
+            </a>
+            <a
+              href="#methodology"
+              className="hidden text-sm font-medium text-slate-600 hover:text-slate-900 sm:inline"
+            >
+              Pricing
             </a>
             <Link
-              href="/app"
-              className="rounded-lg bg-sky-600 px-4 py-2 text-sm font-medium text-white shadow-lg shadow-sky-900/40 transition hover:bg-sky-500"
+              href="/architecture"
+              className="hidden text-sm font-medium text-slate-600 hover:text-slate-900 sm:inline"
             >
-              Try CloudCut
+              Architecture
+            </Link>
+            <Link
+              href="/app"
+              className="rounded-md bg-[#0b3d6d] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#094268]"
+            >
+              Open workspace
             </Link>
           </nav>
         </div>
       </header>
 
       <main>
-        <section className="relative overflow-hidden border-b border-slate-800">
-          <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#0ea5e920,_transparent_55%),radial-gradient(ellipse_at_bottom_right,_#6366f115,_transparent_50%)]"
-            aria-hidden
-          />
-          <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20">
-            <p className="inline-flex rounded-full border border-sky-800/60 bg-sky-950/40 px-3 py-1 text-xs font-medium text-sky-300">
-              SSI Agent-A-Thon 2026 · Design-time cloud architecture advisor
-            </p>
-            <h1 className="mt-6 max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Your AI architecture review board — before you deploy to AWS or
-              Azure.
-            </h1>
-            <p className="mt-5 max-w-2xl text-lg text-slate-300 sm:text-xl">
-              Founders and small teams describe a product in plain English. CloudCut’s
-              agent team designs options, prices them from a catalogue, debates
-              trade-offs, and delivers a ranked recommendation with a live campus you
-              can show judges in one glance.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                href="/app"
-                className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-6 py-3.5 text-base font-semibold text-white shadow-xl shadow-sky-900/50 transition hover:bg-sky-500"
-              >
-                Start a free architecture review
-                <span aria-hidden>→</span>
-              </Link>
-              <p className="text-sm text-slate-500">
-                No cloud account required · Runs on Vercel · chunked agent workflow
+        <AgentPipelineAnimation />
+
+        <section className="border-b border-slate-200 bg-white">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-20">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#0b3d6d]">
+                Agent-A-Thon 2026 · SSI
               </p>
+              <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.65rem] lg:leading-tight">
+                Compare AWS and Azure architectures from one project brief.
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+                CloudCut runs a fixed multi-agent review: requirements, logical design,
+                provider variants, audited cost estimates, specialist reviews, and a
+                scored recommendation. Built for teams who need a defendable starting
+                point before implementation.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/app"
+                  className="inline-flex items-center gap-2 rounded-md bg-[#0b3d6d] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#094268]"
+                >
+                  Run a review
+                  <span aria-hidden className="text-white/80">
+                    →
+                  </span>
+                </Link>
+                <Link
+                  href="/architecture"
+                  className="text-sm font-medium text-slate-700 underline-offset-4 hover:text-slate-900 hover:underline"
+                >
+                  Agent architecture
+                </Link>
+                <a
+                  href={AGENTS_ARCHITECTURE_GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-medium text-slate-500 underline-offset-4 hover:text-slate-800 hover:underline"
+                >
+                  GitHub doc
+                </a>
+              </div>
+              <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-slate-200 pt-8">
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                    Agents
+                  </dt>
+                  <dd className="mt-1 text-2xl font-semibold text-slate-900">11</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                    Clouds
+                  </dt>
+                  <dd className="mt-1 text-2xl font-semibold text-slate-900">2</dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                    Output
+                  </dt>
+                  <dd className="mt-1 text-sm font-semibold text-slate-900 sm:text-base">
+                    Report + campus
+                  </dd>
+                </div>
+              </dl>
             </div>
 
-            <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {VALUE_PROPS.map((item) => (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
+              <h2 className="text-sm font-semibold text-slate-900">
+                What you get after one run
+              </h2>
+              <ul className="mt-4 space-y-3 text-sm text-slate-700">
+                <li className="flex gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b3d6d]" />
+                  Multiple architecture variants with explicit AWS or Azure services
+                </li>
+                <li className="flex gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b3d6d]" />
+                  Monthly cost low / expected / high per variant
+                </li>
+                <li className="flex gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b3d6d]" />
+                  Findings on performance, security, reliability, and budget fit
+                </li>
+                <li className="flex gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b3d6d]" />
+                  A recommended option with written rationale
+                </li>
+              </ul>
+              <p className="mt-5 text-xs leading-relaxed text-slate-500">
+                Design guidance only. Not a quote, deployment runbook, or compliance sign-off.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section id="value" className="border-b border-slate-200 py-14 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-semibold text-slate-900">Why teams use it</h2>
+              <p className="mt-2 text-slate-600">
+                The product is the review process: structured agents, deterministic pricing
+                hooks, and an auditable event trail—not a single prompt-and-pray answer.
+              </p>
+            </div>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2">
+              {OUTCOMES.map((item) => (
                 <article
                   key={item.title}
-                  className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 backdrop-blur-sm"
+                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
                 >
-                  <h2 className="text-sm font-semibold text-sky-200">
-                    {item.title}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-400">
-                    {item.body}
-                  </p>
+                  <h3 className="text-base font-semibold text-slate-900">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.body}</p>
                 </article>
               ))}
+            </div>
+            <div className="mt-10 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="text-sm font-semibold text-slate-900">Typical users</h3>
+              <ul className="mt-3 space-y-2 text-sm text-slate-600">
+                {WHO_IT_IS_FOR.map((line) => (
+                  <li key={line} className="flex gap-2">
+                    <span className="text-slate-400">—</span>
+                    {line}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
         <section
+          id="system-architecture"
+          className="border-b border-slate-200 py-14 sm:py-16"
+        >
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:items-start">
+            <div>
+              <h2 className="text-2xl font-semibold text-slate-900">
+                How CloudCut is built
+              </h2>
+              <p className="mt-2 text-slate-600">
+                Browser, chunked API, orchestrator, eleven agents, and in-repo pricing
+                catalogues. The campus reads the same event stream the handoff panel uses.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link
+                  href="/architecture"
+                  className="rounded-md bg-[#0b3d6d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#094268]"
+                >
+                  Full architecture page
+                </Link>
+                <a
+                  href={AGENTS_ARCHITECTURE_GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                >
+                  docs/agents-architecture.md
+                </a>
+              </div>
+            </div>
+            <SystemArchitectureDiagram />
+          </div>
+        </section>
+
+        <section
           id="architecture"
-          className="border-b border-slate-800 py-14 sm:py-16"
+          className="border-b border-slate-200 bg-white py-14 sm:py-16"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="text-2xl font-semibold text-white sm:text-3xl">
-              Logical → cloud mapping
+            <h2 className="text-2xl font-semibold text-slate-900">
+              Logical design linked to catalogue services
             </h2>
-            <p className="mt-2 max-w-2xl text-slate-400">
-              Every review connects user-facing tiers to named AWS or Azure
-              services — not generic &quot;balanced&quot; labels.
+            <p className="mt-2 max-w-2xl text-slate-600">
+              Variants keep the same logical tiers but swap in provider-specific building
+              blocks your client would actually provision.
             </p>
             <div className="mt-8">
               <SampleArchitectureDiagram />
@@ -137,105 +324,98 @@ export function HomePage() {
           </div>
         </section>
 
-        <section className="border-b border-slate-800 py-14 sm:py-16">
+        <section id="workflow" className="border-b border-slate-200 py-14 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="text-2xl font-semibold text-white sm:text-3xl">
-              End-to-end pipeline
-            </h2>
-            <p className="mt-2 max-w-2xl text-slate-400">
-              Not a single LLM answer — a bounded orchestration you can trace step
-              by step.
+            <h2 className="text-2xl font-semibold text-slate-900">Review workflow</h2>
+            <p className="mt-2 max-w-2xl text-slate-600">
+              Each phase is a separate server step. If Review or Critic flag issues, the
+              orchestrator loops to designers (`design_revision`) before the final report.
             </p>
             <div className="mt-8">
               <ArchitectureFlowDiagram />
             </div>
-          </div>
-        </section>
-
-        <section id="how-it-works" className="border-b border-slate-800 py-14 sm:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="text-2xl font-semibold text-white">How it works</h2>
-            <ol className="mt-8 space-y-4">
-              {STEPS.map((step, i) => (
-                <li
-                  key={step}
-                  className="flex gap-4 rounded-xl border border-slate-800/80 bg-slate-900/30 px-4 py-3 sm:px-5"
+            <div className="mt-10 grid gap-4 md:grid-cols-2">
+              {WORKFLOW.map((row) => (
+                <div
+                  key={row.step}
+                  className="flex gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-sm font-semibold text-sky-400">
-                    {i + 1}
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-100 text-sm font-bold text-[#0b3d6d]">
+                    {row.step}
                   </span>
-                  <p className="text-sm text-slate-300 sm:text-base">{step}</p>
-                </li>
+                  <div>
+                    <h3 className="font-semibold text-slate-900">{row.title}</h3>
+                    <p className="mt-1 text-sm text-slate-600">{row.detail}</p>
+                  </div>
+                </div>
               ))}
-            </ol>
-          </div>
-        </section>
-
-        <section
-          id="pricing"
-          className="border-b border-slate-800 py-14 sm:py-16"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="text-2xl font-semibold text-white">Pricing you can audit</h2>
-            <p className="mt-2 text-slate-400">
-              Indicative — but grounded in catalogue tools, not hallucinated
-              invoices.
-            </p>
-            <div className="mt-6">
-              <CostMethodology />
             </div>
           </div>
         </section>
 
-        <section id="agents" className="border-b border-slate-800 py-14 sm:py-16">
+        <section id="methodology" className="border-b border-slate-200 bg-white py-14 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <h2 className="text-2xl font-semibold text-white">Meet the agents</h2>
-            <p className="mt-2 text-slate-400">
-              Each role has a building on the campus — handoffs and tool calls appear
-              in the live communication strip.
+            <h2 className="text-2xl font-semibold text-slate-900">How costs are computed</h2>
+            <p className="mt-2 max-w-2xl text-slate-600">
+              Numbers come from tool calls against bundled rate cards. Reviewers can still
+              flag when assumptions are thin or estimates miss the stated budget.
             </p>
-            <ul className="mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {AGENT_ROSTER.map(([id, name]) => (
-                <li
-                  key={id}
-                  className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/40 px-3 py-2.5"
-                >
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  <div>
-                    <p className="text-sm font-medium text-slate-100">{name}</p>
-                    <p className="font-mono text-[10px] text-slate-500">{id}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-6">
+              <CostMethodology theme="light" />
+            </div>
           </div>
         </section>
 
-        <section className="py-14 sm:py-16">
+        <section id="agents" className="border-b border-slate-200 py-14 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <h2 className="text-2xl font-semibold text-slate-900">Agent roles</h2>
+            <p className="mt-2 max-w-2xl text-slate-600">
+              Separate prompts and schemas per role. The orchestrator moves between campus
+              buildings as each step starts.
+            </p>
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              {AGENT_GROUPS.map((group) => (
+                <div
+                  key={group.name}
+                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                >
+                  <h3 className="text-sm font-semibold text-slate-900">{group.name}</h3>
+                  <ul className="mt-3 space-y-2.5 text-sm text-slate-600">
+                    {group.roles.map((role) => (
+                      <li key={role}>{role}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#0b3d6d] py-14 text-white sm:py-16">
           <div className="mx-auto max-w-6xl px-4 text-center sm:px-6">
-            <h2 className="text-2xl font-semibold text-white sm:text-3xl">
-              Ready to compare cloud options with evidence?
+            <h2 className="text-2xl font-semibold sm:text-3xl">
+              Try it with your own brief
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-slate-400">
-              Open the workspace, run a review, and watch your board deliberate in real
-              time.
+            <p className="mx-auto mt-3 max-w-lg text-base text-blue-100/90">
+              Open the workspace, paste a short project description, and follow the run on
+              the 3D campus or the compact layout.
             </p>
             <Link
               href="/app"
-              className="mt-8 inline-flex rounded-xl bg-sky-600 px-8 py-3.5 text-base font-semibold text-white transition hover:bg-sky-500"
+              className="mt-8 inline-flex rounded-md bg-white px-6 py-3 text-sm font-semibold text-[#0b3d6d] shadow-sm transition hover:bg-slate-100"
             >
-              Enter workspace (3D campus default)
+              Open workspace
             </Link>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-800 bg-slate-950 px-4 py-8 sm:px-6">
-        <div className="mx-auto max-w-6xl text-xs leading-relaxed text-slate-500">
-          <p className="font-medium text-slate-400">CloudCut</p>
-          <p className="mt-2">
-            Design-time guidance only — not deployment, live billing, or compliance
-            certification. Pricing is indicative from bundled catalogues.
+      <footer className="border-t border-slate-200 bg-white px-4 py-8 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:justify-between">
+          <p className="font-medium text-slate-700">CloudCut · Agent-A-Thon 2026</p>
+          <p>
+            Indicative architecture guidance. Verify costs and compliance before production
+            commitments.
           </p>
         </div>
       </footer>
