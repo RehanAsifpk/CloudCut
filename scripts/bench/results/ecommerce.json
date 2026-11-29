@@ -1,0 +1,2199 @@
+{
+  "sessionId": "f5870e08-b091-4377-98de-ce598d4211af",
+  "generatedAt": "2026-11-28T11:29:07.202Z",
+  "projectSummary": "A simple e-commerce store for a small boutique with product catalogue, cart, checkout, customer accounts, and order confirmation emails.",
+  "requirements": {
+    "projectType": "e-commerce",
+    "projectSummary": "A simple e-commerce store for a small boutique with product catalogue, cart, checkout, customer accounts, and order confirmation emails.",
+    "expectedUsers": {
+      "monthlyActiveUsers": 2000,
+      "dailyActiveUsers": 0,
+      "peakConcurrentUsers": 0
+    },
+    "requirements": {
+      "frontend": true,
+      "apiBackend": true,
+      "relationalDatabase": true,
+      "objectStorage": true,
+      "authentication": true,
+      "paymentProcessing": true,
+      "backgroundJobs": false,
+      "notifications": true,
+      "caching": false,
+      "analytics": false
+    },
+    "workload": {
+      "trafficPattern": "steady",
+      "dataSensitivity": "medium",
+      "availabilityTarget": "unknown"
+    },
+    "constraints": {
+      "providers": [
+        "aws",
+        "azure"
+      ],
+      "monthlyBudgetUsd": 150,
+      "preferredRegions": [],
+      "complianceRequirements": [],
+      "dataResidency": "unknown",
+      "operationalComplexity": "low"
+    },
+    "assumptions": [
+      "User proceeded without answering clarification questions; values below are assumptions.",
+      "Unanswered: What is the expected peak concurrent users?",
+      "Unanswered: What is the desired availability target?",
+      "Unanswered: What is the desired latency target in milliseconds?"
+    ],
+    "unknowns": [
+      "dailyActiveUsers",
+      "peakConcurrentUsers",
+      "availabilityTarget",
+      "latencyTargetMs"
+    ],
+    "clarificationQuestions": [],
+    "businessPurpose": "unknown",
+    "userRoles": [],
+    "geographicDistribution": "unknown",
+    "integrations": [],
+    "explicitRequirements": [
+      "Product catalogue",
+      "Cart",
+      "Checkout with Stripe",
+      "Customer accounts",
+      "Order confirmation emails"
+    ],
+    "inferredRequirements": [],
+    "processingPatterns": [],
+    "workloadMetrics": {
+      "monthlyWorkUnits": 300,
+      "statedInDescription": true
+    },
+    "workloadInterpretation": {
+      "explicitMetrics": {
+        "monthlyWorkUnits": 300,
+        "monthlyActiveUsers": 2000
+      },
+      "derivedMetrics": {
+        "monthlyWorkUnitsPerDay": 10,
+        "monthlyWorkUnitsPerHour": 0.42,
+        "monthlyActiveUsersPerDay": 66.67,
+        "monthlyActiveUsersPerHour": 2.78
+      },
+      "assumptions": [
+        "User proceeded without answering clarification questions; values below are assumptions.",
+        "Unanswered: What is the expected peak concurrent users?",
+        "Unanswered: What is the desired availability target?",
+        "Unanswered: What is the desired latency target in milliseconds?"
+      ],
+      "unknowns": [
+        "dailyActiveUsers",
+        "peakConcurrentUsers",
+        "availabilityTarget",
+        "latencyTargetMs"
+      ],
+      "notes": [
+        "Derived daily/hourly values are long-run averages, not peak-load guarantees."
+      ]
+    }
+  },
+  "recommendedVariantId": "aws-balanced-1",
+  "recommendationRationale": "The 'Managed E-commerce Store' variant is well-suited for the workload requirements of a small boutique e-commerce store. It utilizes Amazon ECS on Fargate for compute, which simplifies deployment and scaling, and Amazon RDS for PostgreSQL, providing a reliable relational database with high availability. This architecture aligns with the need for a steady traffic pattern and low operational complexity, making it a strong fit for the project. The estimated cost of $46.21 is within the budget of $150/month, providing confidence in financial viability.\n\nThe variant's reliability is enhanced by the multi-AZ configuration of RDS, ensuring data integrity and availability. However, there are some risks associated with the potential for increased costs due to AWS Amplify Hosting's egress charges and the need for monitoring to avoid unexpected spikes in usage. Overall, the operational complexity remains low, and the architecture is designed to handle the expected workload effectively. Unresolved assumptions regarding peak concurrent users and availability targets should be addressed to further refine the architecture.\n\nAlternatives like 'Serverless E-commerce Store' were not selected due to their lower overall score and potential reliability issues stemming from the lack of durable queues for background processing. The 'Serverless E-commerce Store' also presented uncertainties regarding peak concurrency, which could impact performance during high traffic periods. The 'Managed E-commerce Store' variant provides a more balanced approach, ensuring both performance and reliability while remaining within budget.\n\nThe balanced managed services design (Managed E-commerce Store, aws-balanced-1) on AWS is preferred for this project using AWS Amplify Hosting, Amazon ECS on Fargate, Amazon RDS for PostgreSQL, Amazon S3, AWS Secrets Manager.\n\nRelevant scaling and resilience mechanisms include Amazon ECS on Fargate running background work; Amazon RDS for PostgreSQL for application state; AWS Amplify Hosting at the edge.\n\nCoverage gaps to watch: Stated volume: 300 monthly Work Units (partially met); Payment processing (partially met).\n\nEstimated ~$46/mo infrastructure (official on-dem",
+  "variants": [
+    {
+      "architecture": {
+        "id": "aws-cost-conscious-1",
+        "provider": "aws",
+        "name": "Serverless E-commerce Store",
+        "strategy": "cost-conscious",
+        "summary": "This design leverages serverless components to minimize costs, utilizing AWS Lambda for compute and DynamoDB for the database, which allows for scaling to zero during idle times. (revised after critic/reliability feedback)",
+        "dataFlowNarrative": "frontend-app → api-backend (AWS Lambda) → database (DynamoDB) → object-storage (S3) → payment-processor (external API) → email-notifier (AWS Lambda)",
+        "components": [
+          {
+            "id": "aws-cost-conscious-1-c1",
+            "logicalComponentId": "frontend-app",
+            "serviceId": "aws-amplify-hosting",
+            "serviceName": "AWS Amplify Hosting",
+            "purpose": "Hosts the static frontend application for the e-commerce store.",
+            "configuration": {},
+            "rationale": "Amplify Hosting is optimized for static sites and provides a simple CI/CD pipeline, fitting the needs for a frontend application.",
+            "limitations": []
+          },
+          {
+            "id": "aws-cost-conscious-1-c2",
+            "logicalComponentId": "api-backend",
+            "serviceId": "aws-lambda",
+            "serviceName": "AWS Lambda",
+            "purpose": "Handles the business logic for product management, cart operations, and checkout processing.",
+            "configuration": {
+              "memoryMb": 128
+            },
+            "rationale": "AWS Lambda is ideal for handling HTTP API requests with unpredictable traffic patterns, and it scales to zero when not in use.",
+            "limitations": [
+              "15-minute max execution time"
+            ]
+          },
+          {
+            "id": "aws-cost-conscious-1-c3",
+            "logicalComponentId": "database",
+            "serviceId": "aws-dynamodb",
+            "serviceName": "Amazon DynamoDB",
+            "purpose": "Stores product information, user accounts, and order history.",
+            "configuration": {},
+            "rationale": "DynamoDB provides a serverless key-value store with zero idle cost, suitable for the expected workload.",
+            "limitations": [
+              "Query flexibility depends on key/index design"
+            ]
+          },
+          {
+            "id": "aws-cost-conscious-1-c4",
+            "logicalComponentId": "object-storage",
+            "serviceId": "aws-s3",
+            "serviceName": "Amazon S3",
+            "purpose": "Stores product images and other static assets.",
+            "configuration": {},
+            "rationale": "S3 is the best choice for object storage, providing durability and event triggers for further processing.",
+            "limitations": [
+              "Egress to internet billed separately"
+            ]
+          },
+          {
+            "id": "aws-cost-conscious-1-c5",
+            "logicalComponentId": "payment-processor",
+            "serviceId": "aws-secrets-manager",
+            "serviceName": "AWS Secrets Manager",
+            "purpose": "Manages sensitive payment processing credentials securely.",
+            "configuration": {},
+            "rationale": "Secrets Manager is essential for securely storing and managing API keys for the payment processor.",
+            "limitations": []
+          },
+          {
+            "id": "aws-cost-conscious-1-c6",
+            "logicalComponentId": "email-notifier",
+            "serviceId": "aws-lambda",
+            "serviceName": "AWS Lambda",
+            "purpose": "Sends order confirmation emails to customers.",
+            "configuration": {
+              "memoryMb": 128
+            },
+            "rationale": "Using Lambda for email notifications allows for cost-effective execution only when needed.",
+            "limitations": [
+              "15-minute max execution time"
+            ]
+          },
+          {
+            "id": "aws-cost-conscious-1-rev-7",
+            "logicalComponentId": "observability",
+            "serviceId": "aws-cloudwatch",
+            "serviceName": "Amazon CloudWatch",
+            "purpose": "Centralised logs, metrics and alerts (queue depth, error rate, job failures)",
+            "configuration": {},
+            "rationale": "Added in response to: No monitoring or alerting service mapped",
+            "limitations": []
+          },
+          {
+            "id": "aws-cost-conscious-1-rev-8",
+            "logicalComponentId": "added-authentication",
+            "serviceId": "aws-cognito",
+            "serviceName": "Amazon Cognito",
+            "purpose": "Provides authentication & identity required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Authentication & identity",
+            "limitations": []
+          },
+          {
+            "id": "aws-cost-conscious-1-rev-9",
+            "logicalComponentId": "added-notifications",
+            "serviceId": "aws-ses",
+            "serviceName": "Amazon SES",
+            "purpose": "Provides notifications (email/sms/push) required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Notifications (email/SMS/push)",
+            "limitations": []
+          }
+        ],
+        "assumptions": [
+          "The application will have a steady traffic pattern with low peak loads.",
+          "The expected peak concurrent users are not defined but assumed to be manageable.",
+          "Architecture revision applied 3 change(s) from review findings."
+        ],
+        "missingServicesOrPrices": []
+      },
+      "cost": {
+        "variantId": "aws-cost-conscious-1",
+        "currency": "USD",
+        "region": "us-east-1",
+        "pricingSnapshotDate": "2026-11-28",
+        "estimateQuality": "indicative",
+        "components": [
+          {
+            "componentId": "aws-cost-conscious-1-c1",
+            "serviceName": "AWS Amplify Hosting",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "egressGb": 60,
+              "edgeRequests": 1200000,
+              "buildsPerMonth": 30,
+              "serverSideRendering": "no",
+              "componentRole": "frontend",
+              "calculationBasis": "static hosting; derived from request volume"
+            },
+            "formulaDescription": "Build minutes: 120 × build-minute @ $0.01 per build-minute = $1.20; Hosted storage: 1 × GB-month @ $0.023 per GB-month = $0.02; Data transfer out: 60 × GB @ $0.15 per GB = $9.00 (basis: static hosting; derived from request volume)",
+            "monthlyLowUsd": 7.67,
+            "monthlyExpectedUsd": 10.22,
+            "monthlyHighUsd": 14.31,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Egress assumed at 2 edge requests × 50 KB per API request (min 10 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-c2",
+            "serviceName": "AWS Lambda",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "monthlyInvocations": 300,
+              "secondsPerInvocation": 10,
+              "memoryMb": 128,
+              "gbSeconds": 375,
+              "workerExecutionHours": 0.83,
+              "componentRole": "worker",
+              "calculationBasis": "1 execution per monthlyWorkUnits"
+            },
+            "formulaDescription": "Invocations: 0.0003 × 1M requests @ $0.2 per 1M requests after 1,000,000 free = $0.00; Compute (x86): 375 × GB-second @ $0.0000166667 per GB-second after 400,000 free, volume tiers apply = $0.00 (basis: 1 execution per monthlyWorkUnits)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Execution time per invocation assumed at 10s"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-c3",
+            "serviceName": "Amazon DynamoDB",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "readsPerMonth": 1201500,
+              "writesPerMonth": 180900,
+              "itemSizeKb": 1,
+              "componentRole": "data",
+              "calculationBasis": "reads/writes derived from requests and work items"
+            },
+            "formulaDescription": "On-demand read request units: 1.2 × 1M RRU @ $0.125 per 1M RRU = $0.15; On-demand write request units: 0.181 × 1M WRU @ $0.625 per 1M WRU = $0.11; Table storage: 20 × GB-month @ $0.25 per GB-month after 25 free = $0.00 (basis: reads/writes derived from requests and work items)",
+            "monthlyLowUsd": 0.2,
+            "monthlyExpectedUsd": 0.26,
+            "monthlyHighUsd": 0.37,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Item size assumed ≤1 KB (1 write unit / 1 RU read); larger items cost proportionally more"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-c4",
+            "serviceName": "Amazon S3",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "storedGb": 50,
+              "storedDataSource": "assumed",
+              "writesPerMonth": 4600,
+              "readsPerMonth": 180600,
+              "componentRole": "frontend",
+              "calculationBasis": "50 GB stored (assumed)"
+            },
+            "formulaDescription": "S3 Standard storage: 50 × GB-month @ $0.023 per GB-month, volume tiers apply = $1.15; PUT/COPY/POST/LIST requests: 4.6 × 1K requests @ $0.005 per 1K requests = $0.02; GET and other requests: 181 × 1K requests @ $0.0004 per 1K requests = $0.07 (basis: 50 GB stored (assumed))",
+            "monthlyLowUsd": 0.62,
+            "monthlyExpectedUsd": 1.25,
+            "monthlyHighUsd": 2.49,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Stored data not stated (assumed 50 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-c5",
+            "serviceName": "AWS Secrets Manager",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "secretsStored": 3,
+              "note": "secrets cached in memory; ~1% of requests fetch",
+              "componentRole": "worker",
+              "calculationBasis": "3 secrets (integrations + DB + app)"
+            },
+            "formulaDescription": "Secrets stored: 3 × secret-month @ $0.4 per secret-month = $1.20; API calls: 1 × 10K calls @ $0.05 per 10K calls = $0.05 (basis: 3 secrets (integrations + DB + app))",
+            "monthlyLowUsd": 0.94,
+            "monthlyExpectedUsd": 1.25,
+            "monthlyHighUsd": 1.75,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium"
+          },
+          {
+            "componentId": "aws-cost-conscious-1-c6",
+            "serviceName": "AWS Lambda",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "monthlyInvocations": 600000,
+              "secondsPerInvocation": 0.3,
+              "memoryMb": 128,
+              "gbSeconds": 22500,
+              "workerExecutionHours": null,
+              "componentRole": "support",
+              "calculationBasis": "inbound HTTP requests (derived)"
+            },
+            "formulaDescription": "Invocations: 0.6 × 1M requests @ $0.2 per 1M requests after 1,000,000 free = $0.00; Compute (x86): 22,500 × GB-second @ $0.0000166667 per GB-second after 400,000 free, volume tiers apply = $0.00 (basis: inbound HTTP requests (derived))",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Execution time per invocation assumed at 0.3s"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-rev-7",
+            "serviceName": "Amazon CloudWatch",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "logIngestGb": 1.21,
+              "customMetrics": 10,
+              "alarms": 10,
+              "componentRole": "worker",
+              "calculationBasis": "log volume derived from request and work-item counts"
+            },
+            "formulaDescription": "Log ingestion: 1.21 × GB @ $0.5 per GB = $0.60; Log storage: 1.21 × GB-month @ $0.03 per GB-month = $0.04; Custom metrics: 10 × metric-month @ $0.3 per metric-month, volume tiers apply = $3.00; Standard alarms: 10 × alarm-month @ $0.1 per alarm-month = $1.00 (basis: log volume derived from request and work-item counts)",
+            "monthlyLowUsd": 2.32,
+            "monthlyExpectedUsd": 4.64,
+            "monthlyHighUsd": 9.28,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Log volume assumed ~2 KB per request and ~20 KB per work item"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-rev-8",
+            "serviceName": "Amazon Cognito",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "monthlyActiveUsers": 2000,
+              "componentRole": "support",
+              "calculationBasis": "monthly active users"
+            },
+            "formulaDescription": "Monthly active users (Essentials): 2,000 × MAU @ $0.015 per MAU after 10,000 free = $0.00 (basis: monthly active users)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "high"
+          },
+          {
+            "componentId": "aws-cost-conscious-1-rev-9",
+            "serviceName": "Amazon SES",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "notificationEmailsPerMonth": 4000,
+              "emailsSource": "assumed",
+              "avgEmailSizeKb": 50,
+              "componentRole": "support",
+              "calculationBasis": "4000 emails (assumed)"
+            },
+            "formulaDescription": "Outbound email recipients: 4 × 1K emails @ $0.1 per 1K emails = $0.40 (basis: 4000 emails (assumed))",
+            "monthlyLowUsd": 0.2,
+            "monthlyExpectedUsd": 0.4,
+            "monthlyHighUsd": 0.8,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Email volume not stated (≈2 per active user or 1 per work item)"
+            ]
+          }
+        ],
+        "totalMonthlyLowUsd": 11.95,
+        "totalMonthlyExpectedUsd": 18.02,
+        "totalMonthlyHighUsd": 29,
+        "exclusions": [
+          "Taxes and regulatory fees",
+          "Premium support plans",
+          "Domain registration and third-party SaaS",
+          "Payment processor fees (Stripe/PayPal)",
+          "Internet egress outside the CDN and cross-region data transfer",
+          "Reserved/savings-plan discounts (on-demand list prices used)",
+          "Production log volume spikes"
+        ],
+        "warnings": [
+          "3 component line(s) use low-confidence workload assumptions — validate before budgeting."
+        ]
+      },
+      "findings": [
+        {
+          "reviewer": "cost",
+          "severity": "low",
+          "title": "Pricing coverage gaps",
+          "description": "3 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-c1"
+          ],
+          "evidenceOrReasoning": "Some services lack complete catalogue pricing. Components: AWS Amplify Hosting.",
+          "recommendation": "Treat totals as indicative until missing rates are filled.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "performance",
+          "severity": "low",
+          "title": "Unknown peak concurrency",
+          "description": "Peak concurrent users are assumed, not measured.",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-c1",
+            "aws-cost-conscious-1-c2",
+            "aws-cost-conscious-1-c3",
+            "aws-cost-conscious-1-c4",
+            "aws-cost-conscious-1-c5",
+            "aws-cost-conscious-1-c6",
+            "aws-cost-conscious-1-rev-7",
+            "aws-cost-conscious-1-rev-8",
+            "aws-cost-conscious-1-rev-9"
+          ],
+          "evidenceOrReasoning": "Peak concurrency appears in unknowns or assumptions. Components: AWS Amplify Hosting, AWS Lambda, Amazon DynamoDB.",
+          "recommendation": "Define peak concurrent users for sizing and autoscaling policies.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Background work is not buffered by a durable queue",
+          "description": "AWS Lambda process work without a queue or stream in front, so a crash or deploy mid-batch can lose in-flight items and there is no backpressure.",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-c2"
+          ],
+          "evidenceOrReasoning": "AWS Lambda process work without a queue or stream in front, so a crash or deploy mid-batch can lose in-flight items and there is no backpressure.",
+          "recommendation": "Put a durable queue with dead-lettering between producers and workers, or persist job state before processing. Put a durable queue with dead-lettering between producers and workers, or persist job state before processing.",
+          "blocksRecommendation": false
+        }
+      ],
+      "requirementsCoverage": [],
+      "scorecard": {
+        "cost": 88,
+        "performance": 62,
+        "reliability": 65,
+        "security": 75,
+        "operationalSimplicity": 78,
+        "overall": 79,
+        "explanation": "Weighted score (cost-conscious): cost efficiency 88, coverage 92. Indicative ~$18/mo. Services include AWS Amplify Hosting, AWS Lambda, Amazon DynamoDB. Weights reflect budget $150/mo.",
+        "weights": {
+          "cost": 0.28,
+          "performance": 0.14,
+          "reliability": 0.14,
+          "security": 0.12,
+          "operationalSimplicity": 0.16,
+          "requirementCoverage": 0.16
+        },
+        "weightedBreakdown": {
+          "cost": 24.64,
+          "performance": 8.680000000000001,
+          "reliability": 9.100000000000001,
+          "security": 9,
+          "operationalSimplicity": 12.48,
+          "requirementCoverage": 14.72
+        }
+      }
+    },
+    {
+      "architecture": {
+        "id": "aws-balanced-1",
+        "provider": "aws",
+        "name": "Managed E-commerce Store",
+        "strategy": "balanced",
+        "summary": "This design utilizes managed services to ensure consistent performance and lower operational complexity, with Amazon ECS for compute and RDS for the database. (revised after critic/reliability feedback)",
+        "dataFlowNarrative": "frontend-app → api-backend (Amazon ECS) → database (Amazon RDS) → object-storage (S3) → payment-processor (external API) → email-notifier (Amazon SES)",
+        "components": [
+          {
+            "id": "aws-balanced-1-c1",
+            "logicalComponentId": "frontend-app",
+            "serviceId": "aws-amplify-hosting",
+            "serviceName": "AWS Amplify Hosting",
+            "purpose": "Hosts the static frontend application for the e-commerce store.",
+            "configuration": {},
+            "rationale": "Amplify Hosting is optimized for static sites and provides a simple CI/CD pipeline, fitting the needs for a frontend application.",
+            "limitations": []
+          },
+          {
+            "id": "aws-balanced-1-c2",
+            "logicalComponentId": "api-backend",
+            "serviceId": "aws-ecs-fargate",
+            "serviceName": "Amazon ECS on Fargate",
+            "purpose": "Handles the business logic for product management, cart operations, and checkout processing.",
+            "configuration": {
+              "vcpu": 1,
+              "memoryGb": 2
+            },
+            "rationale": "ECS on Fargate provides a managed container service that simplifies deployment and scaling, suitable for the expected workload.",
+            "limitations": [
+              "Needs an ALB for HTTP ingress"
+            ]
+          },
+          {
+            "id": "aws-balanced-1-c3",
+            "logicalComponentId": "database",
+            "serviceId": "aws-rds-postgres",
+            "serviceName": "Amazon RDS for PostgreSQL",
+            "purpose": "Stores product information, user accounts, and order history.",
+            "configuration": {
+              "multiAz": true,
+              "storageGb": 20,
+              "sku": "db.t4g.micro"
+            },
+            "rationale": "RDS provides a managed relational database with high availability, ensuring data integrity and reliability. Revised: Pricing coverage gaps.",
+            "limitations": [
+              "Single-AZ has no automatic failover"
+            ]
+          },
+          {
+            "id": "aws-balanced-1-c4",
+            "logicalComponentId": "object-storage",
+            "serviceId": "aws-s3",
+            "serviceName": "Amazon S3",
+            "purpose": "Stores product images and other static assets.",
+            "configuration": {},
+            "rationale": "S3 is the best choice for object storage, providing durability and event triggers for further processing.",
+            "limitations": [
+              "Egress to internet billed separately"
+            ]
+          },
+          {
+            "id": "aws-balanced-1-c5",
+            "logicalComponentId": "payment-processor",
+            "serviceId": "aws-secrets-manager",
+            "serviceName": "AWS Secrets Manager",
+            "purpose": "Manages sensitive payment processing credentials securely.",
+            "configuration": {},
+            "rationale": "Secrets Manager is essential for securely storing and managing API keys for the payment processor.",
+            "limitations": []
+          },
+          {
+            "id": "aws-balanced-1-c6",
+            "logicalComponentId": "email-notifier",
+            "serviceId": "aws-ses",
+            "serviceName": "Amazon SES",
+            "purpose": "Sends order confirmation emails to customers.",
+            "configuration": {},
+            "rationale": "SES is optimized for high-deliverability email sending, making it suitable for order confirmations.",
+            "limitations": []
+          },
+          {
+            "id": "aws-balanced-1-rev-7",
+            "logicalComponentId": "observability",
+            "serviceId": "aws-cloudwatch",
+            "serviceName": "Amazon CloudWatch",
+            "purpose": "Centralised logs, metrics and alerts (queue depth, error rate, job failures)",
+            "configuration": {},
+            "rationale": "Added in response to: No monitoring or alerting service mapped",
+            "limitations": []
+          },
+          {
+            "id": "aws-balanced-1-rev-8",
+            "logicalComponentId": "added-authentication",
+            "serviceId": "aws-cognito",
+            "serviceName": "Amazon Cognito",
+            "purpose": "Provides authentication & identity required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Authentication & identity",
+            "limitations": []
+          }
+        ],
+        "assumptions": [
+          "The application will have a steady traffic pattern with low peak loads.",
+          "The expected peak concurrent users are not defined but assumed to be manageable.",
+          "Architecture revision applied 3 change(s) from review findings."
+        ],
+        "missingServicesOrPrices": []
+      },
+      "cost": {
+        "variantId": "aws-balanced-1",
+        "currency": "USD",
+        "region": "us-east-1",
+        "pricingSnapshotDate": "2026-11-28",
+        "estimateQuality": "indicative",
+        "components": [
+          {
+            "componentId": "aws-balanced-1-c1",
+            "serviceName": "AWS Amplify Hosting",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "egressGb": 60,
+              "edgeRequests": 1200000,
+              "buildsPerMonth": 30,
+              "serverSideRendering": "no",
+              "componentRole": "frontend",
+              "calculationBasis": "static hosting; derived from request volume"
+            },
+            "formulaDescription": "Build minutes: 120 × build-minute @ $0.01 per build-minute = $1.20; Hosted storage: 1 × GB-month @ $0.023 per GB-month = $0.02; Data transfer out: 60 × GB @ $0.15 per GB = $9.00 (basis: static hosting; derived from request volume)",
+            "monthlyLowUsd": 7.67,
+            "monthlyExpectedUsd": 10.22,
+            "monthlyHighUsd": 14.31,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Egress assumed at 2 edge requests × 50 KB per API request (min 10 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-c2",
+            "serviceName": "Amazon ECS on Fargate",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "workerExecutionHours": 10,
+              "averageProcessingDurationPerUnit": null,
+              "taskHours": 10,
+              "vcpuPerTask": 1,
+              "memoryGbPerTask": 2,
+              "componentRole": "worker",
+              "calculationBasis": "300 work items × 120s ÷ 3600 (scale to zero between items)"
+            },
+            "formulaDescription": "vCPU: 10 × vCPU-hour @ $0.04048 per vCPU-hour = $0.40; Memory: 20 × GB-hour @ $0.004445 per GB-hour = $0.09 (basis: 300 work items × 120s ÷ 3600 (scale to zero between items))",
+            "monthlyLowUsd": 0.37,
+            "monthlyExpectedUsd": 0.49,
+            "monthlyHighUsd": 0.69,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Worker execution time per work item not specified (assumed 120s)"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-c3",
+            "serviceName": "Amazon RDS for PostgreSQL",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "instanceHoursNote": "Managed database priced as always-on instance hours",
+              "highAvailability": "yes (standby doubles compute + storage)",
+              "storageGb": 20,
+              "databaseSizeSource": "assumed",
+              "componentRole": "data",
+              "calculationBasis": "2 instance(s) × 730 h + 20 GB",
+              "sku": "db.t4g.micro",
+              "skuHourlyUsd": 0.016
+            },
+            "formulaDescription": "DB instance hours: 1,460 × instance-hour @ $0.016/hour (db.t4g.micro) = $23.36; gp3 storage: 40 × GB-month @ $0.115 per GB-month = $4.60 (basis: 2 instance(s) × 730 h + 20 GB)",
+            "monthlyLowUsd": 20.97,
+            "monthlyExpectedUsd": 27.96,
+            "monthlyHighUsd": 39.14,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Database size not stated (assumed 20 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-c4",
+            "serviceName": "Amazon S3",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "storedGb": 50,
+              "storedDataSource": "assumed",
+              "writesPerMonth": 4600,
+              "readsPerMonth": 180600,
+              "componentRole": "frontend",
+              "calculationBasis": "50 GB stored (assumed)"
+            },
+            "formulaDescription": "S3 Standard storage: 50 × GB-month @ $0.023 per GB-month, volume tiers apply = $1.15; PUT/COPY/POST/LIST requests: 4.6 × 1K requests @ $0.005 per 1K requests = $0.02; GET and other requests: 181 × 1K requests @ $0.0004 per 1K requests = $0.07 (basis: 50 GB stored (assumed))",
+            "monthlyLowUsd": 0.62,
+            "monthlyExpectedUsd": 1.25,
+            "monthlyHighUsd": 2.49,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Stored data not stated (assumed 50 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-c5",
+            "serviceName": "AWS Secrets Manager",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "secretsStored": 3,
+              "note": "secrets cached in memory; ~1% of requests fetch",
+              "componentRole": "worker",
+              "calculationBasis": "3 secrets (integrations + DB + app)"
+            },
+            "formulaDescription": "Secrets stored: 3 × secret-month @ $0.4 per secret-month = $1.20; API calls: 1 × 10K calls @ $0.05 per 10K calls = $0.05 (basis: 3 secrets (integrations + DB + app))",
+            "monthlyLowUsd": 0.94,
+            "monthlyExpectedUsd": 1.25,
+            "monthlyHighUsd": 1.75,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium"
+          },
+          {
+            "componentId": "aws-balanced-1-c6",
+            "serviceName": "Amazon SES",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "notificationEmailsPerMonth": 4000,
+              "emailsSource": "assumed",
+              "avgEmailSizeKb": 50,
+              "componentRole": "support",
+              "calculationBasis": "4000 emails (assumed)"
+            },
+            "formulaDescription": "Outbound email recipients: 4 × 1K emails @ $0.1 per 1K emails = $0.40 (basis: 4000 emails (assumed))",
+            "monthlyLowUsd": 0.2,
+            "monthlyExpectedUsd": 0.4,
+            "monthlyHighUsd": 0.8,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Email volume not stated (≈2 per active user or 1 per work item)"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-rev-7",
+            "serviceName": "Amazon CloudWatch",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "logIngestGb": 1.21,
+              "customMetrics": 10,
+              "alarms": 10,
+              "componentRole": "worker",
+              "calculationBasis": "log volume derived from request and work-item counts"
+            },
+            "formulaDescription": "Log ingestion: 1.21 × GB @ $0.5 per GB = $0.60; Log storage: 1.21 × GB-month @ $0.03 per GB-month = $0.04; Custom metrics: 10 × metric-month @ $0.3 per metric-month, volume tiers apply = $3.00; Standard alarms: 10 × alarm-month @ $0.1 per alarm-month = $1.00 (basis: log volume derived from request and work-item counts)",
+            "monthlyLowUsd": 2.32,
+            "monthlyExpectedUsd": 4.64,
+            "monthlyHighUsd": 9.28,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Log volume assumed ~2 KB per request and ~20 KB per work item"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-rev-8",
+            "serviceName": "Amazon Cognito",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "monthlyActiveUsers": 2000,
+              "componentRole": "support",
+              "calculationBasis": "monthly active users"
+            },
+            "formulaDescription": "Monthly active users (Essentials): 2,000 × MAU @ $0.015 per MAU after 10,000 free = $0.00 (basis: monthly active users)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "high"
+          }
+        ],
+        "totalMonthlyLowUsd": 33.09,
+        "totalMonthlyExpectedUsd": 46.21,
+        "totalMonthlyHighUsd": 68.46,
+        "exclusions": [
+          "Taxes and regulatory fees",
+          "Premium support plans",
+          "Domain registration and third-party SaaS",
+          "Payment processor fees (Stripe/PayPal)",
+          "Internet egress outside the CDN and cross-region data transfer",
+          "Reserved/savings-plan discounts (on-demand list prices used)",
+          "Production log volume spikes"
+        ],
+        "warnings": [
+          "3 component line(s) use low-confidence workload assumptions — validate before budgeting."
+        ]
+      },
+      "findings": [
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Amazon RDS for PostgreSQL",
+          "description": "DB instance hours: 1,460 × instance-hour @ $0.016/hour (db.t4g.micro) = $23.36; gp3 storage: 40 × GB-month @ $0.115 per GB-month = $4.60 (basis: 2 instance(s) × 730 h + 20 GB) (~$28/mo expected).",
+          "affectedComponentIds": [
+            "aws-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28 Components: Amazon RDS for PostgreSQL.",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "low",
+          "title": "Pricing coverage gaps",
+          "description": "3 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+          "affectedComponentIds": [
+            "aws-balanced-1-c1"
+          ],
+          "evidenceOrReasoning": "Some services lack complete catalogue pricing. Components: AWS Amplify Hosting.",
+          "recommendation": "Treat totals as indicative until missing rates are filled.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "security_reliability",
+          "severity": "medium",
+          "title": "Single-AZ RDS Configuration Risk",
+          "description": "The Amazon RDS for PostgreSQL is configured with multi-AZ set to true, which is good for high availability. However, if the application were to use a single-AZ setup, it would lack automatic failover, which could lead to downtime during maintenance or failures, impacting the availability target that is currently unknown.",
+          "affectedComponentIds": [
+            "aws-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "The service limits state that 'Single-AZ has no automatic failover', which poses a risk if not configured correctly. Components: Amazon RDS for PostgreSQL.",
+          "recommendation": "Ensure that the RDS instance is always configured with multi-AZ for high availability.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "performance",
+          "severity": "low",
+          "title": "Potential Cost Overrun with AWS Amplify Hosting",
+          "description": "The AWS Amplify Hosting service incurs costs based on egress, which is currently estimated at $10.22 per month. Given the monthly budget of $150, this could lead to higher costs if traffic increases unexpectedly, especially since the traffic pattern is steady but peak concurrent users are unknown.",
+          "affectedComponentIds": [
+            "aws-balanced-1-c1"
+          ],
+          "evidenceOrReasoning": "The service limit states '$0.15/GB egress (higher than CloudFront)', which could lead to increased costs if not monitored. Components: AWS Amplify Hosting.",
+          "recommendation": "Monitor egress traffic closely and consider using CloudFront for better cost efficiency if traffic increases.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Background work is not buffered by a durable queue",
+          "description": "Amazon ECS on Fargate process work without a queue or stream in front, so a crash or deploy mid-batch can lose in-flight items and there is no backpressure.",
+          "affectedComponentIds": [
+            "aws-balanced-1-c2"
+          ],
+          "evidenceOrReasoning": "Amazon ECS on Fargate process work without a queue or stream in front, so a crash or deploy mid-batch can lose in-flight items and there is no backpressure.",
+          "recommendation": "Put a durable queue with dead-lettering between producers and workers, or persist job state before processing. Put a durable queue with dead-lettering between producers and workers, or persist job state before processing.",
+          "blocksRecommendation": false
+        }
+      ],
+      "requirementsCoverage": [],
+      "scorecard": {
+        "cost": 88,
+        "performance": 76,
+        "reliability": 78,
+        "security": 75,
+        "operationalSimplicity": 72,
+        "overall": 82,
+        "explanation": "Weighted score (balanced): cost efficiency 88, coverage 94. Indicative ~$46/mo. Services include AWS Amplify Hosting, Amazon ECS on Fargate, Amazon RDS for PostgreSQL. Weights reflect budget $150/mo.",
+        "weights": {
+          "cost": 0.28,
+          "performance": 0.14,
+          "reliability": 0.14,
+          "security": 0.12,
+          "operationalSimplicity": 0.16,
+          "requirementCoverage": 0.16
+        },
+        "weightedBreakdown": {
+          "cost": 24.64,
+          "performance": 10.64,
+          "reliability": 10.920000000000002,
+          "security": 9,
+          "operationalSimplicity": 11.52,
+          "requirementCoverage": 15.040000000000001
+        }
+      }
+    },
+    {
+      "architecture": {
+        "id": "azure-cost-conscious-1",
+        "provider": "azure",
+        "name": "Serverless E-commerce Backend",
+        "strategy": "cost-conscious",
+        "summary": "This design leverages serverless components to minimize costs, accepting cold starts and service limits for a low-traffic e-commerce application. (revised after critic/reliability feedback)",
+        "dataFlowNarrative": "frontend → api-backend (Azure Functions) → database (Azure SQL Database Serverless) → object-storage (Azure Blob Storage) → payment-processor (external API) → email-notifier (Azure Functions)",
+        "components": [
+          {
+            "id": "azure-cost-conscious-1-c1",
+            "logicalComponentId": "frontend-app",
+            "serviceId": "azure-static-web-apps",
+            "serviceName": "Azure Static Web Apps",
+            "purpose": "Hosts the static frontend application with integrated CI/CD.",
+            "configuration": {},
+            "rationale": "Best for static sites with push-to-deploy capabilities, fitting the static-site requirement.",
+            "limitations": []
+          },
+          {
+            "id": "azure-cost-conscious-1-c2",
+            "logicalComponentId": "api-backend",
+            "serviceId": "azure-functions",
+            "serviceName": "Azure Functions (Flex Consumption)",
+            "purpose": "Handles API requests and business logic for the e-commerce application.",
+            "configuration": {
+              "memoryMb": 128
+            },
+            "rationale": "Event-driven architecture with scale-to-zero capability fits the low traffic pattern and cost constraints.",
+            "limitations": [
+              "Default 30-minute timeout on Flex"
+            ]
+          },
+          {
+            "id": "azure-cost-conscious-1-c3",
+            "logicalComponentId": "database",
+            "serviceId": "azure-sql-database",
+            "serviceName": "Azure SQL Database (Serverless)",
+            "purpose": "Stores product information, user accounts, and order history.",
+            "configuration": {
+              "multiAz": false,
+              "storageGb": 5
+            },
+            "rationale": "Serverless tier auto-scales and pauses when idle, minimizing costs for low usage.",
+            "limitations": [
+              "Resume after auto-pause takes up to a minute"
+            ]
+          },
+          {
+            "id": "azure-cost-conscious-1-c4",
+            "logicalComponentId": "object-storage",
+            "serviceId": "azure-blob-storage",
+            "serviceName": "Azure Blob Storage",
+            "purpose": "Stores product images and other static assets.",
+            "configuration": {},
+            "rationale": "Cost-effective object storage for unstructured data, meeting the object-storage requirement.",
+            "limitations": []
+          },
+          {
+            "id": "azure-cost-conscious-1-c5",
+            "logicalComponentId": "email-notifier",
+            "serviceId": "azure-functions",
+            "serviceName": "Azure Functions (Flex Consumption)",
+            "purpose": "Sends order confirmation emails to customers.",
+            "configuration": {
+              "memoryMb": 128
+            },
+            "rationale": "Utilizes the same serverless model for email notifications, reducing operational complexity.",
+            "limitations": [
+              "Default 30-minute timeout on Flex"
+            ]
+          },
+          {
+            "id": "azure-cost-conscious-1-rev-6",
+            "logicalComponentId": "observability",
+            "serviceId": "azure-monitor",
+            "serviceName": "Azure Monitor (Log Analytics + Application Insights)",
+            "purpose": "Centralised logs, metrics and alerts (queue depth, error rate, job failures)",
+            "configuration": {},
+            "rationale": "Added in response to: No monitoring or alerting service mapped",
+            "limitations": []
+          },
+          {
+            "id": "azure-cost-conscious-1-rev-7",
+            "logicalComponentId": "added-authentication",
+            "serviceId": "azure-ad-b2c",
+            "serviceName": "Microsoft Entra External ID",
+            "purpose": "Provides authentication & identity required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Authentication & identity",
+            "limitations": []
+          },
+          {
+            "id": "azure-cost-conscious-1-rev-8",
+            "logicalComponentId": "added-notifications",
+            "serviceId": "azure-communication-email",
+            "serviceName": "Azure Communication Services Email",
+            "purpose": "Provides notifications (email/sms/push) required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Notifications (email/SMS/push)",
+            "limitations": []
+          }
+        ],
+        "assumptions": [
+          "The application will have low traffic and can tolerate cold starts.",
+          "The payment processor is an external service with an HTTP API.",
+          "Architecture revision applied 3 change(s) from review findings."
+        ],
+        "missingServicesOrPrices": []
+      },
+      "cost": {
+        "variantId": "azure-cost-conscious-1",
+        "currency": "USD",
+        "region": "eastus",
+        "pricingSnapshotDate": "2026-11-28",
+        "estimateQuality": "illustrative",
+        "components": [
+          {
+            "componentId": "azure-cost-conscious-1-c1",
+            "serviceName": "Azure Static Web Apps",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "egressGb": 60,
+              "edgeRequests": 1200000,
+              "buildsPerMonth": 30,
+              "serverSideRendering": "no",
+              "componentRole": "frontend",
+              "calculationBasis": "static hosting; derived from request volume"
+            },
+            "formulaDescription": "Standard plan: 1 × app-month @ $9 per app-month = $9.00; Bandwidth over 100 GB: 60 × GB @ $0.2 per GB after 100 free = $0.00 (basis: static hosting; derived from request volume)",
+            "monthlyLowUsd": 6.75,
+            "monthlyExpectedUsd": 9,
+            "monthlyHighUsd": 12.6,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Egress assumed at 2 edge requests × 50 KB per API request (min 10 GB)"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-c2",
+            "serviceName": "Azure Functions (Flex Consumption)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "monthlyInvocations": 600000,
+              "secondsPerInvocation": 0.3,
+              "memoryMb": 128,
+              "gbSeconds": 22500,
+              "workerExecutionHours": null,
+              "componentRole": "api",
+              "calculationBasis": "inbound HTTP requests (derived)"
+            },
+            "formulaDescription": "On-demand executions (Flex Consumption): 0.6 × 1M executions @ $0.4 per 1M executions after 250,000 free = $0.14; On-demand execution time (Flex Consumption): 22,500 × GB-second @ $0.000026 per GB-second after 100,000 free = $0.00 (basis: inbound HTTP requests (derived))",
+            "monthlyLowUsd": 0.1,
+            "monthlyExpectedUsd": 0.14,
+            "monthlyHighUsd": 0.2,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Execution time per invocation assumed at 0.3s"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-c3",
+            "serviceName": "Azure SQL Database (Serverless)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "activeHours": 730,
+              "averageCapacityUnits": 0.5,
+              "autoPause": "rarely (steady interactive traffic)",
+              "componentRole": "api",
+              "calculationBasis": "730 active h × 0.5 units"
+            },
+            "formulaDescription": "General Purpose serverless vCore-hours: 365 × vCore-hour @ $0.521758 per vCore-hour = $190.44; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 730 active h × 0.5 units)",
+            "monthlyLowUsd": 96.37,
+            "monthlyExpectedUsd": 192.74,
+            "monthlyHighUsd": 385.48,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Serverless DB capacity units averaged over active hours (auto-pause when idle)"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-c4",
+            "serviceName": "Azure Blob Storage",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "storedGb": 50,
+              "storedDataSource": "assumed",
+              "writesPerMonth": 4600,
+              "readsPerMonth": 180600,
+              "componentRole": "frontend",
+              "calculationBasis": "50 GB stored (assumed)"
+            },
+            "formulaDescription": "Hot LRS storage: 50 × GB-month @ $0.0208 per GB-month, volume tiers apply = $1.04; Write operations: 0.46 × 10K operations @ $0.05 per 10K operations = $0.02; Read operations: 18.06 × 10K operations @ $0.004 per 10K operations = $0.07 (basis: 50 GB stored (assumed))",
+            "monthlyLowUsd": 0.57,
+            "monthlyExpectedUsd": 1.14,
+            "monthlyHighUsd": 2.27,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Stored data not stated (assumed 50 GB)"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-c5",
+            "serviceName": "Azure Functions (Flex Consumption)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "monthlyInvocations": 600000,
+              "secondsPerInvocation": 0.3,
+              "memoryMb": 128,
+              "gbSeconds": 22500,
+              "workerExecutionHours": null,
+              "componentRole": "support",
+              "calculationBasis": "inbound HTTP requests (derived)"
+            },
+            "formulaDescription": "On-demand executions (Flex Consumption): 0.6 × 1M executions @ $0.4 per 1M executions after 250,000 free = $0.14; On-demand execution time (Flex Consumption): 22,500 × GB-second @ $0.000026 per GB-second after 100,000 free = $0.00 (basis: inbound HTTP requests (derived))",
+            "monthlyLowUsd": 0.1,
+            "monthlyExpectedUsd": 0.14,
+            "monthlyHighUsd": 0.2,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Execution time per invocation assumed at 0.3s"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-rev-6",
+            "serviceName": "Azure Monitor (Log Analytics + Application Insights)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "logIngestGb": 1.21,
+              "customMetrics": 10,
+              "alarms": 10,
+              "componentRole": "worker",
+              "calculationBasis": "log volume derived from request and work-item counts"
+            },
+            "formulaDescription": "Log Analytics ingestion (Analytics logs): 1.21 × GB @ $2.3 per GB after 5 free = $0.00 (basis: log volume derived from request and work-item counts)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Log volume assumed ~2 KB per request and ~20 KB per work item"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-rev-7",
+            "serviceName": "Microsoft Entra External ID",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "monthlyActiveUsers": 2000,
+              "componentRole": "support",
+              "calculationBasis": "monthly active users"
+            },
+            "formulaDescription": "Microsoft Entra External ID monthly active users: 2,000 × MAU @ $0.03 per MAU after 50,000 free = $0.00 (basis: monthly active users)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "high"
+          },
+          {
+            "componentId": "azure-cost-conscious-1-rev-8",
+            "serviceName": "Azure Communication Services Email",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "notificationEmailsPerMonth": 4000,
+              "emailsSource": "assumed",
+              "avgEmailSizeKb": 50,
+              "componentRole": "support",
+              "calculationBasis": "4000 emails (assumed)"
+            },
+            "formulaDescription": "Emails sent: 4 × 1K emails @ $0.25 per 1K emails = $1.00; Data transferred: 200 × MB @ $0.00012 per MB = $0.02 (basis: 4000 emails (assumed))",
+            "monthlyLowUsd": 0.51,
+            "monthlyExpectedUsd": 1.02,
+            "monthlyHighUsd": 2.05,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Email volume not stated (≈2 per active user or 1 per work item)"
+            ]
+          }
+        ],
+        "totalMonthlyLowUsd": 104.4,
+        "totalMonthlyExpectedUsd": 204.18,
+        "totalMonthlyHighUsd": 402.8,
+        "exclusions": [
+          "Taxes and regulatory fees",
+          "Premium support plans",
+          "Domain registration and third-party SaaS",
+          "Payment processor fees (Stripe/PayPal)",
+          "Internet egress outside the CDN and cross-region data transfer",
+          "Reserved/savings-plan discounts (on-demand list prices used)",
+          "Production log volume spikes"
+        ],
+        "warnings": [
+          "4 component line(s) use low-confidence workload assumptions — validate before budgeting."
+        ]
+      },
+      "findings": [
+        {
+          "reviewer": "cost",
+          "severity": "high",
+          "title": "Indicative cost exceeds stated budget",
+          "description": "Estimated ~$204/mo vs budget $150/mo. Main drivers: Azure SQL Database (Serverless) ~$193, Azure Static Web Apps ~$9, Azure Blob Storage ~$1.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c3",
+            "azure-cost-conscious-1-c1",
+            "azure-cost-conscious-1-c4"
+          ],
+          "evidenceOrReasoning": "General Purpose serverless vCore-hours: 365 × vCore-hour @ $0.521758 per vCore-hour = $190.44; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 730 active h × 0.5 units) Components: Azure Static Web Apps, Azure SQL Database (Serverless), Azure Blob Storage.",
+          "recommendation": "Right-size the largest lines: smaller SKU, scale-to-zero compute, or remove always-on services the workload does not need.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Azure SQL Database (Serverless)",
+          "description": "General Purpose serverless vCore-hours: 365 × vCore-hour @ $0.521758 per vCore-hour = $190.44; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 730 active h × 0.5 units) (~$193/mo expected).",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c3"
+          ],
+          "evidenceOrReasoning": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28 Components: Azure SQL Database (Serverless).",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "low",
+          "title": "Pricing coverage gaps",
+          "description": "4 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c1"
+          ],
+          "evidenceOrReasoning": "Some services lack complete catalogue pricing. Components: Azure Static Web Apps.",
+          "recommendation": "Treat totals as indicative until missing rates are filled.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "performance",
+          "severity": "high",
+          "title": "Timeout Risk in Azure Functions",
+          "description": "The Azure Functions (Flex Consumption) service has a default timeout of 30 minutes, which may not be suitable for long-running API requests, potentially impacting user experience during checkout.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c2"
+          ],
+          "evidenceOrReasoning": "The service has a default 30-minute timeout, which could lead to failed requests during peak loads or longer processing times, impacting the checkout process. Components: Azure Functions (Flex Consumption).",
+          "recommendation": "Consider configuring Azure Functions to use a dedicated plan if long-running processes are expected, or ensure that all API calls complete within the 30-minute limit.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Auto-Pause Delay in Azure SQL Database",
+          "description": "The Azure SQL Database (Serverless) may take up to a minute to resume after auto-pause, which could delay responses to user requests, especially during checkout.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c3"
+          ],
+          "evidenceOrReasoning": "The service has a limitation where it can take up to a minute to resume after being auto-paused, which may lead to increased latency for users. Components: Azure SQL Database (Serverless).",
+          "recommendation": "Monitor usage patterns and consider switching to a provisioned tier if the application experiences frequent pauses and resumes, impacting user experience.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "security_reliability",
+          "severity": "medium",
+          "title": "Potential Cold Start Latency in Azure Functions",
+          "description": "The serverless architecture may lead to cold start latency for Azure Functions, impacting the responsiveness of the API during user interactions.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c2"
+          ],
+          "evidenceOrReasoning": "Azure Functions (Flex Consumption) experiences cold starts unless always-ready instances are paid for, which could lead to increased latency during user requests.",
+          "recommendation": "Evaluate the expected traffic patterns and consider using always-ready instances for critical functions to reduce cold start latency.",
+          "blocksRecommendation": false
+        }
+      ],
+      "requirementsCoverage": [],
+      "scorecard": {
+        "cost": 45,
+        "performance": 54,
+        "reliability": 65,
+        "security": 75,
+        "operationalSimplicity": 78,
+        "overall": 65,
+        "explanation": "Weighted score (cost-conscious): cost efficiency 45, coverage 86. Indicative ~$204/mo. Services include Azure Static Web Apps, Azure Functions (Flex Consumption), Azure SQL Database (Serverless). Weights reflect budget $150/mo.",
+        "weights": {
+          "cost": 0.28,
+          "performance": 0.14,
+          "reliability": 0.14,
+          "security": 0.12,
+          "operationalSimplicity": 0.16,
+          "requirementCoverage": 0.16
+        },
+        "weightedBreakdown": {
+          "cost": 12.600000000000001,
+          "performance": 7.5600000000000005,
+          "reliability": 9.100000000000001,
+          "security": 9,
+          "operationalSimplicity": 12.48,
+          "requirementCoverage": 13.76
+        }
+      }
+    },
+    {
+      "architecture": {
+        "id": "azure-balanced-1",
+        "provider": "azure",
+        "name": "Managed E-commerce Backend",
+        "strategy": "balanced",
+        "summary": "This design uses managed services to ensure moderate capacity and low operational effort, suitable for steady traffic. (revised after critic/reliability feedback)",
+        "dataFlowNarrative": "frontend → api-backend (Azure App Service) → database (Azure SQL Database) → object-storage (Azure Blob Storage) → payment-processor (external API) → email-notifier (Azure Communication Services Email)",
+        "components": [
+          {
+            "id": "azure-balanced-1-c1",
+            "logicalComponentId": "frontend-app",
+            "serviceId": "azure-static-web-apps",
+            "serviceName": "Azure Static Web Apps",
+            "purpose": "Hosts the static frontend application with integrated CI/CD.",
+            "configuration": {},
+            "rationale": "Best for static sites with push-to-deploy capabilities, fitting the static-site requirement.",
+            "limitations": []
+          },
+          {
+            "id": "azure-balanced-1-c2",
+            "logicalComponentId": "api-backend",
+            "serviceId": "azure-app-service",
+            "serviceName": "Azure App Service",
+            "purpose": "Handles API requests and business logic for the e-commerce application.",
+            "configuration": {
+              "sku": "B1"
+            },
+            "rationale": "Provides always-on capabilities suitable for steady traffic, ensuring low latency for API calls.",
+            "limitations": [
+              "Plan instance bills 24/7"
+            ]
+          },
+          {
+            "id": "azure-balanced-1-c3",
+            "logicalComponentId": "database",
+            "serviceId": "azure-sql-database",
+            "serviceName": "Azure SQL Database (Serverless)",
+            "purpose": "Stores product information, user accounts, and order history.",
+            "configuration": {
+              "multiAz": true,
+              "storageGb": 5
+            },
+            "rationale": "Managed SQL service with high availability ensures reliability for transactional workloads.",
+            "limitations": [
+              "HA doubles cost"
+            ]
+          },
+          {
+            "id": "azure-balanced-1-c4",
+            "logicalComponentId": "object-storage",
+            "serviceId": "azure-blob-storage",
+            "serviceName": "Azure Blob Storage",
+            "purpose": "Stores product images and other static assets.",
+            "configuration": {},
+            "rationale": "Cost-effective object storage for unstructured data, meeting the object-storage requirement.",
+            "limitations": []
+          },
+          {
+            "id": "azure-balanced-1-c5",
+            "logicalComponentId": "email-notifier",
+            "serviceId": "azure-communication-email",
+            "serviceName": "Azure Communication Services Email",
+            "purpose": "Sends order confirmation emails to customers.",
+            "configuration": {},
+            "rationale": "Provides a managed service for transactional email, ensuring reliable delivery.",
+            "limitations": []
+          },
+          {
+            "id": "azure-balanced-1-rev-6",
+            "logicalComponentId": "observability",
+            "serviceId": "azure-monitor",
+            "serviceName": "Azure Monitor (Log Analytics + Application Insights)",
+            "purpose": "Centralised logs, metrics and alerts (queue depth, error rate, job failures)",
+            "configuration": {},
+            "rationale": "Added in response to: No monitoring or alerting service mapped",
+            "limitations": []
+          },
+          {
+            "id": "azure-balanced-1-rev-7",
+            "logicalComponentId": "added-authentication",
+            "serviceId": "azure-ad-b2c",
+            "serviceName": "Microsoft Entra External ID",
+            "purpose": "Provides authentication & identity required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Authentication & identity",
+            "limitations": []
+          }
+        ],
+        "assumptions": [
+          "The application will have steady traffic and requires low latency.",
+          "The payment processor is an external service with an HTTP API.",
+          "Architecture revision applied 2 change(s) from review findings."
+        ],
+        "missingServicesOrPrices": []
+      },
+      "cost": {
+        "variantId": "azure-balanced-1",
+        "currency": "USD",
+        "region": "eastus",
+        "pricingSnapshotDate": "2026-11-28",
+        "estimateQuality": "illustrative",
+        "components": [
+          {
+            "componentId": "azure-balanced-1-c1",
+            "serviceName": "Azure Static Web Apps",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "egressGb": 60,
+              "edgeRequests": 1200000,
+              "buildsPerMonth": 30,
+              "serverSideRendering": "no",
+              "componentRole": "frontend",
+              "calculationBasis": "static hosting; derived from request volume"
+            },
+            "formulaDescription": "Standard plan: 1 × app-month @ $9 per app-month = $9.00; Bandwidth over 100 GB: 60 × GB @ $0.2 per GB after 100 free = $0.00 (basis: static hosting; derived from request volume)",
+            "monthlyLowUsd": 6.75,
+            "monthlyExpectedUsd": 9,
+            "monthlyHighUsd": 12.6,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Egress assumed at 2 edge requests × 50 KB per API request (min 10 GB)"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-c2",
+            "serviceName": "Azure App Service",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "instances": 1,
+              "hoursPerMonth": 730,
+              "instanceSize": "B1",
+              "componentRole": "api",
+              "calculationBasis": "1 instance(s) × 730 h (always-on)",
+              "sku": "B1",
+              "skuHourlyUsd": 0.017
+            },
+            "formulaDescription": "Plan instance hours: 730 × instance-hour @ $0.017/hour (B1) = $12.41 (basis: 1 instance(s) × 730 h (always-on))",
+            "monthlyLowUsd": 9.31,
+            "monthlyExpectedUsd": 12.41,
+            "monthlyHighUsd": 17.37,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "Always-on instance bills 730 h/month regardless of traffic"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-c3",
+            "serviceName": "Azure SQL Database (Serverless)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "activeHours": 730,
+              "averageCapacityUnits": 1,
+              "autoPause": "rarely (steady interactive traffic)",
+              "componentRole": "api",
+              "calculationBasis": "730 active h × 1 units"
+            },
+            "formulaDescription": "General Purpose serverless vCore-hours: 730 × vCore-hour @ $0.521758 per vCore-hour = $380.88; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 730 active h × 1 units)",
+            "monthlyLowUsd": 191.59,
+            "monthlyExpectedUsd": 383.18,
+            "monthlyHighUsd": 766.37,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Serverless DB capacity units averaged over active hours (auto-pause when idle)"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-c4",
+            "serviceName": "Azure Blob Storage",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "storedGb": 50,
+              "storedDataSource": "assumed",
+              "writesPerMonth": 4600,
+              "readsPerMonth": 180600,
+              "componentRole": "frontend",
+              "calculationBasis": "50 GB stored (assumed)"
+            },
+            "formulaDescription": "Hot LRS storage: 50 × GB-month @ $0.0208 per GB-month, volume tiers apply = $1.04; Write operations: 0.46 × 10K operations @ $0.05 per 10K operations = $0.02; Read operations: 18.06 × 10K operations @ $0.004 per 10K operations = $0.07 (basis: 50 GB stored (assumed))",
+            "monthlyLowUsd": 0.57,
+            "monthlyExpectedUsd": 1.14,
+            "monthlyHighUsd": 2.27,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Stored data not stated (assumed 50 GB)"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-c5",
+            "serviceName": "Azure Communication Services Email",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "notificationEmailsPerMonth": 4000,
+              "emailsSource": "assumed",
+              "avgEmailSizeKb": 50,
+              "componentRole": "support",
+              "calculationBasis": "4000 emails (assumed)"
+            },
+            "formulaDescription": "Emails sent: 4 × 1K emails @ $0.25 per 1K emails = $1.00; Data transferred: 200 × MB @ $0.00012 per MB = $0.02 (basis: 4000 emails (assumed))",
+            "monthlyLowUsd": 0.51,
+            "monthlyExpectedUsd": 1.02,
+            "monthlyHighUsd": 2.05,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Email volume not stated (≈2 per active user or 1 per work item)"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-rev-6",
+            "serviceName": "Azure Monitor (Log Analytics + Application Insights)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "logIngestGb": 1.21,
+              "customMetrics": 10,
+              "alarms": 10,
+              "componentRole": "worker",
+              "calculationBasis": "log volume derived from request and work-item counts"
+            },
+            "formulaDescription": "Log Analytics ingestion (Analytics logs): 1.21 × GB @ $2.3 per GB after 5 free = $0.00 (basis: log volume derived from request and work-item counts)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "Log volume assumed ~2 KB per request and ~20 KB per work item"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-rev-7",
+            "serviceName": "Microsoft Entra External ID",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyWorkUnits",
+              "monthlyWorkUnits": 300,
+              "monthlyProcessingOperations": null,
+              "monthlyActiveUsers": 2000,
+              "componentRole": "support",
+              "calculationBasis": "monthly active users"
+            },
+            "formulaDescription": "Microsoft Entra External ID monthly active users: 2,000 × MAU @ $0.03 per MAU after 50,000 free = $0.00 (basis: monthly active users)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "high"
+          }
+        ],
+        "totalMonthlyLowUsd": 208.73,
+        "totalMonthlyExpectedUsd": 406.75,
+        "totalMonthlyHighUsd": 800.66,
+        "exclusions": [
+          "Taxes and regulatory fees",
+          "Premium support plans",
+          "Domain registration and third-party SaaS",
+          "Payment processor fees (Stripe/PayPal)",
+          "Internet egress outside the CDN and cross-region data transfer",
+          "Reserved/savings-plan discounts (on-demand list prices used)",
+          "Production log volume spikes"
+        ],
+        "warnings": [
+          "4 component line(s) use low-confidence workload assumptions — validate before budgeting."
+        ]
+      },
+      "findings": [
+        {
+          "reviewer": "cost",
+          "severity": "high",
+          "title": "Indicative cost exceeds stated budget",
+          "description": "Estimated ~$407/mo vs budget $150/mo. Main drivers: Azure SQL Database (Serverless) ~$383, Azure App Service ~$12, Azure Static Web Apps ~$9.",
+          "affectedComponentIds": [
+            "azure-balanced-1-c3",
+            "azure-balanced-1-c2",
+            "azure-balanced-1-c1"
+          ],
+          "evidenceOrReasoning": "General Purpose serverless vCore-hours: 730 × vCore-hour @ $0.521758 per vCore-hour = $380.88; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 730 active h × 1 units) Components: Azure Static Web Apps, Azure App Service, Azure SQL Database (Serverless).",
+          "recommendation": "Right-size the largest lines: smaller SKU, scale-to-zero compute, or remove always-on services the workload does not need. Right-size the largest lines: smaller SKU, scale-to-zero compute, or remove always-on services the workload does not need.",
+          "blocksRecommendation": true
+        },
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Azure SQL Database (Serverless)",
+          "description": "General Purpose serverless vCore-hours: 730 × vCore-hour @ $0.521758 per vCore-hour = $380.88; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 730 active h × 1 units) (~$383/mo expected).",
+          "affectedComponentIds": [
+            "azure-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28 Components: Azure SQL Database (Serverless).",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "low",
+          "title": "Pricing coverage gaps",
+          "description": "4 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+          "affectedComponentIds": [
+            "azure-balanced-1-c2"
+          ],
+          "evidenceOrReasoning": "Some services lack complete catalogue pricing. Components: Azure App Service.",
+          "recommendation": "Treat totals as indicative until missing rates are filled.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "security_reliability",
+          "severity": "high",
+          "title": "High cost of Azure SQL Database (Serverless)",
+          "description": "The Azure SQL Database (Serverless) component is projected to cost $383.18, which exceeds the monthly budget of $150, impacting the project's financial viability.",
+          "affectedComponentIds": [
+            "azure-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "The Azure SQL Database (Serverless) component is projected to cost $383.18, which exceeds the monthly budget of $150, impacting the project's financial viability.",
+          "recommendation": "Consider switching to a more cost-effective database solution, such as PostgreSQL Flexible Server B1ms, which may better fit the budget. Consider switching to a more cost-effective database solution, such as PostgreSQL Flexible Server B1ms, which may better fit the budget.",
+          "blocksRecommendation": true
+        }
+      ],
+      "requirementsCoverage": [],
+      "scorecard": {
+        "cost": 32,
+        "performance": 76,
+        "reliability": 78,
+        "security": 75,
+        "operationalSimplicity": 72,
+        "overall": 65,
+        "explanation": "Weighted score (balanced): cost efficiency 32, coverage 86. Indicative ~$407/mo. Services include Azure Static Web Apps, Azure App Service, Azure SQL Database (Serverless). Weights reflect budget $150/mo.",
+        "weights": {
+          "cost": 0.28,
+          "performance": 0.14,
+          "reliability": 0.14,
+          "security": 0.12,
+          "operationalSimplicity": 0.16,
+          "requirementCoverage": 0.16
+        },
+        "weightedBreakdown": {
+          "cost": 8.96,
+          "performance": 10.64,
+          "reliability": 10.920000000000002,
+          "security": 9,
+          "operationalSimplicity": 11.52,
+          "requirementCoverage": 13.76
+        }
+      }
+    }
+  ],
+  "logicalArchitecture": {
+    "summary": "A simple e-commerce store for a small boutique with product catalogue, cart, checkout, customer accounts, and order confirmation emails.",
+    "components": [
+      {
+        "id": "frontend-app",
+        "name": "Frontend Application",
+        "responsibility": "Serves the user interface for browsing products, managing the cart, and processing checkout.",
+        "category": "frontend",
+        "dependsOn": [],
+        "dataHandled": "product catalogue, cart data",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "static-site",
+          "http-api"
+        ]
+      },
+      {
+        "id": "api-backend",
+        "name": "API Backend",
+        "responsibility": "Handles business logic for product management, cart operations, and checkout processing.",
+        "category": "compute",
+        "dependsOn": [
+          "frontend-app"
+        ],
+        "dataHandled": "user accounts, order data",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "http-api",
+          "relational-db",
+          "transactions",
+          "secrets"
+        ]
+      },
+      {
+        "id": "database",
+        "name": "Relational Database",
+        "responsibility": "Stores product information, user accounts, and order history.",
+        "category": "database",
+        "dependsOn": [
+          "api-backend"
+        ],
+        "dataHandled": "product data, user data, order data",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "relational-db",
+          "transactions"
+        ]
+      },
+      {
+        "id": "object-storage",
+        "name": "Object Storage",
+        "responsibility": "Stores product images and other static assets.",
+        "category": "storage",
+        "dependsOn": [
+          "api-backend"
+        ],
+        "dataHandled": "product images",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "object-storage"
+        ]
+      },
+      {
+        "id": "payment-processor",
+        "name": "Payment Processor",
+        "responsibility": "Handles payment transactions through an external service.",
+        "category": "external",
+        "dependsOn": [
+          "api-backend"
+        ],
+        "dataHandled": "payment information",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "http-api",
+          "secrets"
+        ]
+      },
+      {
+        "id": "email-notifier",
+        "name": "Email Notifier",
+        "responsibility": "Sends order confirmation emails to customers.",
+        "category": "compute",
+        "dependsOn": [
+          "api-backend"
+        ],
+        "dataHandled": "email content",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "http-api",
+          "async-worker",
+          "secrets"
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "from": "frontend-app",
+        "to": "api-backend",
+        "description": "User interactions with the frontend trigger API calls to the backend for data retrieval and processing."
+      },
+      {
+        "from": "api-backend",
+        "to": "database",
+        "description": "The backend queries and updates the database for product, user, and order information."
+      },
+      {
+        "from": "api-backend",
+        "to": "object-storage",
+        "description": "The backend retrieves and stores product images in object storage."
+      },
+      {
+        "from": "api-backend",
+        "to": "payment-processor",
+        "description": "The backend processes payments through an external payment service."
+      },
+      {
+        "from": "api-backend",
+        "to": "email-notifier",
+        "description": "The backend triggers email notifications for order confirmations."
+      }
+    ],
+    "unresolvedDesignQuestions": []
+  },
+  "executiveSummary": "Project: e-commerce. unknown Recommendation: aws-balanced-1 on AWS (balanced strategy). Indicative cost ~$46/mo is within the $150/mo budget. The 'Managed E-commerce Store' variant is well-suited for the workload requirements of a small boutique e-commerce store. It utilizes Amazon ECS on Fargate for compute, which simplifies deployment and scaling, and Amazon RDS for PostgreSQL, providing a reliable relational database with high availability. This architecture aligns with the need for a steady traffic pattern and low operational complexity, making it a st",
+  "scoringWeights": {
+    "cost": 0.28,
+    "performance": 0.14,
+    "reliability": 0.14,
+    "security": 0.12,
+    "operationalSimplicity": 0.16,
+    "requirementCoverage": 0.16
+  },
+  "revisionLog": [
+    {
+      "round": 1,
+      "summary": "Multiple high-severity findings related to missing required capabilities and budget exceedance warrant a revision.",
+      "changes": [
+        "Added Amazon CloudWatch (observability)",
+        "Added Amazon Cognito (added-authentication)",
+        "Added Amazon SES (added-notifications)",
+        "Updated configuration on Amazon RDS for PostgreSQL (sku)",
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)",
+        "Added Microsoft Entra External ID (added-authentication)",
+        "Added Azure Communication Services Email (added-notifications)"
+      ],
+      "addressingFindings": [
+        "Missing required capability: Authentication & identity",
+        "Missing required capability: Notifications (email/SMS/push)",
+        "Indicative cost exceeds stated budget",
+        "Missing required capability: Authentication & identity",
+        "Missing required capability: Notifications (email/SMS/push)",
+        "Indicative cost exceeds stated budget"
+      ],
+      "tradeoffs": [
+        "Structural edits prefer additive queue/config fixes over full variant replacement."
+      ],
+      "variantIds": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "verification": "Re-costed and re-reviewed 4 variant(s). See architectureRevisionEntries."
+    },
+    {
+      "round": 2,
+      "summary": "The design requires revisions to address high costs exceeding the budget and to implement durable queues for background processing.",
+      "changes": [
+        "No changes applied — findings not auto-fixable or already satisfied."
+      ],
+      "addressingFindings": [
+        "High cost of Azure SQL Database (Serverless)",
+        "Indicative cost exceeds stated budget"
+      ],
+      "tradeoffs": [
+        "Structural edits prefer additive queue/config fixes over full variant replacement."
+      ],
+      "variantIds": [],
+      "verification": "No catalogue-valid structural changes were applied this round."
+    }
+  ],
+  "architectureRevisionEntries": [
+    {
+      "round": 1,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon CloudWatch (observability)",
+        "Added Amazon Cognito (added-authentication)",
+        "Added Amazon SES (added-notifications)"
+      ],
+      "verification": "Re-review did not repeat “No monitoring or alerting service mapped”. Changes: Added Amazon CloudWatch (observability); Added Amazon Cognito (added-authentication); Added Amazon SES (added-notifications)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "Missing required capability: Authentication & identity",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon CloudWatch (observability)",
+        "Added Amazon Cognito (added-authentication)",
+        "Added Amazon SES (added-notifications)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Authentication & identity”. Changes: Added Amazon CloudWatch (observability); Added Amazon Cognito (added-authentication); Added Amazon SES (added-notifications)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "Missing required capability: Notifications (email/SMS/push)",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon CloudWatch (observability)",
+        "Added Amazon Cognito (added-authentication)",
+        "Added Amazon SES (added-notifications)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Notifications (email/SMS/push)”. Changes: Added Amazon CloudWatch (observability); Added Amazon Cognito (added-authentication); Added Amazon SES (added-notifications)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-balanced-1",
+      "findingTitle": "Pricing coverage gaps",
+      "status": "partial",
+      "changesApplied": [
+        "Updated configuration on Amazon RDS for PostgreSQL (sku)",
+        "Added Amazon CloudWatch (observability)",
+        "Added Amazon Cognito (added-authentication)"
+      ],
+      "verification": "Changes applied (Updated configuration on Amazon RDS for PostgreSQL (sku); Added Amazon CloudWatch (observability); Added Amazon Cognito (added-authentication)), but related feedback remains: Pricing coverage gaps."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-balanced-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "addressed",
+      "changesApplied": [
+        "Updated configuration on Amazon RDS for PostgreSQL (sku)",
+        "Added Amazon CloudWatch (observability)",
+        "Added Amazon Cognito (added-authentication)"
+      ],
+      "verification": "Re-review did not repeat “No monitoring or alerting service mapped”. Changes: Updated configuration on Amazon RDS for PostgreSQL (sku); Added Amazon CloudWatch (observability); Added Amazon Cognito (added-authentication)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-balanced-1",
+      "findingTitle": "Missing required capability: Authentication & identity",
+      "status": "addressed",
+      "changesApplied": [
+        "Updated configuration on Amazon RDS for PostgreSQL (sku)",
+        "Added Amazon CloudWatch (observability)",
+        "Added Amazon Cognito (added-authentication)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Authentication & identity”. Changes: Updated configuration on Amazon RDS for PostgreSQL (sku); Added Amazon CloudWatch (observability); Added Amazon Cognito (added-authentication)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-cost-conscious-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)",
+        "Added Microsoft Entra External ID (added-authentication)",
+        "Added Azure Communication Services Email (added-notifications)"
+      ],
+      "verification": "Re-review did not repeat “No monitoring or alerting service mapped”. Changes: Added Azure Monitor (Log Analytics + Application Insights) (observability); Added Microsoft Entra External ID (added-authentication); Added Azure Communication Services Email (added-notifications)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-cost-conscious-1",
+      "findingTitle": "Missing required capability: Authentication & identity",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)",
+        "Added Microsoft Entra External ID (added-authentication)",
+        "Added Azure Communication Services Email (added-notifications)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Authentication & identity”. Changes: Added Azure Monitor (Log Analytics + Application Insights) (observability); Added Microsoft Entra External ID (added-authentication); Added Azure Communication Services Email (added-notifications)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-cost-conscious-1",
+      "findingTitle": "Missing required capability: Notifications (email/SMS/push)",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)",
+        "Added Microsoft Entra External ID (added-authentication)",
+        "Added Azure Communication Services Email (added-notifications)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Notifications (email/SMS/push)”. Changes: Added Azure Monitor (Log Analytics + Application Insights) (observability); Added Microsoft Entra External ID (added-authentication); Added Azure Communication Services Email (added-notifications)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-balanced-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)",
+        "Added Microsoft Entra External ID (added-authentication)"
+      ],
+      "verification": "Re-review did not repeat “No monitoring or alerting service mapped”. Changes: Added Azure Monitor (Log Analytics + Application Insights) (observability); Added Microsoft Entra External ID (added-authentication)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-balanced-1",
+      "findingTitle": "Missing required capability: Authentication & identity",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)",
+        "Added Microsoft Entra External ID (added-authentication)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Authentication & identity”. Changes: Added Azure Monitor (Log Analytics + Application Insights) (observability); Added Microsoft Entra External ID (added-authentication)."
+    }
+  ],
+  "revisionSummary": {
+    "roundsExecuted": 2,
+    "findingsAddressed": 10,
+    "findingsPartiallyAddressed": 1,
+    "findingsUnresolved": 0
+  },
+  "crossVariantRisks": [
+    {
+      "title": "Pricing coverage gaps",
+      "severity": "low",
+      "description": "3 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Treat totals as indicative until missing rates are filled.",
+      "affectedComponentIds": [
+        "aws-cost-conscious-1-c1"
+      ],
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "title": "Background work is not buffered by a durable queue",
+      "severity": "medium",
+      "description": "AWS Lambda process work without a queue or stream in front, so a crash or deploy mid-batch can lose in-flight items and there is no backpressure.",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1"
+      ],
+      "recommendation": "Put a durable queue with dead-lettering between producers and workers, or persist job state before processing. Put a durable queue with dead-lettering between producers and workers, or persist job state before processing.",
+      "affectedComponentIds": [
+        "aws-cost-conscious-1-c2"
+      ],
+      "sources": [
+        "reliability"
+      ]
+    },
+    {
+      "title": "Indicative cost exceeds stated budget",
+      "severity": "high",
+      "description": "Estimated ~$204/mo vs budget $150/mo. Main drivers: Azure SQL Database (Serverless) ~$193, Azure Static Web Apps ~$9, Azure Blob Storage ~$1.",
+      "affectedVariants": [
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Right-size the largest lines: smaller SKU, scale-to-zero compute, or remove always-on services the workload does not need.",
+      "affectedComponentIds": [
+        "azure-cost-conscious-1-c3",
+        "azure-cost-conscious-1-c1",
+        "azure-cost-conscious-1-c4"
+      ],
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "title": "Largest cost line: Azure SQL Database (Serverless)",
+      "severity": "info",
+      "description": "General Purpose serverless vCore-hours: 365 × vCore-hour @ $0.521758 per vCore-hour = $190.44; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 730 active h × 0.5 units) (~$193/mo expected).",
+      "affectedVariants": [
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+      "affectedComponentIds": [
+        "azure-cost-conscious-1-c3"
+      ],
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "title": "Pricing coverage gaps — Unknown peak concurrency — Background work is not buffered by a durable queue",
+      "severity": "medium",
+      "description": "Pricing coverage gaps — Unknown peak concurrency — Background work is not buffered by a durable queue",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Review this risk across all shortlisted variants."
+    },
+    {
+      "title": "Single-AZ RDS Configuration Risk — Potential Cost Overrun with AWS Amplify Hosting — Background work is not buffered by ",
+      "severity": "medium",
+      "description": "Single-AZ RDS Configuration Risk — Potential Cost Overrun with AWS Amplify Hosting — Background work is not buffered by a durable queue",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Review this risk across all shortlisted variants."
+    },
+    {
+      "title": "Indicative cost exceeds stated budget — Timeout Risk in Azure Functions — Auto-Pause Delay in Azure SQL Database",
+      "severity": "medium",
+      "description": "Indicative cost exceeds stated budget — Timeout Risk in Azure Functions — Auto-Pause Delay in Azure SQL Database",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Review this risk across all shortlisted variants."
+    },
+    {
+      "title": "Indicative cost exceeds stated budget — High cost of Azure SQL Database (Serverless)",
+      "severity": "medium",
+      "description": "Indicative cost exceeds stated budget — High cost of Azure SQL Database (Serverless)",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Review this risk across all shortlisted variants."
+    }
+  ],
+  "assumptions": [
+    "User proceeded without answering clarification questions; values below are assumptions.",
+    "Unanswered: What is the expected peak concurrent users?",
+    "Unanswered: What is the desired availability target?",
+    "Unanswered: What is the desired latency target in milliseconds?"
+  ],
+  "unresolvedQuestions": [
+    "dailyActiveUsers",
+    "peakConcurrentUsers",
+    "availabilityTarget",
+    "latencyTargetMs"
+  ],
+  "implementationRoadmap": [
+    {
+      "phase": "Planning",
+      "tasks": [
+        "Define peak concurrent users and availability targets.",
+        "Validate usage assumptions against real job volume."
+      ]
+    },
+    {
+      "phase": "Development",
+      "tasks": [
+        "Set up AWS Amplify Hosting for the frontend.",
+        "Deploy Amazon ECS on Fargate for the API backend.",
+        "Configure Amazon RDS for PostgreSQL with multi-AZ."
+      ]
+    },
+    {
+      "phase": "Testing",
+      "tasks": [
+        "Conduct load testing to ensure performance under expected traffic.",
+        "Monitor egress traffic and adjust configurations as necessary."
+      ]
+    },
+    {
+      "phase": "Deployment",
+      "tasks": [
+        "Launch the application and monitor for any issues.",
+        "Implement observability with Amazon CloudWatch."
+      ]
+    }
+  ],
+  "disclaimer": "CloudCut provides design-time, indicative architecture guidance using official on-demand list prices applied to stated or assumed usage. This is not a binding quote, deployment plan, or compliance certification.",
+  "pricingAssumptions": [
+    "Unit prices are official on-demand list prices (AWS Price List API, us-east-1; Azure Retail Prices API, eastus), snapshot 2026-11-28, with published free tiers and volume tiers applied. Reservations, savings plans, taxes and support plans are excluded.",
+    "Region preference: none stated; prices in other regions typically differ by 0-20%.",
+    "monthly Work Units: 300 (stated in brief or requirements model).",
+    "monthly Active Users: 2,000 (stated in brief or requirements model).",
+    "Derived averages (not peak guarantees): monthlyWorkUnitsPerDay=10, monthlyWorkUnitsPerHour=0.42, monthlyActiveUsersPerDay=66.67.",
+    "Non-catalogue fees (third-party SaaS, email tools, payment gateways) are excluded from cloud totals.",
+    "Per-component usage (hours, requests, messages, storage) is shown in the cost tab with confidence labels; null fields are unknown, not invented."
+  ]
+}

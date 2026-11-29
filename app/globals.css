@@ -20,7 +20,169 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+/* Readable light report chrome (full report tab) */
+.report-surface-light {
+  color: rgb(15 23 42);
+}
+
+.report-surface-light [class*="border-slate-8"],
+.report-surface-light [class*="border-slate-7"] {
+  border-color: rgb(226 232 240) !important;
+}
+
+.report-surface-light [class*="bg-slate-9"] {
+  background-color: rgb(255 255 255) !important;
+}
+
+.report-surface-light [class*="text-slate-1"],
+.report-surface-light [class*="text-slate-2"] {
+  color: rgb(15 23 42) !important;
+}
+
+.report-surface-light [class*="text-slate-3"] {
+  color: rgb(51 65 85) !important;
+}
+
+.report-surface-light [class*="text-slate-4"]:not(.campus-overlay *):not(.campus-overlay),
+.report-surface-light [class*="text-slate-5"]:not(.campus-overlay *):not(.campus-overlay),
+.report-surface-light [class*="text-slate-6"]:not(.campus-overlay *):not(.campus-overlay) {
+  color: rgb(71 85 105) !important;
+}
+
+/* 3D campus HUD sits on the map — never apply report/workspace text overrides */
+.campus-canvas-host .campus-overlay,
+.campus-overlay {
+  color: #fff;
+}
+
+.report-surface-light [class*="text-sky-1"],
+.report-surface-light [class*="text-sky-2"],
+.report-surface-light [class*="text-sky-3"] {
+  color: rgb(3 105 161) !important;
+}
+
+.report-surface-light [class*="text-emerald-1"],
+.report-surface-light [class*="text-emerald-2"],
+.report-surface-light [class*="text-emerald-3"],
+.report-surface-light [class*="text-emerald-4"] {
+  color: rgb(4 120 87) !important;
+}
+
+.report-surface-light [class*="text-amber-1"],
+.report-surface-light [class*="text-amber-2"] {
+  color: rgb(180 83 9) !important;
+}
+
+.report-surface-light [class*="bg-sky-9"] {
+  background-color: rgb(240 249 255) !important;
+}
+
+.report-surface-light [class*="bg-emerald-9"] {
+  background-color: rgb(236 253 245) !important;
+}
+
+.report-surface-light [class*="bg-amber-9"] {
+  background-color: rgb(255 251 235) !important;
+}
+
+.report-surface-light [class*="border-sky-9"],
+.report-surface-light [class*="border-emerald-9"],
+.report-surface-light [class*="border-amber-9"] {
+  border-color: rgb(203 213 225) !important;
+}
+
+/* drei Html portals must not paint opaque blocks over the canvas */
+.drei_html,
+.drei__html,
+.cloudcut-campus-label-layer,
+.cloudcut-campus-label-host {
+  background: transparent !important;
+  pointer-events: none;
+}
+
+/* Keep R3F canvas filling the hero viewport (drei Html must not shrink the canvas) */
+.campus-canvas-host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0a1628;
+}
+
+.campus-canvas-host > div {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.campus-canvas-host canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+
+.campus-speech-bubble {
+  animation: fadeInUp 0.25s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.campus-card-in {
+  animation: campusCardIn 0.35s ease-out;
+}
+
+.campus-card-pulse {
+  animation:
+    campusCardIn 0.35s ease-out,
+    campusCardPulse 1.2s ease-in-out 2;
+}
+
+.campus-bar-grow {
+  transition: width 0.8s ease-out;
+}
+
+@keyframes campusCardIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes campusCardPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.55);
+  }
+}
+

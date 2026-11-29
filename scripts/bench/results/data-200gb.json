@@ -1,0 +1,58 @@
+{
+  "sessionId": "9400e186-c4f7-4899-a381-06032e56b1a6",
+  "status": "failed",
+  "events": [
+    {
+      "eventId": "evt-0c986bf2-37e2-455a-99ee-d9f0ebd9a908",
+      "sessionId": "9400e186-c4f7-4899-a381-06032e56b1a6",
+      "sequence": 0,
+      "timestamp": "2026-11-28T12:08:14.674Z",
+      "type": "session_started",
+      "agentId": "orchestrator",
+      "agentName": "Orchestrator",
+      "buildingId": "command_center",
+      "status": "working",
+      "title": "Review session started",
+      "message": "Starting bounded architecture review workflow."
+    },
+    {
+      "eventId": "evt-1d304890-df5d-4018-9800-6a55cbcc0cee",
+      "sessionId": "9400e186-c4f7-4899-a381-06032e56b1a6",
+      "sequence": 1,
+      "timestamp": "2026-11-28T12:08:14.674Z",
+      "type": "agent_handoff",
+      "agentId": "orchestrator",
+      "agentName": "Orchestrator",
+      "buildingId": "requirements_lab",
+      "title": "Visiting Requirements Lab",
+      "message": "Routing work to the requirements analyst."
+    },
+    {
+      "eventId": "evt-b6fa5efc-740e-4fb7-8924-e3ebfa7bba6e",
+      "sessionId": "9400e186-c4f7-4899-a381-06032e56b1a6",
+      "sequence": 2,
+      "timestamp": "2026-11-28T12:08:14.674Z",
+      "type": "agent_started",
+      "agentId": "requirements_analyst",
+      "agentName": "Requirements Analyst",
+      "buildingId": "requirements_lab",
+      "status": "working",
+      "title": "Analyzing requirements",
+      "message": "Extracting structured requirements and unknowns."
+    },
+    {
+      "eventId": "evt-b775aede-4514-434c-9884-4d15af130e7f",
+      "sessionId": "9400e186-c4f7-4899-a381-06032e56b1a6",
+      "sequence": 3,
+      "timestamp": "2026-11-28T12:08:31.182Z",
+      "type": "session_failed",
+      "agentId": "orchestrator",
+      "agentName": "Orchestrator",
+      "buildingId": "command_center",
+      "status": "failed",
+      "title": "Session failed",
+      "message": "402 402 This request requires more credits, or fewer max_tokens. You requested up to 8192 tokens, but can only afford 5356. To increase, visit https://openrouter.ai/workspaces/default/keys/63659c8a6835a436ec2b385c4f00568de601178c6d347a041cea62e62025d10a and adjust the key's total limit"
+    }
+  ],
+  "error": "402 402 This request requires more credits, or fewer max_tokens. You requested up to 8192 tokens, but can only afford 5356. To increase, visit https://openrouter.ai/workspaces/default/keys/63659c8a6835a436ec2b385c4f00568de601178c6d347a041cea62e62025d10a and adjust the key's total limit"
+}

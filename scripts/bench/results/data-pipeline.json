@@ -1,0 +1,2383 @@
+{
+  "sessionId": "09b6a597-2773-4e2f-9418-3e4e47e9a139",
+  "generatedAt": "2026-11-28T11:25:11.605Z",
+  "projectSummary": "A data pipeline that receives about 40 GB of CSV files every day from partners via upload, runs scheduled nightly batch transformations, stores curated data for 2 years, and allows analysts to run SQL reports.",
+  "requirements": {
+    "projectType": "data pipeline",
+    "projectSummary": "A data pipeline that receives about 40 GB of CSV files every day from partners via upload, runs scheduled nightly batch transformations, stores curated data for 2 years, and allows analysts to run SQL reports.",
+    "expectedUsers": {
+      "monthlyActiveUsers": 10,
+      "dailyActiveUsers": 10,
+      "peakConcurrentUsers": 1
+    },
+    "requirements": {
+      "frontend": false,
+      "apiBackend": false,
+      "relationalDatabase": true,
+      "objectStorage": true,
+      "authentication": false,
+      "paymentProcessing": false,
+      "backgroundJobs": true,
+      "notifications": false,
+      "caching": false,
+      "analytics": true,
+      "scheduledJobs": true,
+      "workflowOrchestration": false,
+      "realtime": false,
+      "streamingIngestion": false,
+      "batchDataProcessing": true,
+      "search": false,
+      "aiMl": false,
+      "fileProcessing": false
+    },
+    "workload": {
+      "trafficPattern": "steady",
+      "dataSensitivity": "medium",
+      "availabilityTarget": "99.5%"
+    },
+    "constraints": {
+      "providers": [
+        "aws",
+        "azure"
+      ],
+      "preferredRegions": [],
+      "complianceRequirements": [],
+      "operationalComplexity": "medium"
+    },
+    "assumptions": [
+      "User proceeded without answering clarification questions; values below are assumptions.",
+      "Unanswered: What is the peak concurrent user load expected?",
+      "Unanswered: Are there specific regions preferred for data residency?",
+      "Unanswered: What is the expected recovery time objective (RTO)?"
+    ],
+    "unknowns": [
+      "monthlyActiveUsers",
+      "dailyActiveUsers",
+      "peakConcurrentUsers",
+      "latencyTargetMs"
+    ],
+    "clarificationQuestions": [],
+    "userRoles": [
+      "analyst"
+    ],
+    "integrations": [],
+    "explicitRequirements": [
+      "Receives about 40 GB of CSV files every day from partners via upload.",
+      "Runs scheduled nightly batch transformations.",
+      "Stores curated data for 2 years.",
+      "Lets 10 analysts run SQL reports."
+    ],
+    "inferredRequirements": [],
+    "processingPatterns": [
+      "batch"
+    ],
+    "workloadMetrics": {
+      "monthlyJobRuns": 30,
+      "monthlyWorkUnits": 1200,
+      "statedInDescription": true,
+      "dailyDataVolumeGb": 40
+    },
+    "workloadInterpretation": {
+      "explicitMetrics": {
+        "monthlyJobRuns": 30,
+        "monthlyWorkUnits": 1200,
+        "dailyDataVolumeGb": 40,
+        "monthlyActiveUsers": 10
+      },
+      "derivedMetrics": {
+        "monthlyJobRunsPerDay": 1,
+        "monthlyJobRunsPerHour": 0.04,
+        "monthlyWorkUnitsPerDay": 40,
+        "monthlyWorkUnitsPerHour": 1.67,
+        "dailyDataVolumeGbPerDay": 1.33,
+        "dailyDataVolumeGbPerHour": 0.06,
+        "monthlyActiveUsersPerDay": 0.33,
+        "monthlyActiveUsersPerHour": 0.01
+      },
+      "assumptions": [
+        "User proceeded without answering clarification questions; values below are assumptions.",
+        "Unanswered: What is the peak concurrent user load expected?",
+        "Unanswered: Are there specific regions preferred for data residency?",
+        "Unanswered: What is the expected recovery time objective (RTO)?"
+      ],
+      "unknowns": [
+        "monthlyActiveUsers",
+        "dailyActiveUsers",
+        "peakConcurrentUsers",
+        "latencyTargetMs",
+        "External API calls or operations per work item (not stated)"
+      ],
+      "notes": [
+        "Derived daily/hourly values are long-run averages, not peak-load guarantees."
+      ]
+    }
+  },
+  "recommendedVariantId": "aws-balanced-1",
+  "recommendationRationale": "The queue-driven / resilient pipeline design (Managed Batch Pipeline, aws-balanced-1) on AWS is preferred for this workload because it targets async or batch background processing using Amazon S3, AWS Batch, Amazon RDS for PostgreSQL, Amazon SQS, Amazon Athena.\n\nRelevant scaling and resilience mechanisms include Amazon SQS buffering work for backpressure and failure isolation with dead-lettering; AWS Batch running background work; AWS Batch scaling to zero when idle; Amazon EventBridge Scheduler for scheduling/orchestration; Amazon RDS for PostgreSQL for application state.\n\nCoverage gaps to watch: Stated volume: 30 monthly Job Runs (partially met); Stated volume: 1,200 monthly Work Units (partially met).\n\nEstimated ~$227/mo infrastructure (official on-demand list prices applied to stated/assumed usage). Estimate quality is indicative; validate usage assumptions before budgeting.\n\nScores are close (weighted overall 77 vs 77 for Managed Batch Data Pipeline, Δ≈0.0). The choice trades operational preferences and indicative cost — not a large margin of safety.\n\nThe recommendation is conditional until clarified: unresolved assumptions such as monthlyActiveUsers; dailyActiveUsers.\n\nThe queue-driven / resilient pipeline design (Managed Batch Pipeline, aws-balanced-1) on AWS is preferred for this workload because it targets async or batch background processing using Amazon S3, AWS Batch, Amazon RDS for PostgreSQL, Amazon SQS, Amazon Athena.\n\nRelevant scaling and resilience mechanisms include Amazon SQS buffering work for backpressure and failure isolation with dead-lettering; AWS Batch running background work; AWS Batch scaling to zero when idle; Amazon EventBridge Scheduler for scheduling/orchestration; Amazon RDS for PostgreSQL for application state.\n\nCoverage gaps to watch: Stated volume: 30 monthly Job Runs (partially met); Stated volume: 1,200 monthly Work Units (partially met).\n\nEstimated ~$227/mo infrastructure (official on-demand list prices applied to stated/assumed usage). Estimate quality is indicative; validate usage assumptions before budgeting.\n\nScores are close (weighted overall 77 vs 77 for Managed Batch Data Pipeline, Δ≈0.0). The choice trades operationa",
+  "variants": [
+    {
+      "architecture": {
+        "id": "aws-cost-conscious-1",
+        "provider": "aws",
+        "name": "Serverless Batch Pipeline",
+        "strategy": "cost-conscious",
+        "summary": "This design leverages serverless components to minimize costs, accepting cold starts and service limits for batch processing. (revised after critic/reliability feedback) (revised after critic/reliability feedback)",
+        "dataFlowNarrative": "CSV upload → S3 → AWS Glue → Amazon RDS for PostgreSQL, allowing analysts to run SQL reports.",
+        "components": [
+          {
+            "id": "aws-cost-conscious-1-c1",
+            "logicalComponentId": "data-ingestion",
+            "serviceId": "aws-s3",
+            "serviceName": "Amazon S3",
+            "purpose": "Stores the incoming CSV files for processing.",
+            "configuration": {},
+            "rationale": "S3 provides cost-effective object storage with zero idle cost, suitable for handling 40 GB of daily uploads.",
+            "limitations": []
+          },
+          {
+            "id": "aws-cost-conscious-1-c2",
+            "logicalComponentId": "batch-transformation",
+            "serviceId": "aws-glue",
+            "serviceName": "AWS Glue",
+            "purpose": "Performs scheduled nightly batch transformations on the ingested data.",
+            "configuration": {},
+            "rationale": "AWS Glue is serverless and can scale to zero, making it ideal for batch jobs that run nightly.",
+            "limitations": [
+              "Minimum 2 DPU per Spark job"
+            ]
+          },
+          {
+            "id": "aws-cost-conscious-1-c3",
+            "logicalComponentId": "data-storage",
+            "serviceId": "aws-rds-postgres",
+            "serviceName": "Amazon RDS for PostgreSQL",
+            "purpose": "Stores the curated data for SQL reporting.",
+            "configuration": {
+              "multiAz": true,
+              "storageGb": 100
+            },
+            "rationale": "RDS for PostgreSQL provides managed relational database capabilities, suitable for transactional workloads. Revised: Amazon RDS for PostgreSQL restore path should be tested.",
+            "limitations": [
+              "Single-AZ has no automatic failover"
+            ]
+          },
+          {
+            "id": "aws-cost-conscious-1-rev-4",
+            "logicalComponentId": "background-job-queue",
+            "serviceId": "aws-sqs",
+            "serviceName": "Amazon SQS",
+            "purpose": "Durable buffer with dead-letter queue between producers and background workers",
+            "configuration": {},
+            "rationale": "Added in response to: Background work is not buffered by a durable queue",
+            "limitations": []
+          },
+          {
+            "id": "aws-cost-conscious-1-rev-5",
+            "logicalComponentId": "added-analytics",
+            "serviceId": "aws-redshift-serverless",
+            "serviceName": "Amazon Redshift Serverless",
+            "purpose": "Provides analytics / reporting required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Analytics / reporting",
+            "limitations": []
+          },
+          {
+            "id": "aws-cost-conscious-1-rev-6",
+            "logicalComponentId": "added-scheduledJobs",
+            "serviceId": "aws-eventbridge-scheduler",
+            "serviceName": "Amazon EventBridge Scheduler",
+            "purpose": "Provides scheduled jobs required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Scheduled jobs",
+            "limitations": []
+          },
+          {
+            "id": "aws-cost-conscious-1-rev-7",
+            "logicalComponentId": "observability",
+            "serviceId": "aws-cloudwatch",
+            "serviceName": "Amazon CloudWatch",
+            "purpose": "Centralised logs, metrics and alerts (queue depth, error rate, job failures)",
+            "configuration": {},
+            "rationale": "Added in response to: Retry and dead-letter policy not defined on Amazon SQS",
+            "limitations": []
+          }
+        ],
+        "assumptions": [
+          "The data ingestion will not exceed the limits of S3.",
+          "Batch transformations will be scheduled nightly without exceeding Glue's DPU limits.",
+          "Architecture revision applied 4 change(s) from review findings.",
+          "Architecture revision applied 1 change(s) from review findings."
+        ],
+        "missingServicesOrPrices": []
+      },
+      "cost": {
+        "variantId": "aws-cost-conscious-1",
+        "currency": "USD",
+        "region": "us-east-1",
+        "pricingSnapshotDate": "2026-11-28",
+        "estimateQuality": "indicative",
+        "components": [
+          {
+            "componentId": "aws-cost-conscious-1-c1",
+            "serviceName": "Amazon S3",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "storedGb": 3600,
+              "storedDataSource": "derived",
+              "writesPerMonth": 1000,
+              "readsPerMonth": 10000,
+              "componentRole": "worker",
+              "calculationBasis": "3600 GB stored (derived)"
+            },
+            "formulaDescription": "S3 Standard storage: 3,600 × GB-month @ $0.023 per GB-month, volume tiers apply = $82.80; PUT/COPY/POST/LIST requests: 1 × 1K requests @ $0.005 per 1K requests = $0.01; GET and other requests: 10 × 1K requests @ $0.0004 per 1K requests = $0.00 (basis: 3600 GB stored (derived))",
+            "monthlyLowUsd": 62.11,
+            "monthlyExpectedUsd": 82.81,
+            "monthlyHighUsd": 115.93,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Stored data not stated (assumed 3600 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-c2",
+            "serviceName": "AWS Glue",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "minutesPerRun": 240,
+              "DPUPerJob": 2,
+              "componentRole": "scheduled",
+              "calculationBasis": "30 runs × 240 min × 2 DPU"
+            },
+            "formulaDescription": "Spark ETL job DPU-hours: 240 × DPU-hour @ $0.44 per DPU-hour = $105.60 (basis: 30 runs × 240 min × 2 DPU)",
+            "monthlyLowUsd": 79.2,
+            "monthlyExpectedUsd": 105.6,
+            "monthlyHighUsd": 147.84,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Job duration assumed 240 min per run"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-c3",
+            "serviceName": "Amazon RDS for PostgreSQL",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "instanceHoursNote": "Managed database priced as always-on instance hours",
+              "highAvailability": "yes (standby doubles compute + storage)",
+              "storageGb": 100,
+              "databaseSizeSource": "assumed",
+              "componentRole": "data",
+              "calculationBasis": "2 instance(s) × 730 h + 100 GB",
+              "sku": "db.t4g.micro",
+              "skuHourlyUsd": 0.016
+            },
+            "formulaDescription": "DB instance hours: 1,460 × instance-hour @ $0.016/hour (db.t4g.micro) = $23.36; gp3 storage: 200 × GB-month @ $0.115 per GB-month = $23.00 (basis: 2 instance(s) × 730 h + 100 GB)",
+            "monthlyLowUsd": 34.77,
+            "monthlyExpectedUsd": 46.36,
+            "monthlyHighUsd": 64.9,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Database size not stated (assumed 100 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-rev-4",
+            "serviceName": "Amazon SQS",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "queueMessagesPerMonth": 30,
+              "operationsPerMessage": 3,
+              "averageProcessingOperationsPerUnit": null,
+              "derivation": "1 message per stated work unit × (send + receive + delete)",
+              "messagesThousand": 0.03,
+              "componentRole": "worker",
+              "calculationBasis": "queue volume from monthlyJobRuns=30"
+            },
+            "formulaDescription": "Standard queue requests (64 KB chunks): 0.00009 × 1M requests @ $0.4 per 1M requests after 1,000,000 free, volume tiers apply = $0.00 (basis: queue volume from monthlyJobRuns=30)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Queue volume excludes retries and dead-letter traffic"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-rev-5",
+            "serviceName": "Amazon Redshift Serverless",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "activeQueryHours": 60,
+              "baseCapacityUnits": 4,
+              "componentRole": "api",
+              "calculationBasis": "60 query-hours × 4 RPU"
+            },
+            "formulaDescription": "Redshift processing units: 240 × RPU-hour @ $0.375 per RPU-hour = $90.00; Managed storage: 3,600 × GB-month @ $0.024 per GB-month = $86.40 (basis: 60 query-hours × 4 RPU)",
+            "monthlyLowUsd": 88.2,
+            "monthlyExpectedUsd": 176.4,
+            "monthlyHighUsd": 352.8,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Active query time assumed 2 h/day"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-rev-6",
+            "serviceName": "Amazon EventBridge Scheduler",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "scheduledInvocations": 30,
+              "componentRole": "scheduled",
+              "calculationBasis": "stated monthlyJobRuns"
+            },
+            "formulaDescription": "Scheduled invocations: 0.00003 × 1M invocations @ $1 per 1M invocations after 14,000,000 free = $0.00 (basis: stated monthlyJobRuns)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "high",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified"
+            ]
+          },
+          {
+            "componentId": "aws-cost-conscious-1-rev-7",
+            "serviceName": "Amazon CloudWatch",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "logIngestGb": 1,
+              "customMetrics": 10,
+              "alarms": 10,
+              "componentRole": "worker",
+              "calculationBasis": "log volume derived from request and work-item counts"
+            },
+            "formulaDescription": "Log ingestion: 1 × GB @ $0.5 per GB = $0.50; Log storage: 1 × GB-month @ $0.03 per GB-month = $0.03; Custom metrics: 10 × metric-month @ $0.3 per metric-month, volume tiers apply = $3.00; Standard alarms: 10 × alarm-month @ $0.1 per alarm-month = $1.00 (basis: log volume derived from request and work-item counts)",
+            "monthlyLowUsd": 2.27,
+            "monthlyExpectedUsd": 4.53,
+            "monthlyHighUsd": 9.06,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Log volume assumed ~2 KB per request and ~20 KB per work item"
+            ]
+          }
+        ],
+        "totalMonthlyLowUsd": 266.55,
+        "totalMonthlyExpectedUsd": 415.7,
+        "totalMonthlyHighUsd": 690.53,
+        "exclusions": [
+          "Taxes and regulatory fees",
+          "Premium support plans",
+          "Domain registration and third-party SaaS",
+          "Payment processor fees (Stripe/PayPal)",
+          "Internet egress outside the CDN and cross-region data transfer",
+          "Reserved/savings-plan discounts (on-demand list prices used)",
+          "Production log volume spikes"
+        ],
+        "warnings": [
+          "2 component line(s) use low-confidence workload assumptions — validate before budgeting."
+        ]
+      },
+      "findings": [
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Amazon Redshift Serverless",
+          "description": "Redshift processing units: 240 × RPU-hour @ $0.375 per RPU-hour = $90.00; Managed storage: 3,600 × GB-month @ $0.024 per GB-month = $86.40 (basis: 60 query-hours × 4 RPU) (~$176/mo expected).",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-rev-5"
+          ],
+          "evidenceOrReasoning": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28 Components: Amazon Redshift Serverless.",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: AWS Glue",
+          "description": "Spark ETL job DPU-hours: 240 × DPU-hour @ $0.44 per DPU-hour = $105.60 (basis: 30 runs × 240 min × 2 DPU) (~$106/mo expected).",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-c2"
+          ],
+          "evidenceOrReasoning": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28 Components: AWS Glue.",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "low",
+          "title": "Pricing coverage gaps",
+          "description": "2 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-c1"
+          ],
+          "evidenceOrReasoning": "Some services lack complete catalogue pricing. Components: Amazon S3.",
+          "recommendation": "Treat totals as indicative until missing rates are filled.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "security_reliability",
+          "severity": "high",
+          "title": "Single-AZ Configuration Risk in Amazon RDS for PostgreSQL",
+          "description": "The Amazon RDS for PostgreSQL is configured with multi-AZ, but the underlying service has a limitation where single-AZ instances do not provide automatic failover, which could impact availability for the data pipeline's requirement of 99.5% availability.",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-c3"
+          ],
+          "evidenceOrReasoning": "The Amazon RDS for PostgreSQL is configured with multi-AZ, but the underlying service has a limitation where single-AZ instances do not provide automatic failover, which could impact availability for the data pipeline's requirement of 99.5% availability.",
+          "recommendation": "Ensure that the RDS instance is configured for multi-AZ deployment to meet the availability target. Ensure that the RDS instance is configured for multi-AZ deployment to meet the availability target.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "performance",
+          "severity": "medium",
+          "title": "AWS Glue DPU Minimum Requirement",
+          "description": "AWS Glue requires a minimum of 2 DPU per Spark job, which may lead to higher costs and potential performance issues if the batch jobs do not require such resources, impacting the cost-efficiency of processing 40 GB of data daily.",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-c2"
+          ],
+          "evidenceOrReasoning": "AWS Glue requires a minimum of 2 DPU per Spark job, which may lead to higher costs and potential performance issues if the batch jobs do not require such resources, impacting the cost-efficiency of processing 40 GB of data daily.",
+          "recommendation": "Evaluate the batch job requirements to determine if the DPU allocation can be optimized to reduce costs. Evaluate the batch job requirements to determine if the DPU allocation can be optimized to reduce costs.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Retry and dead-letter policy not defined on Amazon SQS",
+          "description": "Amazon SQS supports dead-lettering, but max delivery attempts, visibility/lock timeout and DLQ alarms are not configured for the consumers (AWS Glue).",
+          "affectedComponentIds": [
+            "aws-cost-conscious-1-rev-4",
+            "aws-cost-conscious-1-c2"
+          ],
+          "evidenceOrReasoning": "Amazon SQS supports dead-lettering, but max delivery attempts, visibility/lock timeout and DLQ alarms are not configured for the consumers (AWS Glue).",
+          "recommendation": "Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth. Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth.",
+          "blocksRecommendation": false
+        }
+      ],
+      "requirementsCoverage": [
+        {
+          "requirement": "Stated volume: 30 monthly Job Runs",
+          "status": "partially_met",
+          "explanation": "Amazon SQS, Amazon EventBridge Scheduler feeding AWS Glue can process ~1/day average for the stated volume. Peak concurrency, external rate limits, and per-item duration remain unverified."
+        },
+        {
+          "requirement": "Stated volume: 1,200 monthly Work Units",
+          "status": "partially_met",
+          "explanation": "Amazon SQS, Amazon EventBridge Scheduler feeding AWS Glue can process ~40/day average for the stated volume. Peak concurrency, external rate limits, and per-item duration remain unverified."
+        },
+        {
+          "requirement": "Relational datastore",
+          "status": "met",
+          "explanation": "Provided by Amazon RDS for PostgreSQL (relational-db)."
+        },
+        {
+          "requirement": "Object / file storage",
+          "status": "met",
+          "explanation": "Provided by Amazon S3 (object-storage)."
+        },
+        {
+          "requirement": "Background jobs & workers",
+          "status": "met",
+          "explanation": "Worker role assigned to AWS Glue, triggered via Amazon SQS, Amazon EventBridge Scheduler."
+        },
+        {
+          "requirement": "Analytics / reporting",
+          "status": "met",
+          "explanation": "Provided by Amazon Redshift Serverless (data-warehouse, sql-on-files, bi)."
+        },
+        {
+          "requirement": "Scheduled jobs",
+          "status": "met",
+          "explanation": "Provided by Amazon EventBridge Scheduler (scheduler)."
+        },
+        {
+          "requirement": "Batch data processing / ETL",
+          "status": "met",
+          "explanation": "Provided by AWS Glue (etl, spark, batch-jobs)."
+        },
+        {
+          "requirement": "Stated: Runs scheduled nightly batch transformations.",
+          "status": "met",
+          "explanation": "Component purposes/capabilities reference: scheduled, nightly, batch, transformations."
+        },
+        {
+          "requirement": "Stated: Stores curated data for 2 years.",
+          "status": "met",
+          "explanation": "Component purposes/capabilities reference: stores, curated."
+        }
+      ],
+      "scorecard": {
+        "cost": 78,
+        "performance": 62,
+        "reliability": 65,
+        "security": 75,
+        "operationalSimplicity": 78,
+        "overall": 75,
+        "explanation": "Weighted score (cost-conscious): cost efficiency 78, coverage 95. Indicative ~$416/mo. Services include Amazon S3, AWS Glue, Amazon RDS for PostgreSQL. Weights reflect balanced priorities.",
+        "weights": {
+          "cost": 0.16,
+          "performance": 0.22,
+          "reliability": 0.2,
+          "security": 0.12,
+          "operationalSimplicity": 0.12,
+          "requirementCoverage": 0.18
+        },
+        "weightedBreakdown": {
+          "cost": 12.48,
+          "performance": 13.64,
+          "reliability": 13,
+          "security": 9,
+          "operationalSimplicity": 9.36,
+          "requirementCoverage": 17.099999999999998
+        }
+      }
+    },
+    {
+      "architecture": {
+        "id": "aws-balanced-1",
+        "provider": "aws",
+        "name": "Managed Batch Pipeline",
+        "strategy": "balanced",
+        "summary": "This design uses managed services with moderate capacity to ensure reliability and low operational effort. (revised after critic/reliability feedback)",
+        "dataFlowNarrative": "CSV upload → S3 → AWS Batch → Amazon RDS for PostgreSQL, allowing analysts to run SQL reports.",
+        "components": [
+          {
+            "id": "aws-balanced-1-c1",
+            "logicalComponentId": "data-ingestion",
+            "serviceId": "aws-s3",
+            "serviceName": "Amazon S3",
+            "purpose": "Stores the incoming CSV files for processing.",
+            "configuration": {},
+            "rationale": "S3 is optimal for object storage, providing durability and availability for the daily uploads.",
+            "limitations": []
+          },
+          {
+            "id": "aws-balanced-1-c2",
+            "logicalComponentId": "batch-transformation",
+            "serviceId": "aws-batch",
+            "serviceName": "AWS Batch",
+            "purpose": "Handles the scheduled nightly batch transformations on the ingested data.",
+            "configuration": {},
+            "rationale": "AWS Batch allows for efficient management of batch jobs and can scale to zero between runs.",
+            "limitations": [
+              "Job start latency of seconds to minutes"
+            ]
+          },
+          {
+            "id": "aws-balanced-1-c3",
+            "logicalComponentId": "data-storage",
+            "serviceId": "aws-rds-postgres",
+            "serviceName": "Amazon RDS for PostgreSQL",
+            "purpose": "Stores the curated data for SQL reporting.",
+            "configuration": {
+              "multiAz": true,
+              "storageGb": 100
+            },
+            "rationale": "Using Multi-AZ RDS ensures high availability for the relational database, suitable for transactional workloads.",
+            "limitations": [
+              "Connection limits per instance size"
+            ]
+          },
+          {
+            "id": "aws-balanced-1-rev-4",
+            "logicalComponentId": "background-job-queue",
+            "serviceId": "aws-sqs",
+            "serviceName": "Amazon SQS",
+            "purpose": "Durable buffer with dead-letter queue between producers and background workers",
+            "configuration": {},
+            "rationale": "Added in response to: Background work is not buffered by a durable queue",
+            "limitations": []
+          },
+          {
+            "id": "aws-balanced-1-rev-5",
+            "logicalComponentId": "added-analytics",
+            "serviceId": "aws-athena",
+            "serviceName": "Amazon Athena",
+            "purpose": "Provides analytics / reporting required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Analytics / reporting",
+            "limitations": []
+          },
+          {
+            "id": "aws-balanced-1-rev-6",
+            "logicalComponentId": "added-scheduledJobs",
+            "serviceId": "aws-eventbridge-scheduler",
+            "serviceName": "Amazon EventBridge Scheduler",
+            "purpose": "Provides scheduled jobs required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Scheduled jobs",
+            "limitations": []
+          }
+        ],
+        "assumptions": [
+          "The data ingestion will not exceed the limits of S3.",
+          "Batch transformations will be scheduled nightly without exceeding AWS Batch's limits.",
+          "Architecture revision applied 3 change(s) from review findings."
+        ],
+        "missingServicesOrPrices": []
+      },
+      "cost": {
+        "variantId": "aws-balanced-1",
+        "currency": "USD",
+        "region": "us-east-1",
+        "pricingSnapshotDate": "2026-11-28",
+        "estimateQuality": "indicative",
+        "components": [
+          {
+            "componentId": "aws-balanced-1-c1",
+            "serviceName": "Amazon S3",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "storedGb": 3600,
+              "storedDataSource": "derived",
+              "writesPerMonth": 1000,
+              "readsPerMonth": 10000,
+              "componentRole": "worker",
+              "calculationBasis": "3600 GB stored (derived)"
+            },
+            "formulaDescription": "S3 Standard storage: 3,600 × GB-month @ $0.023 per GB-month, volume tiers apply = $82.80; PUT/COPY/POST/LIST requests: 1 × 1K requests @ $0.005 per 1K requests = $0.01; GET and other requests: 10 × 1K requests @ $0.0004 per 1K requests = $0.00 (basis: 3600 GB stored (derived))",
+            "monthlyLowUsd": 62.11,
+            "monthlyExpectedUsd": 82.81,
+            "monthlyHighUsd": 115.93,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Stored data not stated (assumed 3600 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-c2",
+            "serviceName": "AWS Batch",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "minutesPerRun": 240,
+              "jobHours": 120,
+              "vcpu": 2,
+              "memoryGb": 4,
+              "componentRole": "scheduled",
+              "calculationBasis": "30 runs × 240 min"
+            },
+            "formulaDescription": "Fargate vCPU (job runtime): 240 × vCPU-hour @ $0.04048 per vCPU-hour = $9.72; Fargate memory (job runtime): 480 × GB-hour @ $0.004445 per GB-hour = $2.13 (basis: 30 runs × 240 min)",
+            "monthlyLowUsd": 8.89,
+            "monthlyExpectedUsd": 11.85,
+            "monthlyHighUsd": 16.59,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Job duration assumed 240 min per run"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-c3",
+            "serviceName": "Amazon RDS for PostgreSQL",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "instanceHoursNote": "Managed database priced as always-on instance hours",
+              "highAvailability": "yes (standby doubles compute + storage)",
+              "storageGb": 100,
+              "databaseSizeSource": "assumed",
+              "componentRole": "data",
+              "calculationBasis": "2 instance(s) × 730 h + 100 GB",
+              "sku": "db.t4g.medium",
+              "skuHourlyUsd": 0.065
+            },
+            "formulaDescription": "DB instance hours: 1,460 × instance-hour @ $0.065/hour (db.t4g.medium) = $94.90; gp3 storage: 200 × GB-month @ $0.115 per GB-month = $23.00 (basis: 2 instance(s) × 730 h + 100 GB)",
+            "monthlyLowUsd": 88.43,
+            "monthlyExpectedUsd": 117.9,
+            "monthlyHighUsd": 165.06,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Database size not stated (assumed 100 GB)"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-rev-4",
+            "serviceName": "Amazon SQS",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "queueMessagesPerMonth": 30,
+              "operationsPerMessage": 3,
+              "averageProcessingOperationsPerUnit": null,
+              "derivation": "1 message per stated work unit × (send + receive + delete)",
+              "messagesThousand": 0.03,
+              "componentRole": "worker",
+              "calculationBasis": "queue volume from monthlyJobRuns=30"
+            },
+            "formulaDescription": "Standard queue requests (64 KB chunks): 0.00009 × 1M requests @ $0.4 per 1M requests after 1,000,000 free, volume tiers apply = $0.00 (basis: queue volume from monthlyJobRuns=30)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Queue volume excludes retries and dead-letter traffic"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-rev-5",
+            "serviceName": "Amazon Athena",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "queriesPerMonth": 300,
+              "gbScannedPerQuery": 10,
+              "componentRole": "worker",
+              "calculationBasis": "300 queries × 10.0 GB"
+            },
+            "formulaDescription": "Data scanned: 2.93 × TB scanned @ $5 per TB scanned = $14.65 (basis: 300 queries × 10.0 GB)",
+            "monthlyLowUsd": 7.32,
+            "monthlyExpectedUsd": 14.65,
+            "monthlyHighUsd": 29.3,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Assumes partitioned/columnar data (20% of a ≤50 GB dataset scanned per query)"
+            ]
+          },
+          {
+            "componentId": "aws-balanced-1-rev-6",
+            "serviceName": "Amazon EventBridge Scheduler",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "scheduledInvocations": 30,
+              "componentRole": "scheduled",
+              "calculationBasis": "stated monthlyJobRuns"
+            },
+            "formulaDescription": "Scheduled invocations: 0.00003 × 1M invocations @ $1 per 1M invocations after 14,000,000 free = $0.00 (basis: stated monthlyJobRuns)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28",
+            "estimateConfidence": "high",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified"
+            ]
+          }
+        ],
+        "totalMonthlyLowUsd": 166.75,
+        "totalMonthlyExpectedUsd": 227.21,
+        "totalMonthlyHighUsd": 326.88,
+        "exclusions": [
+          "Taxes and regulatory fees",
+          "Premium support plans",
+          "Domain registration and third-party SaaS",
+          "Payment processor fees (Stripe/PayPal)",
+          "Internet egress outside the CDN and cross-region data transfer",
+          "Reserved/savings-plan discounts (on-demand list prices used)",
+          "Production log volume spikes"
+        ],
+        "warnings": [
+          "1 component line(s) use low-confidence workload assumptions — validate before budgeting."
+        ]
+      },
+      "findings": [
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Amazon RDS for PostgreSQL",
+          "description": "DB instance hours: 1,460 × instance-hour @ $0.065/hour (db.t4g.medium) = $94.90; gp3 storage: 200 × GB-month @ $0.115 per GB-month = $23.00 (basis: 2 instance(s) × 730 h + 100 GB) (~$118/mo expected).",
+          "affectedComponentIds": [
+            "aws-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28 Components: Amazon RDS for PostgreSQL.",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Amazon S3",
+          "description": "S3 Standard storage: 3,600 × GB-month @ $0.023 per GB-month, volume tiers apply = $82.80; PUT/COPY/POST/LIST requests: 1 × 1K requests @ $0.005 per 1K requests = $0.01; GET and other requests: 10 × 1K requests @ $0.0004 per 1K requests = $0.00 (basis: 3600 GB stored (derived)) (~$83/mo expected).",
+          "affectedComponentIds": [
+            "aws-balanced-1-c1"
+          ],
+          "evidenceOrReasoning": "AWS Price List API (on-demand, us-east-1), snapshot 2026-11-28 Components: Amazon S3.",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "low",
+          "title": "Pricing coverage gaps",
+          "description": "1 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+          "affectedComponentIds": [
+            "aws-balanced-1-c1"
+          ],
+          "evidenceOrReasoning": "Some services lack complete catalogue pricing. Components: Amazon S3.",
+          "recommendation": "Treat totals as indicative until missing rates are filled.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Retry and dead-letter policy not defined on Amazon SQS",
+          "description": "Amazon SQS supports dead-lettering, but max delivery attempts, visibility/lock timeout and DLQ alarms are not configured for the consumers (AWS Batch).",
+          "affectedComponentIds": [
+            "aws-balanced-1-rev-4",
+            "aws-balanced-1-c2"
+          ],
+          "evidenceOrReasoning": "No deadLetter/maxDeliveryAttempts configuration on component aws-balanced-1-rev-4. Components: AWS Batch, Amazon SQS.",
+          "recommendation": "Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "No monitoring or alerting service mapped",
+          "description": "Without alerts on error rates, queue depth or job failures, outages and silent processing gaps go unnoticed.",
+          "affectedComponentIds": [
+            "aws-balanced-1-c1",
+            "aws-balanced-1-c2",
+            "aws-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "No service with alerting capability in the variant. Components: Amazon S3, AWS Batch, Amazon RDS for PostgreSQL.",
+          "recommendation": "Add Amazon CloudWatch alarms for 5xx rate, queue/DLQ depth and job failures.",
+          "blocksRecommendation": false
+        }
+      ],
+      "requirementsCoverage": [
+        {
+          "requirement": "Stated volume: 30 monthly Job Runs",
+          "status": "partially_met",
+          "explanation": "Amazon SQS, Amazon EventBridge Scheduler feeding AWS Batch can process ~1/day average for the stated volume. Peak concurrency, external rate limits, and per-item duration remain unverified."
+        },
+        {
+          "requirement": "Stated volume: 1,200 monthly Work Units",
+          "status": "partially_met",
+          "explanation": "Amazon SQS, Amazon EventBridge Scheduler feeding AWS Batch can process ~40/day average for the stated volume. Peak concurrency, external rate limits, and per-item duration remain unverified."
+        },
+        {
+          "requirement": "Relational datastore",
+          "status": "met",
+          "explanation": "Provided by Amazon RDS for PostgreSQL (relational-db)."
+        },
+        {
+          "requirement": "Object / file storage",
+          "status": "met",
+          "explanation": "Provided by Amazon S3 (object-storage)."
+        },
+        {
+          "requirement": "Background jobs & workers",
+          "status": "met",
+          "explanation": "Worker role assigned to AWS Batch, triggered via Amazon SQS, Amazon EventBridge Scheduler."
+        },
+        {
+          "requirement": "Analytics / reporting",
+          "status": "met",
+          "explanation": "Provided by Amazon Athena (sql-on-files, bi)."
+        },
+        {
+          "requirement": "Scheduled jobs",
+          "status": "met",
+          "explanation": "Provided by Amazon EventBridge Scheduler (scheduler)."
+        },
+        {
+          "requirement": "Batch data processing / ETL",
+          "status": "met",
+          "explanation": "Provided by AWS Batch (batch-jobs)."
+        },
+        {
+          "requirement": "Stated: Runs scheduled nightly batch transformations.",
+          "status": "met",
+          "explanation": "Component purposes/capabilities reference: scheduled, nightly, batch, transformations."
+        },
+        {
+          "requirement": "Stated: Stores curated data for 2 years.",
+          "status": "met",
+          "explanation": "Component purposes/capabilities reference: stores, curated."
+        }
+      ],
+      "scorecard": {
+        "cost": 78,
+        "performance": 76,
+        "reliability": 78,
+        "security": 75,
+        "operationalSimplicity": 72,
+        "overall": 80,
+        "explanation": "Weighted score (balanced): cost efficiency 78, coverage 95. Indicative ~$227/mo. Services include Amazon S3, AWS Batch, Amazon RDS for PostgreSQL. Weights reflect balanced priorities.",
+        "weights": {
+          "cost": 0.16,
+          "performance": 0.22,
+          "reliability": 0.2,
+          "security": 0.12,
+          "operationalSimplicity": 0.12,
+          "requirementCoverage": 0.18
+        },
+        "weightedBreakdown": {
+          "cost": 12.48,
+          "performance": 16.72,
+          "reliability": 15.600000000000001,
+          "security": 9,
+          "operationalSimplicity": 8.64,
+          "requirementCoverage": 17.099999999999998
+        }
+      }
+    },
+    {
+      "architecture": {
+        "id": "azure-cost-conscious-1",
+        "provider": "azure",
+        "name": "Serverless Batch Data Pipeline",
+        "strategy": "cost-conscious",
+        "summary": "This design leverages serverless components to minimize costs during idle periods, accepting cold starts and service limits for batch processing. (revised after critic/reliability feedback) (revised after critic/reliability feedback)",
+        "dataFlowNarrative": "Data ingestion → Batch transformation → Data storage, using Azure Blob Storage, Azure Functions, and Azure SQL Database (Serverless).",
+        "components": [
+          {
+            "id": "azure-cost-conscious-1-c1",
+            "logicalComponentId": "data-ingestion",
+            "serviceId": "azure-blob-storage",
+            "serviceName": "Azure Blob Storage",
+            "purpose": "Stores the incoming CSV files for processing.",
+            "configuration": {},
+            "rationale": "Blob Storage is ideal for handling large volumes of unstructured data like CSV files, with a pay-per-use cost model and no idle cost.",
+            "limitations": []
+          },
+          {
+            "id": "azure-cost-conscious-1-c2",
+            "logicalComponentId": "batch-transformation",
+            "serviceId": "azure-functions",
+            "serviceName": "Azure Functions (Flex Consumption)",
+            "purpose": "Processes the ingested data through scheduled nightly transformations.",
+            "configuration": {
+              "memoryMb": 256,
+              "trigger": "queue",
+              "retryPolicy": "bounded",
+              "deadLetterHandling": true,
+              "autoscaleOnQueueDepth": true
+            },
+            "rationale": "Azure Functions allows for event-driven processing with a scale-to-zero model, making it cost-effective for batch jobs that run nightly. Revised: Cold Start Latency in Azure Functions.",
+            "limitations": [
+              "Default 30-minute timeout on Flex; cold starts unless always-ready instances are paid for."
+            ]
+          },
+          {
+            "id": "azure-cost-conscious-1-c3",
+            "logicalComponentId": "data-storage",
+            "serviceId": "azure-sql-database",
+            "serviceName": "Azure SQL Database (Serverless)",
+            "purpose": "Stores curated data for SQL reporting.",
+            "configuration": {
+              "multiAz": false,
+              "storageGb": 100
+            },
+            "rationale": "The serverless tier of Azure SQL Database is suitable for workloads with variable traffic and allows for auto-scaling, minimizing costs during idle times.",
+            "limitations": [
+              "Resume after auto-pause takes up to a minute; 0.5 vCore minimum while active."
+            ]
+          },
+          {
+            "id": "azure-cost-conscious-1-rev-4",
+            "logicalComponentId": "background-job-queue",
+            "serviceId": "azure-service-bus",
+            "serviceName": "Azure Service Bus (Standard)",
+            "purpose": "Durable buffer with dead-letter queue between producers and background workers",
+            "configuration": {},
+            "rationale": "Added in response to: No monitoring or alerting service mapped",
+            "limitations": []
+          },
+          {
+            "id": "azure-cost-conscious-1-rev-5",
+            "logicalComponentId": "added-analytics",
+            "serviceId": "azure-synapse-serverless",
+            "serviceName": "Azure Synapse Analytics (Serverless SQL)",
+            "purpose": "Provides analytics / reporting required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Analytics / reporting",
+            "limitations": []
+          },
+          {
+            "id": "azure-cost-conscious-1-rev-6",
+            "logicalComponentId": "observability",
+            "serviceId": "azure-monitor",
+            "serviceName": "Azure Monitor (Log Analytics + Application Insights)",
+            "purpose": "Centralised logs, metrics and alerts (queue depth, error rate, job failures)",
+            "configuration": {},
+            "rationale": "Added in response to: Retry and dead-letter policy not defined on Azure Service Bus (Standard)",
+            "limitations": []
+          }
+        ],
+        "assumptions": [
+          "User proceeded without answering clarification questions; values below are assumptions.",
+          "Unanswered: What is the peak concurrent user load expected?",
+          "Unanswered: Are there specific regions preferred for data residency?",
+          "Unanswered: What is the expected recovery time objective (RTO)?",
+          "Architecture revision applied 2 change(s) from review findings.",
+          "Architecture revision applied 2 change(s) from review findings."
+        ],
+        "missingServicesOrPrices": []
+      },
+      "cost": {
+        "variantId": "azure-cost-conscious-1",
+        "currency": "USD",
+        "region": "eastus",
+        "pricingSnapshotDate": "2026-11-28",
+        "estimateQuality": "illustrative",
+        "components": [
+          {
+            "componentId": "azure-cost-conscious-1-c1",
+            "serviceName": "Azure Blob Storage",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "storedGb": 3600,
+              "storedDataSource": "derived",
+              "writesPerMonth": 1000,
+              "readsPerMonth": 10000,
+              "componentRole": "worker",
+              "calculationBasis": "3600 GB stored (derived)"
+            },
+            "formulaDescription": "Hot LRS storage: 3,600 × GB-month @ $0.0208 per GB-month, volume tiers apply = $74.88; Write operations: 0.1 × 10K operations @ $0.05 per 10K operations = $0.01; Read operations: 1 × 10K operations @ $0.004 per 10K operations = $0.00 (basis: 3600 GB stored (derived))",
+            "monthlyLowUsd": 56.17,
+            "monthlyExpectedUsd": 74.89,
+            "monthlyHighUsd": 104.84,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Stored data not stated (assumed 3600 GB)"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-c2",
+            "serviceName": "Azure Functions (Flex Consumption)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "monthlyInvocations": 30,
+              "secondsPerInvocation": 10,
+              "memoryMb": 256,
+              "gbSeconds": 75,
+              "workerExecutionHours": 0.08,
+              "componentRole": "scheduled",
+              "calculationBasis": "1 execution per monthlyJobRuns"
+            },
+            "formulaDescription": "On-demand executions (Flex Consumption): 0.00003 × 1M executions @ $0.4 per 1M executions after 250,000 free = $0.00; On-demand execution time (Flex Consumption): 75 × GB-second @ $0.000026 per GB-second after 100,000 free = $0.00 (basis: 1 execution per monthlyJobRuns)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Execution time per invocation assumed at 10s"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-c3",
+            "serviceName": "Azure SQL Database (Serverless)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "activeHours": 31,
+              "averageCapacityUnits": 0.5,
+              "autoPause": "between processing windows",
+              "componentRole": "api",
+              "calculationBasis": "31 active h × 0.5 units"
+            },
+            "formulaDescription": "General Purpose serverless vCore-hours: 15.5 × vCore-hour @ $0.521758 per vCore-hour = $8.09; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 31 active h × 0.5 units)",
+            "monthlyLowUsd": 5.19,
+            "monthlyExpectedUsd": 10.39,
+            "monthlyHighUsd": 20.77,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Serverless DB capacity units averaged over active hours (auto-pause when idle)"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-rev-4",
+            "serviceName": "Azure Service Bus (Standard)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "queueMessagesPerMonth": 30,
+              "operationsPerMessage": 3,
+              "averageProcessingOperationsPerUnit": null,
+              "derivation": "1 message per stated work unit × (send + receive + delete)",
+              "messagesThousand": 0.03,
+              "componentRole": "worker",
+              "calculationBasis": "queue volume from monthlyJobRuns=30"
+            },
+            "formulaDescription": "Standard namespace base charge: 1 × namespace-month @ $10 per namespace-month = $10.00; Messaging operations: 0.00009 × 1M operations @ $0.8 per 1M operations after 13,000,000 free, volume tiers apply = $0.00 (basis: queue volume from monthlyJobRuns=30)",
+            "monthlyLowUsd": 7.5,
+            "monthlyExpectedUsd": 10,
+            "monthlyHighUsd": 14,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Queue volume excludes retries and dead-letter traffic"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-rev-5",
+            "serviceName": "Azure Synapse Analytics (Serverless SQL)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "queriesPerMonth": 300,
+              "gbScannedPerQuery": 10,
+              "componentRole": "api",
+              "calculationBasis": "300 queries × 10.0 GB"
+            },
+            "formulaDescription": "Serverless SQL data processed: 2.93 × TB processed @ $5 per TB processed = $14.65 (basis: 300 queries × 10.0 GB)",
+            "monthlyLowUsd": 7.32,
+            "monthlyExpectedUsd": 14.65,
+            "monthlyHighUsd": 29.3,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Assumes partitioned/columnar data (20% of a ≤50 GB dataset scanned per query)"
+            ]
+          },
+          {
+            "componentId": "azure-cost-conscious-1-rev-6",
+            "serviceName": "Azure Monitor (Log Analytics + Application Insights)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "logIngestGb": 1,
+              "customMetrics": 10,
+              "alarms": 10,
+              "componentRole": "worker",
+              "calculationBasis": "log volume derived from request and work-item counts"
+            },
+            "formulaDescription": "Log Analytics ingestion (Analytics logs): 1 × GB @ $2.3 per GB after 5 free = $0.00 (basis: log volume derived from request and work-item counts)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Log volume assumed ~2 KB per request and ~20 KB per work item"
+            ]
+          }
+        ],
+        "totalMonthlyLowUsd": 76.18,
+        "totalMonthlyExpectedUsd": 109.93,
+        "totalMonthlyHighUsd": 168.91,
+        "exclusions": [
+          "Taxes and regulatory fees",
+          "Premium support plans",
+          "Domain registration and third-party SaaS",
+          "Payment processor fees (Stripe/PayPal)",
+          "Internet egress outside the CDN and cross-region data transfer",
+          "Reserved/savings-plan discounts (on-demand list prices used)",
+          "Production log volume spikes"
+        ],
+        "warnings": [
+          "3 component line(s) use low-confidence workload assumptions — validate before budgeting."
+        ]
+      },
+      "findings": [
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Azure Blob Storage",
+          "description": "Hot LRS storage: 3,600 × GB-month @ $0.0208 per GB-month, volume tiers apply = $74.88; Write operations: 0.1 × 10K operations @ $0.05 per 10K operations = $0.01; Read operations: 1 × 10K operations @ $0.004 per 10K operations = $0.00 (basis: 3600 GB stored (derived)) (~$75/mo expected).",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c1"
+          ],
+          "evidenceOrReasoning": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28 Components: Azure Blob Storage.",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "low",
+          "title": "Pricing coverage gaps",
+          "description": "3 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c1"
+          ],
+          "evidenceOrReasoning": "Some services lack complete catalogue pricing. Components: Azure Blob Storage.",
+          "recommendation": "Treat totals as indicative until missing rates are filled.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "performance",
+          "severity": "medium",
+          "title": "Cold Start Latency in Azure Functions",
+          "description": "The Azure Functions service may experience cold start latency, which can affect the timely execution of scheduled nightly batch transformations, especially if the function has not been invoked recently.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c2"
+          ],
+          "evidenceOrReasoning": "The Azure Functions service may experience cold start latency, which can affect the timely execution of scheduled nightly batch transformations, especially if the function has not been invoked recently. Components: Azure Functions (Flex Consumption).",
+          "recommendation": "Consider configuring Azure Functions to use always-ready instances to mitigate cold start latency during nightly batch processing. Consider configuring Azure Functions to use always-ready instances to mitigate cold start latency during nightly batch processing.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Auto-Pause Delay in Azure SQL Database",
+          "description": "The Azure SQL Database (Serverless) may take up to a minute to resume after auto-pause, which could delay SQL report generation for analysts when they access the database after periods of inactivity.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c3"
+          ],
+          "evidenceOrReasoning": "The Azure SQL Database (Serverless) may take up to a minute to resume after auto-pause, which could delay SQL report generation for analysts when they access the database after periods of inactivity.",
+          "recommendation": "Evaluate the workload pattern and consider using a provisioned tier for Azure SQL Database to avoid delays caused by auto-pause. Evaluate the workload pattern and consider using a provisioned tier for Azure SQL Database to avoid delays caused by auto-pause.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Retry and dead-letter policy not defined on Azure Service Bus (Standard)",
+          "description": "Azure Service Bus (Standard) supports dead-lettering, but max delivery attempts, visibility/lock timeout and DLQ alarms are not configured for the consumers (Azure Functions (Flex Consumption)).",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-rev-4",
+            "azure-cost-conscious-1-c2"
+          ],
+          "evidenceOrReasoning": "Azure Service Bus (Standard) supports dead-lettering, but max delivery attempts, visibility/lock timeout and DLQ alarms are not configured for the consumers (Azure Functions (Flex Consumption)).",
+          "recommendation": "Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth. Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "critic",
+          "severity": "high",
+          "title": "No monitoring or alerting service mapped",
+          "description": "Without alerts on error rates, queue depth or job failures, outages and silent processing gaps go unnoticed.",
+          "affectedComponentIds": [
+            "azure-cost-conscious-1-c1",
+            "azure-cost-conscious-1-c2",
+            "azure-cost-conscious-1-c3"
+          ],
+          "evidenceOrReasoning": "Without alerts on error rates, queue depth or job failures, outages and silent processing gaps go unnoticed. Components: Azure Blob Storage, Azure Functions (Flex Consumption), Azure SQL Database (Serverless).",
+          "recommendation": "Add Azure Monitor alarms for 5xx rate, queue/DLQ depth and job failures.",
+          "blocksRecommendation": false
+        }
+      ],
+      "requirementsCoverage": [
+        {
+          "requirement": "Stated volume: 30 monthly Job Runs",
+          "status": "partially_met",
+          "explanation": "Azure Functions (Flex Consumption), Azure Service Bus (Standard) feeding Azure Functions (Flex Consumption) can process ~1/day average for the stated volume. Peak concurrency, external rate limits, and per-item duration remain unverified."
+        },
+        {
+          "requirement": "Stated volume: 1,200 monthly Work Units",
+          "status": "partially_met",
+          "explanation": "Azure Functions (Flex Consumption), Azure Service Bus (Standard) feeding Azure Functions (Flex Consumption) can process ~40/day average for the stated volume. Peak concurrency, external rate limits, and per-item duration remain unverified."
+        },
+        {
+          "requirement": "Relational datastore",
+          "status": "met",
+          "explanation": "Provided by Azure SQL Database (Serverless) (relational-db)."
+        },
+        {
+          "requirement": "Object / file storage",
+          "status": "met",
+          "explanation": "Provided by Azure Blob Storage (object-storage)."
+        },
+        {
+          "requirement": "Background jobs & workers",
+          "status": "met",
+          "explanation": "Worker role assigned to Azure Functions (Flex Consumption), triggered via Azure Functions (Flex Consumption), Azure Service Bus (Standard)."
+        },
+        {
+          "requirement": "Analytics / reporting",
+          "status": "met",
+          "explanation": "Provided by Azure Synapse Analytics (Serverless SQL) (sql-on-files, data-warehouse, bi)."
+        },
+        {
+          "requirement": "Scheduled jobs",
+          "status": "met",
+          "explanation": "Provided by Azure Functions (Flex Consumption) (scheduler)."
+        },
+        {
+          "requirement": "Batch data processing / ETL",
+          "status": "partially_met",
+          "explanation": "Only partially covered by Azure Functions (Flex Consumption) (async-worker); no service with etl / spark / batch-jobs capability is mapped."
+        },
+        {
+          "requirement": "Stated: Runs scheduled nightly batch transformations.",
+          "status": "met",
+          "explanation": "Component purposes/capabilities reference: scheduled, nightly, batch, transformations."
+        },
+        {
+          "requirement": "Stated: Stores curated data for 2 years.",
+          "status": "met",
+          "explanation": "Component purposes/capabilities reference: stores, curated."
+        }
+      ],
+      "scorecard": {
+        "cost": 78,
+        "performance": 62,
+        "reliability": 65,
+        "security": 75,
+        "operationalSimplicity": 78,
+        "overall": 74,
+        "explanation": "Weighted score (cost-conscious): cost efficiency 78, coverage 92. Indicative ~$110/mo. Services include Azure Blob Storage, Azure Functions (Flex Consumption), Azure SQL Database (Serverless). Weights reflect balanced priorities.",
+        "weights": {
+          "cost": 0.16,
+          "performance": 0.22,
+          "reliability": 0.2,
+          "security": 0.12,
+          "operationalSimplicity": 0.12,
+          "requirementCoverage": 0.18
+        },
+        "weightedBreakdown": {
+          "cost": 12.48,
+          "performance": 13.64,
+          "reliability": 13,
+          "security": 9,
+          "operationalSimplicity": 9.36,
+          "requirementCoverage": 16.56
+        }
+      }
+    },
+    {
+      "architecture": {
+        "id": "azure-balanced-1",
+        "provider": "azure",
+        "name": "Managed Batch Data Pipeline",
+        "strategy": "balanced",
+        "summary": "This design utilizes managed services to provide a balance between cost and operational complexity, ensuring availability and performance for batch processing. (revised after critic/reliability feedback)",
+        "dataFlowNarrative": "Data ingestion → Batch transformation → Data storage, using Azure Blob Storage, Azure Batch, and Azure SQL Database.",
+        "components": [
+          {
+            "id": "azure-balanced-1-c1",
+            "logicalComponentId": "data-ingestion",
+            "serviceId": "azure-blob-storage",
+            "serviceName": "Azure Blob Storage",
+            "purpose": "Stores the incoming CSV files for processing.",
+            "configuration": {},
+            "rationale": "Blob Storage is optimal for large volumes of unstructured data, with a pay-per-use model and no idle cost.",
+            "limitations": []
+          },
+          {
+            "id": "azure-balanced-1-c2",
+            "logicalComponentId": "batch-transformation",
+            "serviceId": "azure-batch",
+            "serviceName": "Azure Batch",
+            "purpose": "Processes the ingested data through scheduled nightly transformations.",
+            "configuration": {
+              "skus": "D2s_v5"
+            },
+            "rationale": "Azure Batch is designed for compute-heavy, parallel batch jobs, providing managed job scheduling and auto-scaling capabilities.",
+            "limitations": [
+              "Pool start-up takes minutes; not suitable for small or short tasks."
+            ]
+          },
+          {
+            "id": "azure-balanced-1-c3",
+            "logicalComponentId": "data-storage",
+            "serviceId": "azure-sql-database",
+            "serviceName": "Azure SQL Database (Serverless)",
+            "purpose": "Stores curated data for SQL reporting.",
+            "configuration": {
+              "multiAz": false,
+              "storageGb": 100
+            },
+            "rationale": "The serverless tier of Azure SQL Database provides flexibility and cost efficiency for variable workloads while ensuring data availability.",
+            "limitations": [
+              "Resume after auto-pause takes up to a minute; 0.5 vCore minimum while active."
+            ]
+          },
+          {
+            "id": "azure-balanced-1-rev-4",
+            "logicalComponentId": "background-job-queue",
+            "serviceId": "azure-service-bus",
+            "serviceName": "Azure Service Bus (Standard)",
+            "purpose": "Durable buffer with dead-letter queue between producers and background workers",
+            "configuration": {},
+            "rationale": "Added in response to: Background work is not buffered by a durable queue",
+            "limitations": []
+          },
+          {
+            "id": "azure-balanced-1-rev-5",
+            "logicalComponentId": "added-analytics",
+            "serviceId": "azure-synapse-serverless",
+            "serviceName": "Azure Synapse Analytics (Serverless SQL)",
+            "purpose": "Provides analytics / reporting required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Analytics / reporting",
+            "limitations": []
+          },
+          {
+            "id": "azure-balanced-1-rev-6",
+            "logicalComponentId": "added-scheduledJobs",
+            "serviceId": "azure-functions",
+            "serviceName": "Azure Functions (Flex Consumption)",
+            "purpose": "Provides scheduled jobs required by the brief",
+            "configuration": {},
+            "rationale": "Added in response to: Missing required capability: Scheduled jobs",
+            "limitations": []
+          }
+        ],
+        "assumptions": [
+          "User proceeded without answering clarification questions; values below are assumptions.",
+          "Unanswered: What is the peak concurrent user load expected?",
+          "Unanswered: Are there specific regions preferred for data residency?",
+          "Unanswered: What is the expected recovery time objective (RTO)?",
+          "Architecture revision applied 3 change(s) from review findings."
+        ],
+        "missingServicesOrPrices": []
+      },
+      "cost": {
+        "variantId": "azure-balanced-1",
+        "currency": "USD",
+        "region": "eastus",
+        "pricingSnapshotDate": "2026-11-28",
+        "estimateQuality": "indicative",
+        "components": [
+          {
+            "componentId": "azure-balanced-1-c1",
+            "serviceName": "Azure Blob Storage",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "storedGb": 3600,
+              "storedDataSource": "derived",
+              "writesPerMonth": 1000,
+              "readsPerMonth": 10000,
+              "componentRole": "worker",
+              "calculationBasis": "3600 GB stored (derived)"
+            },
+            "formulaDescription": "Hot LRS storage: 3,600 × GB-month @ $0.0208 per GB-month, volume tiers apply = $74.88; Write operations: 0.1 × 10K operations @ $0.05 per 10K operations = $0.01; Read operations: 1 × 10K operations @ $0.004 per 10K operations = $0.00 (basis: 3600 GB stored (derived))",
+            "monthlyLowUsd": 56.17,
+            "monthlyExpectedUsd": 74.89,
+            "monthlyHighUsd": 104.84,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Stored data not stated (assumed 3600 GB)"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-c2",
+            "serviceName": "Azure Batch",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "minutesPerRun": 240,
+              "jobHours": 120,
+              "poolNodes": 1,
+              "componentRole": "scheduled",
+              "calculationBasis": "30 runs × 240 min",
+              "sku": "D2s_v5",
+              "skuHourlyUsd": 0.096
+            },
+            "formulaDescription": "Pool node hours (job runtime): 120 × node-hour @ $0.096/hour (D2s_v5) = $11.52 (basis: 30 runs × 240 min)",
+            "monthlyLowUsd": 8.64,
+            "monthlyExpectedUsd": 11.52,
+            "monthlyHighUsd": 16.13,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Job duration assumed 240 min per run"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-c3",
+            "serviceName": "Azure SQL Database (Serverless)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "activeHours": 31,
+              "averageCapacityUnits": 1,
+              "autoPause": "between processing windows",
+              "componentRole": "api",
+              "calculationBasis": "31 active h × 1 units"
+            },
+            "formulaDescription": "General Purpose serverless vCore-hours: 31 × vCore-hour @ $0.521758 per vCore-hour = $16.17; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 31 active h × 1 units)",
+            "monthlyLowUsd": 9.24,
+            "monthlyExpectedUsd": 18.47,
+            "monthlyHighUsd": 36.95,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Serverless DB capacity units averaged over active hours (auto-pause when idle)"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-rev-4",
+            "serviceName": "Azure Service Bus (Standard)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "queueMessagesPerMonth": 30,
+              "operationsPerMessage": 3,
+              "averageProcessingOperationsPerUnit": null,
+              "derivation": "1 message per stated work unit × (send + receive + delete)",
+              "messagesThousand": 0.03,
+              "componentRole": "worker",
+              "calculationBasis": "queue volume from monthlyJobRuns=30"
+            },
+            "formulaDescription": "Standard namespace base charge: 1 × namespace-month @ $10 per namespace-month = $10.00; Messaging operations: 0.00009 × 1M operations @ $0.8 per 1M operations after 13,000,000 free, volume tiers apply = $0.00 (basis: queue volume from monthlyJobRuns=30)",
+            "monthlyLowUsd": 7.5,
+            "monthlyExpectedUsd": 10,
+            "monthlyHighUsd": 14,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Queue volume excludes retries and dead-letter traffic"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-rev-5",
+            "serviceName": "Azure Synapse Analytics (Serverless SQL)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "queriesPerMonth": 300,
+              "gbScannedPerQuery": 10,
+              "componentRole": "api",
+              "calculationBasis": "300 queries × 10.0 GB"
+            },
+            "formulaDescription": "Serverless SQL data processed: 2.93 × TB processed @ $5 per TB processed = $14.65 (basis: 300 queries × 10.0 GB)",
+            "monthlyLowUsd": 7.32,
+            "monthlyExpectedUsd": 14.65,
+            "monthlyHighUsd": 29.3,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "low",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Assumes partitioned/columnar data (20% of a ≤50 GB dataset scanned per query)"
+            ]
+          },
+          {
+            "componentId": "azure-balanced-1-rev-6",
+            "serviceName": "Azure Functions (Flex Consumption)",
+            "usageAssumptions": {
+              "workloadBasis": "stated monthlyJobRuns",
+              "monthlyJobRuns": 30,
+              "monthlyProcessingOperations": null,
+              "monthlyInvocations": 30,
+              "secondsPerInvocation": 10,
+              "memoryMb": 2048,
+              "gbSeconds": 600,
+              "workerExecutionHours": 0.08,
+              "componentRole": "scheduled",
+              "calculationBasis": "1 execution per monthlyJobRuns"
+            },
+            "formulaDescription": "On-demand executions (Flex Consumption): 0.00003 × 1M executions @ $0.4 per 1M executions after 250,000 free = $0.00; On-demand execution time (Flex Consumption): 600 × GB-second @ $0.000026 per GB-second after 100,000 free = $0.00 (basis: 1 execution per monthlyJobRuns)",
+            "monthlyLowUsd": 0,
+            "monthlyExpectedUsd": 0,
+            "monthlyHighUsd": 0,
+            "pricingSourceLabel": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28",
+            "estimateConfidence": "medium",
+            "warnings": [
+              "External API calls per work item unknown",
+              "Average processing duration and operations per work item not specified",
+              "Peak batch size and concurrency not specified",
+              "Execution time per invocation assumed at 10s",
+              "Flex Consumption bills the instance memory size (default 2,048 MB)"
+            ]
+          }
+        ],
+        "totalMonthlyLowUsd": 88.87,
+        "totalMonthlyExpectedUsd": 129.53,
+        "totalMonthlyHighUsd": 201.22,
+        "exclusions": [
+          "Taxes and regulatory fees",
+          "Premium support plans",
+          "Domain registration and third-party SaaS",
+          "Payment processor fees (Stripe/PayPal)",
+          "Internet egress outside the CDN and cross-region data transfer",
+          "Reserved/savings-plan discounts (on-demand list prices used)",
+          "Production log volume spikes"
+        ],
+        "warnings": [
+          "2 component line(s) use low-confidence workload assumptions — validate before budgeting."
+        ]
+      },
+      "findings": [
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Azure Blob Storage",
+          "description": "Hot LRS storage: 3,600 × GB-month @ $0.0208 per GB-month, volume tiers apply = $74.88; Write operations: 0.1 × 10K operations @ $0.05 per 10K operations = $0.01; Read operations: 1 × 10K operations @ $0.004 per 10K operations = $0.00 (basis: 3600 GB stored (derived)) (~$75/mo expected).",
+          "affectedComponentIds": [
+            "azure-balanced-1-c1"
+          ],
+          "evidenceOrReasoning": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28 Components: Azure Blob Storage.",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "info",
+          "title": "Largest cost line: Azure SQL Database (Serverless)",
+          "description": "General Purpose serverless vCore-hours: 31 × vCore-hour @ $0.521758 per vCore-hour = $16.17; Data storage: 20 × GB-month @ $0.115 per GB-month = $2.30 (basis: 31 active h × 1 units) (~$18/mo expected).",
+          "affectedComponentIds": [
+            "azure-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "Azure Retail Prices API (pay-as-you-go, East US), snapshot 2026-11-28 Components: Azure SQL Database (Serverless).",
+          "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "cost",
+          "severity": "low",
+          "title": "Pricing coverage gaps",
+          "description": "2 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+          "affectedComponentIds": [
+            "azure-balanced-1-c1"
+          ],
+          "evidenceOrReasoning": "Some services lack complete catalogue pricing. Components: Azure Blob Storage.",
+          "recommendation": "Treat totals as indicative until missing rates are filled.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "performance",
+          "severity": "medium",
+          "title": "Azure Batch Pool Start-up Delay",
+          "description": "The Azure Batch service may experience delays in pool start-up, which could impact the nightly batch transformations required for processing 40 GB of CSV files daily.",
+          "affectedComponentIds": [
+            "azure-balanced-1-c2"
+          ],
+          "evidenceOrReasoning": "Azure Batch has a limitation where pool start-up takes minutes, making it unsuitable for small or short tasks.",
+          "recommendation": "Consider using Azure Functions for smaller tasks to avoid delays in processing.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Azure SQL Database Auto-pause Delay",
+          "description": "The Azure SQL Database (Serverless) may take up to a minute to resume after auto-pause, which could affect the availability of SQL reporting for analysts.",
+          "affectedComponentIds": [
+            "azure-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "The serverless tier of Azure SQL Database has a limitation where it can take up to a minute to resume after auto-pause. Components: Azure SQL Database (Serverless).",
+          "recommendation": "Evaluate the use of a provisioned tier for Azure SQL Database to ensure immediate availability for SQL reporting.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "Retry and dead-letter policy not defined on Azure Service Bus (Standard)",
+          "description": "Azure Service Bus (Standard) supports dead-lettering, but max delivery attempts, visibility/lock timeout and DLQ alarms are not configured for the consumers (Azure Batch, Azure Functions (Flex Consumption)).",
+          "affectedComponentIds": [
+            "azure-balanced-1-rev-4",
+            "azure-balanced-1-c2",
+            "azure-balanced-1-rev-6"
+          ],
+          "evidenceOrReasoning": "No deadLetter/maxDeliveryAttempts configuration on component azure-balanced-1-rev-4. Components: Azure Batch, Azure Service Bus (Standard), Azure Functions (Flex Consumption).",
+          "recommendation": "Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth.",
+          "blocksRecommendation": false
+        },
+        {
+          "reviewer": "reliability",
+          "severity": "medium",
+          "title": "No monitoring or alerting service mapped",
+          "description": "Without alerts on error rates, queue depth or job failures, outages and silent processing gaps go unnoticed.",
+          "affectedComponentIds": [
+            "azure-balanced-1-c1",
+            "azure-balanced-1-c2",
+            "azure-balanced-1-c3"
+          ],
+          "evidenceOrReasoning": "No service with alerting capability in the variant. Components: Azure Blob Storage, Azure Batch, Azure SQL Database (Serverless).",
+          "recommendation": "Add Azure Monitor alarms for 5xx rate, queue/DLQ depth and job failures.",
+          "blocksRecommendation": false
+        }
+      ],
+      "requirementsCoverage": [
+        {
+          "requirement": "Stated volume: 30 monthly Job Runs",
+          "status": "partially_met",
+          "explanation": "Azure Service Bus (Standard), Azure Functions (Flex Consumption) feeding Azure Batch, Azure Functions (Flex Consumption) can process ~1/day average for the stated volume. Peak concurrency, external rate limits, and per-item duration remain unverified."
+        },
+        {
+          "requirement": "Stated volume: 1,200 monthly Work Units",
+          "status": "partially_met",
+          "explanation": "Azure Service Bus (Standard), Azure Functions (Flex Consumption) feeding Azure Batch, Azure Functions (Flex Consumption) can process ~40/day average for the stated volume. Peak concurrency, external rate limits, and per-item duration remain unverified."
+        },
+        {
+          "requirement": "Relational datastore",
+          "status": "met",
+          "explanation": "Provided by Azure SQL Database (Serverless) (relational-db)."
+        },
+        {
+          "requirement": "Object / file storage",
+          "status": "met",
+          "explanation": "Provided by Azure Blob Storage (object-storage)."
+        },
+        {
+          "requirement": "Background jobs & workers",
+          "status": "met",
+          "explanation": "Worker role assigned to Azure Batch, Azure Functions (Flex Consumption), triggered via Azure Service Bus (Standard), Azure Functions (Flex Consumption)."
+        },
+        {
+          "requirement": "Analytics / reporting",
+          "status": "met",
+          "explanation": "Provided by Azure Synapse Analytics (Serverless SQL) (sql-on-files, data-warehouse, bi)."
+        },
+        {
+          "requirement": "Scheduled jobs",
+          "status": "met",
+          "explanation": "Provided by Azure Functions (Flex Consumption) (scheduler)."
+        },
+        {
+          "requirement": "Batch data processing / ETL",
+          "status": "met",
+          "explanation": "Provided by Azure Batch (batch-jobs)."
+        },
+        {
+          "requirement": "Stated: Runs scheduled nightly batch transformations.",
+          "status": "met",
+          "explanation": "Component purposes/capabilities reference: scheduled, nightly, batch, transformations."
+        },
+        {
+          "requirement": "Stated: Stores curated data for 2 years.",
+          "status": "met",
+          "explanation": "Component purposes/capabilities reference: stores, curated."
+        }
+      ],
+      "scorecard": {
+        "cost": 78,
+        "performance": 76,
+        "reliability": 78,
+        "security": 75,
+        "operationalSimplicity": 72,
+        "overall": 80,
+        "explanation": "Weighted score (balanced): cost efficiency 78, coverage 95. Indicative ~$130/mo. Services include Azure Blob Storage, Azure Batch, Azure SQL Database (Serverless). Weights reflect balanced priorities.",
+        "weights": {
+          "cost": 0.16,
+          "performance": 0.22,
+          "reliability": 0.2,
+          "security": 0.12,
+          "operationalSimplicity": 0.12,
+          "requirementCoverage": 0.18
+        },
+        "weightedBreakdown": {
+          "cost": 12.48,
+          "performance": 16.72,
+          "reliability": 15.600000000000001,
+          "security": 9,
+          "operationalSimplicity": 8.64,
+          "requirementCoverage": 17.099999999999998
+        }
+      }
+    }
+  ],
+  "logicalArchitecture": {
+    "summary": "A data pipeline that receives about 40 GB of CSV files every day from partners via upload, runs scheduled nightly batch transformations, stores curated data for 2 years, and allows analysts to run SQL reports.",
+    "components": [
+      {
+        "id": "data-ingestion",
+        "name": "Data Ingestion",
+        "responsibility": "Receives CSV files from partners and stores them for processing.",
+        "category": "storage",
+        "dependsOn": [],
+        "dataHandled": "40 GB of CSV files daily",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "object-storage"
+        ]
+      },
+      {
+        "id": "batch-transformation",
+        "name": "Batch Transformation",
+        "responsibility": "Processes the ingested data through scheduled nightly transformations.",
+        "category": "compute",
+        "dependsOn": [
+          "data-ingestion"
+        ],
+        "dataHandled": "Transformed data for SQL reporting",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "batch-jobs",
+          "scheduler"
+        ]
+      },
+      {
+        "id": "data-storage",
+        "name": "Data Storage",
+        "responsibility": "Stores curated data for 2 years for reporting purposes.",
+        "category": "database",
+        "dependsOn": [
+          "batch-transformation"
+        ],
+        "dataHandled": "Curated data for SQL reports",
+        "scalingNeeds": "unknown",
+        "capabilityNeeds": [
+          "relational-db",
+          "transactions"
+        ]
+      }
+    ],
+    "flows": [
+      {
+        "from": "data-ingestion",
+        "to": "batch-transformation",
+        "description": "Data is ingested and then processed by the batch transformation component."
+      },
+      {
+        "from": "batch-transformation",
+        "to": "data-storage",
+        "description": "Transformed data is stored for future SQL reporting."
+      }
+    ],
+    "unresolvedDesignQuestions": []
+  },
+  "executiveSummary": "Project: data pipeline. A data pipeline that receives about 40 GB of CSV files every day from partners via upload, runs scheduled nightly batch transformations, stores curated data for 2 years, and allows analysts to run SQL reports. Recommendation: aws-balanced-1 on AWS (balanced strategy). Indicative monthly cost ~$227. The queue-driven / resilient pipeline design (Managed Batch Pipeline, aws-balanced-1) on AWS is preferred for this workload because it targets async or batch background processing using Amazon S3, AWS Batch, Amazon RDS for PostgreSQL, Amazon SQS, Amazon Athena.\n\nRelevant scaling and resilience mechanisms include Amazon SQS buffering work for backpressure and failure isolation with dead-lettering; AWS Batch running ba",
+  "scoringWeights": {
+    "cost": 0.16,
+    "performance": 0.22,
+    "reliability": 0.2,
+    "security": 0.12,
+    "operationalSimplicity": 0.12,
+    "requirementCoverage": 0.18
+  },
+  "revisionLog": [
+    {
+      "round": 1,
+      "summary": "The design lacks critical capabilities for analytics and scheduling, and does not include necessary monitoring and durability for background processing.",
+      "changes": [
+        "Added Amazon SQS (background-job-queue)",
+        "Updated configuration on Amazon RDS for PostgreSQL (multiAz)",
+        "Added Amazon Redshift Serverless (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)",
+        "Added Amazon Athena (added-analytics)",
+        "Added Azure Service Bus (Standard) (background-job-queue)",
+        "Added Azure Synapse Analytics (Serverless SQL) (added-analytics)",
+        "Added Azure Functions (Flex Consumption) (added-scheduledJobs)"
+      ],
+      "addressingFindings": [
+        "Missing required capability: Analytics / reporting",
+        "Missing required capability: Scheduled jobs"
+      ],
+      "tradeoffs": [
+        "Structural edits prefer additive queue/config fixes over full variant replacement."
+      ],
+      "variantIds": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "verification": "Re-costed and re-reviewed 4 variant(s). See architectureRevisionEntries."
+    },
+    {
+      "round": 2,
+      "summary": "Multiple components lack necessary configurations for reliability and monitoring, and there are potential cost inefficiencies in the DPU allocation for AWS Glue.",
+      "changes": [
+        "Added Amazon CloudWatch (observability)",
+        "Updated configuration on Azure Functions (Flex Consumption) (trigger, retryPolicy, deadLetterHandling, autoscaleOnQueueDepth)",
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)"
+      ],
+      "addressingFindings": [
+        "Single-AZ Configuration Risk in Amazon RDS for PostgreSQL",
+        "AWS Glue DPU Minimum Requirement",
+        "Retry and dead-letter policy not defined on Amazon SQS"
+      ],
+      "tradeoffs": [
+        "Structural edits prefer additive queue/config fixes over full variant replacement."
+      ],
+      "variantIds": [
+        "aws-cost-conscious-1",
+        "azure-cost-conscious-1"
+      ],
+      "verification": "Re-costed and re-reviewed 2 variant(s). See architectureRevisionEntries."
+    }
+  ],
+  "architectureRevisionEntries": [
+    {
+      "round": 1,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "Background work is not buffered by a durable queue",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Updated configuration on Amazon RDS for PostgreSQL (multiAz)",
+        "Added Amazon Redshift Serverless (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Background work is not buffered by a durable queue”. Changes: Added Amazon SQS (background-job-queue); Updated configuration on Amazon RDS for PostgreSQL (multiAz); Added Amazon Redshift Serverless (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "Amazon RDS for PostgreSQL restore path should be tested",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Updated configuration on Amazon RDS for PostgreSQL (multiAz)",
+        "Added Amazon Redshift Serverless (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Amazon RDS for PostgreSQL restore path should be tested”. Changes: Added Amazon SQS (background-job-queue); Updated configuration on Amazon RDS for PostgreSQL (multiAz); Added Amazon Redshift Serverless (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "partial",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Updated configuration on Amazon RDS for PostgreSQL (multiAz)",
+        "Added Amazon Redshift Serverless (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Changes applied (Added Amazon SQS (background-job-queue); Updated configuration on Amazon RDS for PostgreSQL (multiAz); Added Amazon Redshift Serverless (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)), but related feedback remains: No monitoring or alerting service mapped."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "Missing required capability: Analytics / reporting",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Updated configuration on Amazon RDS for PostgreSQL (multiAz)",
+        "Added Amazon Redshift Serverless (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Analytics / reporting”. Changes: Added Amazon SQS (background-job-queue); Updated configuration on Amazon RDS for PostgreSQL (multiAz); Added Amazon Redshift Serverless (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "Missing required capability: Scheduled jobs",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Updated configuration on Amazon RDS for PostgreSQL (multiAz)",
+        "Added Amazon Redshift Serverless (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Scheduled jobs”. Changes: Added Amazon SQS (background-job-queue); Updated configuration on Amazon RDS for PostgreSQL (multiAz); Added Amazon Redshift Serverless (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-balanced-1",
+      "findingTitle": "Background work is not buffered by a durable queue",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Added Amazon Athena (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Background work is not buffered by a durable queue”. Changes: Added Amazon SQS (background-job-queue); Added Amazon Athena (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-balanced-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "partial",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Added Amazon Athena (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Changes applied (Added Amazon SQS (background-job-queue); Added Amazon Athena (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)), but related feedback remains: No monitoring or alerting service mapped."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-balanced-1",
+      "findingTitle": "Missing required capability: Analytics / reporting",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Added Amazon Athena (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Analytics / reporting”. Changes: Added Amazon SQS (background-job-queue); Added Amazon Athena (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "aws-balanced-1",
+      "findingTitle": "Missing required capability: Scheduled jobs",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon SQS (background-job-queue)",
+        "Added Amazon Athena (added-analytics)",
+        "Added Amazon EventBridge Scheduler (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Scheduled jobs”. Changes: Added Amazon SQS (background-job-queue); Added Amazon Athena (added-analytics); Added Amazon EventBridge Scheduler (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-cost-conscious-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "partial",
+      "changesApplied": [
+        "Added Azure Service Bus (Standard) (background-job-queue)",
+        "Added Azure Synapse Analytics (Serverless SQL) (added-analytics)"
+      ],
+      "verification": "Changes applied (Added Azure Service Bus (Standard) (background-job-queue); Added Azure Synapse Analytics (Serverless SQL) (added-analytics)), but related feedback remains: No monitoring or alerting service mapped."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-cost-conscious-1",
+      "findingTitle": "Missing required capability: Analytics / reporting",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Service Bus (Standard) (background-job-queue)",
+        "Added Azure Synapse Analytics (Serverless SQL) (added-analytics)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Analytics / reporting”. Changes: Added Azure Service Bus (Standard) (background-job-queue); Added Azure Synapse Analytics (Serverless SQL) (added-analytics)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-balanced-1",
+      "findingTitle": "Background work is not buffered by a durable queue",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Service Bus (Standard) (background-job-queue)",
+        "Added Azure Synapse Analytics (Serverless SQL) (added-analytics)",
+        "Added Azure Functions (Flex Consumption) (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Background work is not buffered by a durable queue”. Changes: Added Azure Service Bus (Standard) (background-job-queue); Added Azure Synapse Analytics (Serverless SQL) (added-analytics); Added Azure Functions (Flex Consumption) (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-balanced-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "partial",
+      "changesApplied": [
+        "Added Azure Service Bus (Standard) (background-job-queue)",
+        "Added Azure Synapse Analytics (Serverless SQL) (added-analytics)",
+        "Added Azure Functions (Flex Consumption) (added-scheduledJobs)"
+      ],
+      "verification": "Changes applied (Added Azure Service Bus (Standard) (background-job-queue); Added Azure Synapse Analytics (Serverless SQL) (added-analytics); Added Azure Functions (Flex Consumption) (added-scheduledJobs)), but related feedback remains: No monitoring or alerting service mapped."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-balanced-1",
+      "findingTitle": "Missing required capability: Analytics / reporting",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Service Bus (Standard) (background-job-queue)",
+        "Added Azure Synapse Analytics (Serverless SQL) (added-analytics)",
+        "Added Azure Functions (Flex Consumption) (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Analytics / reporting”. Changes: Added Azure Service Bus (Standard) (background-job-queue); Added Azure Synapse Analytics (Serverless SQL) (added-analytics); Added Azure Functions (Flex Consumption) (added-scheduledJobs)."
+    },
+    {
+      "round": 1,
+      "variantId": "azure-balanced-1",
+      "findingTitle": "Missing required capability: Scheduled jobs",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Azure Service Bus (Standard) (background-job-queue)",
+        "Added Azure Synapse Analytics (Serverless SQL) (added-analytics)",
+        "Added Azure Functions (Flex Consumption) (added-scheduledJobs)"
+      ],
+      "verification": "Re-review did not repeat “Missing required capability: Scheduled jobs”. Changes: Added Azure Service Bus (Standard) (background-job-queue); Added Azure Synapse Analytics (Serverless SQL) (added-analytics); Added Azure Functions (Flex Consumption) (added-scheduledJobs)."
+    },
+    {
+      "round": 2,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "Retry and dead-letter policy not defined on Amazon SQS",
+      "status": "partial",
+      "changesApplied": [
+        "Added Amazon CloudWatch (observability)"
+      ],
+      "verification": "Changes applied (Added Amazon CloudWatch (observability)), but related feedback remains: Retry and dead-letter policy not defined on Amazon SQS."
+    },
+    {
+      "round": 2,
+      "variantId": "aws-cost-conscious-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "addressed",
+      "changesApplied": [
+        "Added Amazon CloudWatch (observability)"
+      ],
+      "verification": "Re-review did not repeat “No monitoring or alerting service mapped”. Changes: Added Amazon CloudWatch (observability)."
+    },
+    {
+      "round": 2,
+      "variantId": "azure-cost-conscious-1",
+      "findingTitle": "Cold Start Latency in Azure Functions",
+      "status": "partial",
+      "changesApplied": [
+        "Updated configuration on Azure Functions (Flex Consumption) (trigger, retryPolicy, deadLetterHandling, autoscaleOnQueueDepth)",
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)"
+      ],
+      "verification": "Changes applied (Updated configuration on Azure Functions (Flex Consumption) (trigger, retryPolicy, deadLetterHandling, autoscaleOnQueueDepth); Added Azure Monitor (Log Analytics + Application Insights) (observability)), but related feedback remains: Cold Start Latency in Azure Functions."
+    },
+    {
+      "round": 2,
+      "variantId": "azure-cost-conscious-1",
+      "findingTitle": "Retry and dead-letter policy not defined on Azure Service Bus (Standard)",
+      "status": "partial",
+      "changesApplied": [
+        "Updated configuration on Azure Functions (Flex Consumption) (trigger, retryPolicy, deadLetterHandling, autoscaleOnQueueDepth)",
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)"
+      ],
+      "verification": "Changes applied (Updated configuration on Azure Functions (Flex Consumption) (trigger, retryPolicy, deadLetterHandling, autoscaleOnQueueDepth); Added Azure Monitor (Log Analytics + Application Insights) (observability)), but related feedback remains: Retry and dead-letter policy not defined on Azure Service Bus (Standard)."
+    },
+    {
+      "round": 2,
+      "variantId": "azure-cost-conscious-1",
+      "findingTitle": "No monitoring or alerting service mapped",
+      "status": "addressed",
+      "changesApplied": [
+        "Updated configuration on Azure Functions (Flex Consumption) (trigger, retryPolicy, deadLetterHandling, autoscaleOnQueueDepth)",
+        "Added Azure Monitor (Log Analytics + Application Insights) (observability)"
+      ],
+      "verification": "Re-review did not repeat “No monitoring or alerting service mapped”. Changes: Updated configuration on Azure Functions (Flex Consumption) (trigger, retryPolicy, deadLetterHandling, autoscaleOnQueueDepth); Added Azure Monitor (Log Analytics + Application Insights) (observability)."
+    }
+  ],
+  "revisionSummary": {
+    "roundsExecuted": 2,
+    "findingsAddressed": 13,
+    "findingsPartiallyAddressed": 7,
+    "findingsUnresolved": 0
+  },
+  "crossVariantRisks": [
+    {
+      "title": "Shared relational database dependency",
+      "severity": "medium",
+      "description": "All shortlisted variants rely on a managed relational database for core application data.",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Define backup, restore, and availability configuration per your RTO/RPO; right-size capacity for stated workload volume.",
+      "affectedComponentIds": [
+        "aws-cost-conscious-1-c3",
+        "aws-balanced-1-c3"
+      ],
+      "sources": [
+        "deterministic_architecture_analysis"
+      ]
+    },
+    {
+      "title": "Pricing coverage gaps",
+      "severity": "low",
+      "description": "2 component line(s) use low-confidence workload assumptions — validate before budgeting.",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Treat totals as indicative until missing rates are filled.",
+      "affectedComponentIds": [
+        "aws-cost-conscious-1-c1"
+      ],
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "title": "Retry and dead-letter policy not defined on Amazon SQS",
+      "severity": "medium",
+      "description": "Amazon SQS supports dead-lettering, but max delivery attempts, visibility/lock timeout and DLQ alarms are not configured for the consumers (AWS Glue).",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1"
+      ],
+      "recommendation": "Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth. Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth.",
+      "affectedComponentIds": [
+        "aws-cost-conscious-1-rev-4",
+        "aws-cost-conscious-1-c2"
+      ],
+      "sources": [
+        "reliability"
+      ]
+    },
+    {
+      "title": "No monitoring or alerting service mapped",
+      "severity": "medium",
+      "description": "Without alerts on error rates, queue depth or job failures, outages and silent processing gaps go unnoticed.",
+      "affectedVariants": [
+        "aws-balanced-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Add Amazon CloudWatch alarms for 5xx rate, queue/DLQ depth and job failures.",
+      "affectedComponentIds": [
+        "aws-balanced-1-c1",
+        "aws-balanced-1-c2",
+        "aws-balanced-1-c3"
+      ],
+      "sources": [
+        "reliability"
+      ]
+    },
+    {
+      "title": "Largest cost line: Azure Blob Storage",
+      "severity": "info",
+      "description": "Hot LRS storage: 3,600 × GB-month @ $0.0208 per GB-month, volume tiers apply = $74.88; Write operations: 0.1 × 10K operations @ $0.05 per 10K operations = $0.01; Read operations: 1 × 10K operations @ $0.004 per 10K operations = $0.00 (basis: 3600 GB stored (derived)) (~$75/mo expected).",
+      "affectedVariants": [
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Validate usage assumptions against real job volume and API quotas.",
+      "affectedComponentIds": [
+        "azure-cost-conscious-1-c1"
+      ],
+      "sources": [
+        "cost"
+      ]
+    },
+    {
+      "title": "Retry and dead-letter policy not defined on Azure Service Bus (Standard)",
+      "severity": "medium",
+      "description": "Azure Service Bus (Standard) supports dead-lettering, but max delivery attempts, visibility/lock timeout and DLQ alarms are not configured for the consumers (Azure Functions (Flex Consumption)).",
+      "affectedVariants": [
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth. Set max delivery attempts (3-5), a visibility timeout above worker duration, idempotent consumers and an alarm on DLQ depth.",
+      "affectedComponentIds": [
+        "azure-cost-conscious-1-rev-4",
+        "azure-cost-conscious-1-c2"
+      ],
+      "sources": [
+        "reliability"
+      ]
+    },
+    {
+      "title": "Indicative pricing may omit taxes, data transfer spikes, and third-party fees.",
+      "severity": "medium",
+      "description": "Indicative pricing may omit taxes, data transfer spikes, and third-party fees.",
+      "affectedVariants": [
+        "aws-cost-conscious-1",
+        "aws-balanced-1",
+        "azure-cost-conscious-1",
+        "azure-balanced-1"
+      ],
+      "recommendation": "Review this risk across all shortlisted variants."
+    }
+  ],
+  "assumptions": [
+    "User proceeded without answering clarification questions; values below are assumptions.",
+    "Unanswered: What is the peak concurrent user load expected?",
+    "Unanswered: Are there specific regions preferred for data residency?",
+    "Unanswered: What is the expected recovery time objective (RTO)?"
+  ],
+  "unresolvedQuestions": [
+    "monthlyActiveUsers",
+    "dailyActiveUsers",
+    "peakConcurrentUsers",
+    "latencyTargetMs"
+  ],
+  "implementationRoadmap": [
+    {
+      "phase": "Phase 1 — Foundation",
+      "tasks": [
+        "Provision identity, networking, and core data stores",
+        "Deploy API and required integrations from requirements"
+      ]
+    },
+    {
+      "phase": "Phase 2 — Workload hardening",
+      "tasks": [
+        "Enable background processing, queues, and observability per architecture",
+        "Validate autoscaling, retries, and secrets handling against stated volume"
+      ]
+    }
+  ],
+  "disclaimer": "CloudCut provides design-time, indicative architecture guidance using official on-demand list prices applied to stated or assumed usage. This is not a binding quote, deployment plan, or compliance certification.",
+  "pricingAssumptions": [
+    "Unit prices are official on-demand list prices (AWS Price List API, us-east-1; Azure Retail Prices API, eastus), snapshot 2026-11-28, with published free tiers and volume tiers applied. Reservations, savings plans, taxes and support plans are excluded.",
+    "Region preference: none stated; prices in other regions typically differ by 0-20%.",
+    "monthly Job Runs: 30 (stated in brief or requirements model).",
+    "monthly Work Units: 1,200 (stated in brief or requirements model).",
+    "daily Data Volume Gb: 40 (stated in brief or requirements model).",
+    "monthly Active Users: 10 (stated in brief or requirements model).",
+    "Derived averages (not peak guarantees): monthlyJobRunsPerDay=1, monthlyJobRunsPerHour=0.04, monthlyWorkUnitsPerDay=40.",
+    "Non-catalogue fees (third-party SaaS, email tools, payment gateways) are excluded from cloud totals.",
+    "Per-component usage (hours, requests, messages, storage) is shown in the cost tab with confidence labels; null fields are unknown, not invented."
+  ]
+}

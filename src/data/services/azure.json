@@ -1,0 +1,1150 @@
+[
+  {
+    "id": "azure-functions",
+    "provider": "azure",
+    "displayName": "Azure Functions (Flex Consumption)",
+    "category": "compute",
+    "description": "Event-driven serverless functions with HTTP, queue, Service Bus, Event Grid, blob and timer triggers; scales to zero.",
+    "capabilities": [
+      "functions",
+      "http-api",
+      "async-worker",
+      "event-triggers",
+      "scheduler",
+      "scale-to-zero"
+    ],
+    "typicalUseCases": [
+      "Queue/Service Bus-triggered background processing",
+      "Timer-triggered scheduled jobs",
+      "Lightweight HTTP APIs"
+    ],
+    "bestFor": "Short, event-driven work and background jobs with idle periods; built-in timer triggers replace a separate scheduler.",
+    "avoidWhen": "Sustained heavy traffic (dedicated plans become cheaper) or very long CPU-bound jobs.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Default 30-minute timeout on Flex (configurable, unbounded for non-HTTP)",
+      "Cold starts unless always-ready instances are paid for",
+      "HTTP requests time out at 230 s at the front end"
+    ],
+    "equivalent": "aws-lambda"
+  },
+  {
+    "id": "azure-durable-functions",
+    "provider": "azure",
+    "displayName": "Azure Durable Functions",
+    "category": "integration",
+    "description": "Code-first stateful orchestrations on Azure Functions: fan-out/fan-in, chaining, human approval and durable timers.",
+    "capabilities": [
+      "workflow",
+      "retries",
+      "functions",
+      "async-worker",
+      "scale-to-zero"
+    ],
+    "typicalUseCases": [
+      "Multi-step processing pipelines",
+      "Fan-out/fan-in batch work",
+      "Long-running approval flows"
+    ],
+    "bestFor": "Developers wanting workflow orchestration in code with Functions pricing.",
+    "avoidWhen": "Low-code integrations with many SaaS connectors (Logic Apps fits better).",
+    "costModel": "pay-per-use",
+    "opsEffort": "medium",
+    "limits": [
+      "Orchestrator code must be deterministic",
+      "State stored in a storage account"
+    ],
+    "equivalent": "aws-step-functions"
+  },
+  {
+    "id": "azure-app-service",
+    "provider": "azure",
+    "displayName": "Azure App Service",
+    "category": "compute",
+    "description": "Managed PaaS hosting for web apps and APIs (code or containers) with deployment slots, autoscale and custom domains. WebJobs run continuous or CRON-triggered background tasks on the same plan.",
+    "capabilities": [
+      "web-hosting",
+      "http-api",
+      "containers",
+      "ssr",
+      "async-worker",
+      "long-running",
+      "scheduler"
+    ],
+    "typicalUseCases": [
+      "Web apps and REST APIs",
+      "Server-rendered sites",
+      "WebJobs for simple background tasks"
+    ],
+    "bestFor": "Always-on web apps/APIs with steady traffic and teams wanting simple PaaS.",
+    "avoidWhen": "Idle or very spiky workloads (no scale to zero) or event-driven workers (use Functions/Container Apps).",
+    "costModel": "always-on",
+    "opsEffort": "low",
+    "limits": [
+      "Plan instance bills 24/7",
+      "Basic tier lacks autoscale and slots"
+    ],
+    "equivalent": "aws-app-runner"
+  },
+  {
+    "id": "azure-container-apps",
+    "provider": "azure",
+    "displayName": "Azure Container Apps",
+    "category": "compute",
+    "description": "Serverless containers with KEDA event-driven autoscaling (HTTP, queues, Service Bus, cron), scale to zero, jobs and Dapr.",
+    "capabilities": [
+      "containers",
+      "http-api",
+      "async-worker",
+      "long-running",
+      "batch-jobs",
+      "scheduler",
+      "scale-to-zero"
+    ],
+    "typicalUseCases": [
+      "Containerised APIs",
+      "Queue-driven workers scaling on backlog",
+      "Scheduled container jobs"
+    ],
+    "bestFor": "Container workloads with variable load; workers that scale to zero between bursts.",
+    "avoidWhen": "Kubernetes API access is required (use AKS).",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Max 4 vCPU / 8 GiB per replica on consumption",
+      "Cold start when scaled to zero"
+    ],
+    "equivalent": "aws-ecs-fargate"
+  },
+  {
+    "id": "azure-aks",
+    "provider": "azure",
+    "displayName": "Azure Kubernetes Service (AKS)",
+    "category": "compute",
+    "description": "Managed Kubernetes with VM node pools.",
+    "capabilities": [
+      "kubernetes",
+      "containers",
+      "http-api",
+      "async-worker",
+      "long-running"
+    ],
+    "typicalUseCases": [
+      "Many microservices with a platform team",
+      "Portable Kubernetes workloads"
+    ],
+    "bestFor": "Organisations standardised on Kubernetes.",
+    "avoidWhen": "Small teams or few services — node pools and operations dominate.",
+    "costModel": "always-on",
+    "opsEffort": "high",
+    "limits": [
+      "Node pools bill 24/7",
+      "Requires Kubernetes expertise"
+    ],
+    "equivalent": "aws-eks"
+  },
+  {
+    "id": "azure-vm",
+    "provider": "azure",
+    "displayName": "Azure Virtual Machines",
+    "category": "compute",
+    "description": "IaaS virtual machines with full OS control.",
+    "capabilities": [
+      "vm",
+      "http-api",
+      "async-worker",
+      "long-running",
+      "batch-jobs"
+    ],
+    "typicalUseCases": [
+      "Legacy or stateful software",
+      "Custom runtimes"
+    ],
+    "bestFor": "Steady workloads needing OS-level control or reserved pricing.",
+    "avoidWhen": "Teams wanting minimal operations; spiky workloads.",
+    "costModel": "always-on",
+    "opsEffort": "high",
+    "limits": [
+      "You patch the OS and manage scaling"
+    ],
+    "equivalent": "aws-ec2"
+  },
+  {
+    "id": "azure-batch",
+    "provider": "azure",
+    "displayName": "Azure Batch",
+    "category": "compute",
+    "description": "Managed job scheduling on auto-scaling VM pools; pay only for VMs while jobs run.",
+    "capabilities": [
+      "batch-jobs",
+      "async-worker",
+      "long-running",
+      "scale-to-zero"
+    ],
+    "typicalUseCases": [
+      "Large parallel compute jobs",
+      "Rendering and simulation",
+      "Nightly file processing"
+    ],
+    "bestFor": "Compute-heavy, parallel batch jobs running minutes to hours.",
+    "avoidWhen": "Small or short tasks (Functions / Container Apps jobs are simpler).",
+    "costModel": "pay-per-use",
+    "opsEffort": "medium",
+    "limits": [
+      "Pool start-up takes minutes"
+    ],
+    "equivalent": "aws-batch"
+  },
+  {
+    "id": "azure-static-web-apps",
+    "provider": "azure",
+    "displayName": "Azure Static Web Apps",
+    "category": "frontend",
+    "description": "Global hosting for static sites and SPAs with GitHub/Azure DevOps CI/CD, free SSL and integrated Functions APIs.",
+    "capabilities": [
+      "static-site",
+      "web-hosting",
+      "cdn",
+      "ssr"
+    ],
+    "typicalUseCases": [
+      "React/Vue/Angular SPAs",
+      "Marketing sites",
+      "Jamstack frontends"
+    ],
+    "bestFor": "Frontends with push-to-deploy; Free plan for hobby, Standard $9/month for production.",
+    "avoidWhen": "Heavy server-side workloads.",
+    "costModel": "fixed-monthly",
+    "opsEffort": "low",
+    "limits": [
+      "100 GB bandwidth included; 500 MB app size on Standard"
+    ],
+    "equivalent": "aws-amplify-hosting"
+  },
+  {
+    "id": "azure-api-management",
+    "provider": "azure",
+    "displayName": "Azure API Management",
+    "category": "network",
+    "description": "API gateway with policies, subscription keys, rate limiting, transformation and developer portal (Consumption tier is serverless).",
+    "capabilities": [
+      "api-gateway",
+      "http-api",
+      "rate-limiting"
+    ],
+    "typicalUseCases": [
+      "Exposing Functions/App Service APIs to partners",
+      "Rate limiting and API keys"
+    ],
+    "bestFor": "Public or partner APIs needing keys, quotas and policies.",
+    "avoidWhen": "Simple internal APIs — Functions/App Service endpoints can be called directly.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Consumption tier has cold starts and no VNet"
+    ],
+    "equivalent": "aws-api-gateway-http"
+  },
+  {
+    "id": "azure-front-door",
+    "provider": "azure",
+    "displayName": "Azure Front Door (Standard)",
+    "category": "network",
+    "description": "Global CDN and layer-7 load balancer with TLS, caching, routing and optional WAF.",
+    "capabilities": [
+      "cdn",
+      "edge-cache",
+      "load-balancer",
+      "waf"
+    ],
+    "typicalUseCases": [
+      "Global entry point for web apps",
+      "Static asset caching",
+      "Multi-region failover"
+    ],
+    "bestFor": "Public web apps with global users or multi-region backends.",
+    "avoidWhen": "Small/internal apps — $35/month base fee before traffic.",
+    "costModel": "fixed-plus-usage",
+    "opsEffort": "low",
+    "limits": [
+      "$35/month base fee (Standard)",
+      "Managed WAF rule sets need Premium"
+    ],
+    "equivalent": "aws-cloudfront"
+  },
+  {
+    "id": "azure-application-gateway",
+    "provider": "azure",
+    "displayName": "Azure Application Gateway v2",
+    "category": "network",
+    "description": "Regional layer-7 load balancer with TLS termination, path routing and optional WAF.",
+    "capabilities": [
+      "load-balancer",
+      "waf",
+      "http-api"
+    ],
+    "typicalUseCases": [
+      "Ingress for VMs/AKS",
+      "Regional WAF"
+    ],
+    "bestFor": "Regional HTTP load balancing for VM or AKS backends.",
+    "avoidWhen": "PaaS apps with built-in load balancing (App Service, Container Apps).",
+    "costModel": "always-on",
+    "opsEffort": "medium",
+    "limits": [
+      "~$146/month fixed for Standard v2"
+    ],
+    "equivalent": "aws-alb"
+  },
+  {
+    "id": "azure-dns",
+    "provider": "azure",
+    "displayName": "Azure DNS",
+    "category": "network",
+    "description": "Managed public and private DNS zones.",
+    "capabilities": [
+      "dns"
+    ],
+    "typicalUseCases": [
+      "Domain hosting"
+    ],
+    "bestFor": "DNS for Azure-hosted apps.",
+    "avoidWhen": "DNS is managed elsewhere.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [],
+    "equivalent": "aws-route53"
+  },
+  {
+    "id": "azure-nat-gateway",
+    "provider": "azure",
+    "displayName": "Azure NAT Gateway",
+    "category": "network",
+    "description": "Managed outbound internet connectivity with static IPs for VNet resources.",
+    "capabilities": [
+      "egress-nat"
+    ],
+    "typicalUseCases": [
+      "Static outbound IP for partner allow-lists",
+      "Private workloads calling external APIs"
+    ],
+    "bestFor": "VNet-integrated workloads needing stable outbound IPs.",
+    "avoidWhen": "PaaS services without VNet integration.",
+    "costModel": "always-on",
+    "opsEffort": "low",
+    "limits": [
+      "~$33/month plus $0.045/GB"
+    ],
+    "equivalent": "aws-nat-gateway"
+  },
+  {
+    "id": "azure-signalr",
+    "provider": "azure",
+    "displayName": "Azure SignalR Service",
+    "category": "network",
+    "description": "Managed real-time messaging (WebSockets with fallbacks) for live updates, chat and dashboards.",
+    "capabilities": [
+      "websocket",
+      "realtime",
+      "pub-sub"
+    ],
+    "typicalUseCases": [
+      "Live dashboards",
+      "Chat",
+      "Push updates to browsers"
+    ],
+    "bestFor": "Real-time browser/mobile updates without managing socket servers.",
+    "avoidWhen": "No real-time requirements.",
+    "costModel": "fixed-plus-usage",
+    "opsEffort": "low",
+    "limits": [
+      "1 unit = 1,000 concurrent connections"
+    ],
+    "equivalent": "aws-api-gateway-websocket"
+  },
+  {
+    "id": "azure-service-bus",
+    "provider": "azure",
+    "displayName": "Azure Service Bus (Standard)",
+    "category": "messaging",
+    "description": "Enterprise message broker with queues, topics/subscriptions, sessions, dead-lettering and scheduled delivery.",
+    "capabilities": [
+      "queue",
+      "dead-letter",
+      "pub-sub",
+      "fan-out",
+      "fifo",
+      "async-buffer"
+    ],
+    "typicalUseCases": [
+      "Reliable work queues with DLQ",
+      "Topic fan-out to multiple consumers",
+      "Ordered processing via sessions"
+    ],
+    "bestFor": "Business-critical messaging needing DLQ, ordering or topics.",
+    "avoidWhen": "Very simple low-cost queues (Storage Queues) or high-volume telemetry streams (Event Hubs).",
+    "costModel": "fixed-plus-usage",
+    "opsEffort": "low",
+    "limits": [
+      "$10/month base for Standard",
+      "256 KB message size on Standard"
+    ],
+    "equivalent": "aws-sqs"
+  },
+  {
+    "id": "azure-storage-queues",
+    "provider": "azure",
+    "displayName": "Azure Queue Storage",
+    "category": "messaging",
+    "description": "Simple, very low-cost queues in a storage account, with native Functions triggers.",
+    "capabilities": [
+      "queue",
+      "async-buffer"
+    ],
+    "typicalUseCases": [
+      "Simple background job queues",
+      "Buffering work for Functions"
+    ],
+    "bestFor": "Cheap point-to-point work queues with no ordering/topic needs.",
+    "avoidWhen": "You need topics, sessions, transactions or a managed dead-letter queue (Service Bus).",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "64 KB message size",
+      "No built-in DLQ (Functions moves poison messages to a -poison queue)"
+    ],
+    "equivalent": "aws-sqs"
+  },
+  {
+    "id": "azure-event-grid",
+    "provider": "azure",
+    "displayName": "Azure Event Grid",
+    "category": "messaging",
+    "description": "Serverless event routing (pub/sub) for Azure resource events and custom events with filtering and retries.",
+    "capabilities": [
+      "event-bus",
+      "pub-sub",
+      "fan-out",
+      "event-triggers"
+    ],
+    "typicalUseCases": [
+      "Reacting to blob uploads",
+      "Event-driven microservices",
+      "Webhooks fan-out"
+    ],
+    "bestFor": "Discrete event notifications routed to many handlers.",
+    "avoidWhen": "Work queues needing competing consumers (Service Bus) or streaming telemetry (Event Hubs).",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "1 MB event size",
+      "At-least-once delivery"
+    ],
+    "equivalent": "aws-eventbridge"
+  },
+  {
+    "id": "azure-event-hubs",
+    "provider": "azure",
+    "displayName": "Azure Event Hubs",
+    "category": "messaging",
+    "description": "High-throughput event streaming (Kafka-compatible) with partitions, retention and replay.",
+    "capabilities": [
+      "stream-ingestion",
+      "kafka",
+      "event-replay",
+      "ordered-stream"
+    ],
+    "typicalUseCases": [
+      "Telemetry and clickstream ingestion",
+      "Kafka workloads without managing brokers",
+      "Log streaming"
+    ],
+    "bestFor": "Millions of events per second with multiple consumers.",
+    "avoidWhen": "Low-volume work queues (Service Bus/Storage Queues).",
+    "costModel": "always-on",
+    "opsEffort": "medium",
+    "limits": [
+      "Throughput units bill hourly",
+      "1 MB event size"
+    ],
+    "equivalent": "aws-kinesis-data-streams"
+  },
+  {
+    "id": "azure-logic-apps",
+    "provider": "azure",
+    "displayName": "Azure Logic Apps (Consumption)",
+    "category": "integration",
+    "description": "Low-code workflows with 1,000+ connectors (Office 365, Salesforce, SAP), schedules and approvals.",
+    "capabilities": [
+      "workflow",
+      "scheduler",
+      "saas-connectors",
+      "retries"
+    ],
+    "typicalUseCases": [
+      "SaaS integrations",
+      "Scheduled business workflows",
+      "Approval processes"
+    ],
+    "bestFor": "Integration-heavy workflows built by low-code teams.",
+    "avoidWhen": "High-volume compute-heavy processing (cost per action adds up).",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Per-action billing",
+      "Connector throttling limits"
+    ],
+    "equivalent": "aws-step-functions"
+  },
+  {
+    "id": "azure-data-factory",
+    "provider": "azure",
+    "displayName": "Azure Data Factory",
+    "category": "analytics",
+    "description": "Managed data integration: copy activities across 90+ connectors, scheduled pipelines and orchestration.",
+    "capabilities": [
+      "etl",
+      "workflow",
+      "scheduler",
+      "batch-jobs"
+    ],
+    "typicalUseCases": [
+      "Daily ingestion from databases/SaaS into a lake",
+      "Orchestrating Databricks/Synapse jobs"
+    ],
+    "bestFor": "Scheduled data movement and pipeline orchestration.",
+    "avoidWhen": "Real-time streaming or simple single-step transforms.",
+    "costModel": "pay-per-use",
+    "opsEffort": "medium",
+    "limits": [
+      "Mapping data flows billed separately per vCore-hour"
+    ],
+    "equivalent": "aws-glue"
+  },
+  {
+    "id": "azure-sql-database",
+    "provider": "azure",
+    "displayName": "Azure SQL Database (Serverless)",
+    "category": "database",
+    "description": "Managed SQL Server engine; serverless tier auto-scales vCores and auto-pauses when idle.",
+    "capabilities": [
+      "relational-db",
+      "sqlserver",
+      "serverless-db",
+      "transactions",
+      "scale-to-zero"
+    ],
+    "typicalUseCases": [
+      ".NET/SQL Server applications",
+      "Intermittent relational workloads"
+    ],
+    "bestFor": "SQL Server workloads idle for long stretches (dev/test, nightly batch) where auto-pause actually triggers.",
+    "avoidWhen": "Any app with traffic spread through the day: it rarely auto-pauses, so 0.5 vCore active all month is ~/mo. Prefer PostgreSQL Flexible Server B1ms (~/mo) for small always-on apps.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Resume after auto-pause takes up to a minute",
+      "0.5 vCore minimum while active"
+    ],
+    "equivalent": "aws-aurora-serverless-v2"
+  },
+  {
+    "id": "azure-postgresql-flex",
+    "provider": "azure",
+    "displayName": "Azure Database for PostgreSQL Flexible Server",
+    "category": "database",
+    "description": "Managed PostgreSQL with burstable/general-purpose tiers, automated backups and optional zone-redundant HA.",
+    "capabilities": [
+      "relational-db",
+      "postgresql",
+      "transactions"
+    ],
+    "typicalUseCases": [
+      "Transactional app data",
+      "PostGIS/JSONB workloads"
+    ],
+    "bestFor": "Most OLTP workloads on Azure at predictable cost.",
+    "avoidWhen": "Mostly idle databases (stop/start must be scheduled) or key-value workloads at massive scale.",
+    "costModel": "always-on",
+    "opsEffort": "low",
+    "limits": [
+      "Burstable tier not for sustained CPU",
+      "HA doubles cost"
+    ],
+    "equivalent": "aws-rds-postgres"
+  },
+  {
+    "id": "azure-mysql-flex",
+    "provider": "azure",
+    "displayName": "Azure Database for MySQL Flexible Server",
+    "category": "database",
+    "description": "Managed MySQL with burstable/general-purpose tiers and optional HA.",
+    "capabilities": [
+      "relational-db",
+      "mysql",
+      "transactions"
+    ],
+    "typicalUseCases": [
+      "WordPress/PHP stacks",
+      "Apps built on MySQL"
+    ],
+    "bestFor": "Applications already depending on MySQL.",
+    "avoidWhen": "No MySQL dependency.",
+    "costModel": "always-on",
+    "opsEffort": "low",
+    "limits": [
+      "HA doubles cost"
+    ],
+    "equivalent": "aws-rds-mysql"
+  },
+  {
+    "id": "azure-cosmos-db",
+    "provider": "azure",
+    "displayName": "Azure Cosmos DB (Serverless)",
+    "category": "database",
+    "description": "Globally distributed NoSQL (document/key-value) database; serverless mode bills per request unit.",
+    "capabilities": [
+      "document-db",
+      "key-value",
+      "serverless-db",
+      "session-store",
+      "vector-search",
+      "scale-to-zero"
+    ],
+    "typicalUseCases": [
+      "User profiles and carts",
+      "IoT/device state",
+      "Low-latency lookups at scale"
+    ],
+    "bestFor": "Known access patterns with variable traffic and zero idle cost.",
+    "avoidWhen": "Relational joins/reporting or steady high throughput (provisioned RU/s is cheaper).",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Serverless: single region, 1 TB per container",
+      "Partition key design is critical"
+    ],
+    "equivalent": "aws-dynamodb"
+  },
+  {
+    "id": "azure-redis-cache",
+    "provider": "azure",
+    "displayName": "Azure Cache for Redis",
+    "category": "database",
+    "description": "Managed Redis in-memory cache (Standard tier includes a replica).",
+    "capabilities": [
+      "cache",
+      "session-store",
+      "pub-sub",
+      "rate-limiting"
+    ],
+    "typicalUseCases": [
+      "Caching hot reads",
+      "Session store",
+      "Rate limiting"
+    ],
+    "bestFor": "Read-heavy apps where DB latency/load is the bottleneck.",
+    "avoidWhen": "Low traffic — adds always-on cost without benefit.",
+    "costModel": "always-on",
+    "opsEffort": "low",
+    "limits": [
+      "Basic tier has no SLA/replica",
+      "Being superseded by Azure Managed Redis"
+    ],
+    "equivalent": "aws-elasticache-redis"
+  },
+  {
+    "id": "azure-ai-search",
+    "provider": "azure",
+    "displayName": "Azure AI Search",
+    "category": "database",
+    "description": "Managed full-text, semantic and vector search with indexers for Blob, SQL and Cosmos DB.",
+    "capabilities": [
+      "full-text-search",
+      "vector-search"
+    ],
+    "typicalUseCases": [
+      "Site/product search",
+      "RAG retrieval over documents"
+    ],
+    "bestFor": "Relevance-ranked or vector search with built-in indexers.",
+    "avoidWhen": "Simple filters the database handles.",
+    "costModel": "always-on",
+    "opsEffort": "low",
+    "limits": [
+      "Basic: 15 GB per partition",
+      "Replicas needed for SLA"
+    ],
+    "equivalent": "aws-opensearch"
+  },
+  {
+    "id": "azure-synapse-serverless",
+    "provider": "azure",
+    "displayName": "Azure Synapse Analytics (Serverless SQL)",
+    "category": "analytics",
+    "description": "Serverless SQL over files in Data Lake/Blob storage, billed per TB processed.",
+    "capabilities": [
+      "sql-on-files",
+      "data-warehouse",
+      "bi",
+      "data-lake"
+    ],
+    "typicalUseCases": [
+      "Ad-hoc queries over Parquet/CSV in a lake",
+      "Power BI reporting over lake data"
+    ],
+    "bestFor": "Occasional analytical SQL over lake files with no idle cost.",
+    "avoidWhen": "High-concurrency dashboards on constantly queried data.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "$5 per TB processed",
+      "10 MB minimum per query"
+    ],
+    "equivalent": "aws-athena"
+  },
+  {
+    "id": "azure-synapse-dedicated",
+    "provider": "azure",
+    "displayName": "Azure Synapse Analytics (Dedicated SQL pool)",
+    "category": "analytics",
+    "description": "Provisioned MPP data warehouse billed per hour while the pool is resumed (DW100c and up).",
+    "capabilities": [
+      "data-warehouse",
+      "bi"
+    ],
+    "typicalUseCases": [
+      "Predictable BI dashboards with many concurrent users",
+      "Repeated heavy joins over curated warehouse tables"
+    ],
+    "bestFor": "Steady, concurrent dashboard and analyst workloads on curated tables where per-TB scan charges would exceed an hourly pool.",
+    "avoidWhen": "Occasional or bursty queries (Serverless SQL is cheaper) or when nobody can pause the pool outside business hours.",
+    "costModel": "always-on-or-scaled",
+    "opsEffort": "medium",
+    "limits": [
+      "Minimum DW100c (~.51/hour while resumed)",
+      "Pause/resume must be scheduled to avoid idle cost"
+    ],
+    "equivalent": "aws-redshift-serverless"
+  },
+  {
+    "id": "azure-databricks",
+    "provider": "azure",
+    "displayName": "Azure Databricks (Serverless Jobs)",
+    "category": "analytics",
+    "description": "Managed Apache Spark lakehouse platform; serverless jobs compute bills DBUs with compute included.",
+    "capabilities": [
+      "spark",
+      "etl",
+      "batch-jobs",
+      "data-lake"
+    ],
+    "typicalUseCases": [
+      "Large-scale ETL",
+      "Lakehouse (Delta Lake) pipelines",
+      "ML feature engineering"
+    ],
+    "bestFor": "Heavy Spark/data engineering workloads.",
+    "avoidWhen": "Small data volumes (Functions or Data Factory copy suffice).",
+    "costModel": "pay-per-use",
+    "opsEffort": "medium",
+    "limits": [
+      "Premium workspace required for serverless"
+    ],
+    "equivalent": "aws-emr-serverless"
+  },
+  {
+    "id": "azure-stream-analytics",
+    "provider": "azure",
+    "displayName": "Azure Stream Analytics",
+    "category": "analytics",
+    "description": "Real-time SQL-based stream processing over Event Hubs/IoT Hub with windowed aggregations.",
+    "capabilities": [
+      "stream-processing"
+    ],
+    "typicalUseCases": [
+      "Real-time aggregations and alerts",
+      "IoT telemetry processing"
+    ],
+    "bestFor": "Continuous low-latency analytics on event streams.",
+    "avoidWhen": "Daily batch processing (bills continuously while running).",
+    "costModel": "always-on",
+    "opsEffort": "low",
+    "limits": [
+      "Billed per streaming unit-hour while running"
+    ],
+    "equivalent": "aws-kinesis-firehose"
+  },
+  {
+    "id": "azure-blob-storage",
+    "provider": "azure",
+    "displayName": "Azure Blob Storage",
+    "category": "storage",
+    "description": "Durable object storage (hot/cool/cold/archive tiers) for files, uploads, backups and data lakes (ADLS Gen2).",
+    "capabilities": [
+      "object-storage",
+      "static-site",
+      "data-lake",
+      "event-triggers"
+    ],
+    "typicalUseCases": [
+      "User uploads and generated files",
+      "Data lake zones",
+      "Static assets"
+    ],
+    "bestFor": "Any unstructured file storage; blob events trigger Functions via Event Grid.",
+    "avoidWhen": "Low-latency random writes (use a database or Azure Files).",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Egress billed separately"
+    ],
+    "equivalent": "aws-s3"
+  },
+  {
+    "id": "azure-blob-archive",
+    "provider": "azure",
+    "displayName": "Azure Blob Storage (Archive tier)",
+    "category": "storage",
+    "description": "Lowest-cost blob tier for rarely accessed long-term retention.",
+    "capabilities": [
+      "archive",
+      "backup"
+    ],
+    "typicalUseCases": [
+      "Compliance retention",
+      "Long-term backups"
+    ],
+    "bestFor": "Data accessed less than once a year.",
+    "avoidWhen": "Data needed within hours (rehydration up to 15 h).",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "180-day minimum",
+      "Rehydration fees"
+    ],
+    "equivalent": "aws-s3-glacier-deep-archive"
+  },
+  {
+    "id": "azure-files",
+    "provider": "azure",
+    "displayName": "Azure Files",
+    "category": "storage",
+    "description": "Managed SMB/NFS file shares mountable by VMs, containers and App Service.",
+    "capabilities": [
+      "file-share"
+    ],
+    "typicalUseCases": [
+      "Shared files between instances",
+      "Lift-and-shift apps"
+    ],
+    "bestFor": "Workloads requiring a shared file system.",
+    "avoidWhen": "Plain file storage that Blob can serve.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [],
+    "equivalent": "aws-efs"
+  },
+  {
+    "id": "azure-container-registry",
+    "provider": "azure",
+    "displayName": "Azure Container Registry",
+    "category": "storage",
+    "description": "Private container image registry.",
+    "capabilities": [
+      "container-registry"
+    ],
+    "typicalUseCases": [
+      "Images for Container Apps/AKS/App Service"
+    ],
+    "bestFor": "Any container-based Azure deployment.",
+    "avoidWhen": "No containers are used.",
+    "costModel": "fixed-monthly",
+    "opsEffort": "low",
+    "limits": [
+      "Basic includes 10 GB"
+    ],
+    "equivalent": "aws-ecr"
+  },
+  {
+    "id": "azure-openai",
+    "provider": "azure",
+    "displayName": "Azure OpenAI in Foundry Models",
+    "category": "ai",
+    "description": "OpenAI models (GPT-4o, GPT-4o-mini, embeddings) hosted in Azure, billed per token.",
+    "capabilities": [
+      "llm",
+      "embeddings"
+    ],
+    "typicalUseCases": [
+      "Text generation and summarisation",
+      "RAG chatbots",
+      "Classification/extraction with LLMs"
+    ],
+    "bestFor": "Generative AI features with Azure data residency and enterprise controls.",
+    "avoidWhen": "Deterministic logic or classic ML suffices.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Per-deployment token-per-minute quotas"
+    ],
+    "equivalent": "aws-bedrock"
+  },
+  {
+    "id": "azure-document-intelligence",
+    "provider": "azure",
+    "displayName": "Azure AI Document Intelligence",
+    "category": "ai",
+    "description": "OCR and prebuilt/custom extraction for invoices, receipts, IDs and forms.",
+    "capabilities": [
+      "ocr",
+      "document-extraction"
+    ],
+    "typicalUseCases": [
+      "Invoice processing",
+      "Form digitisation"
+    ],
+    "bestFor": "Document-processing pipelines.",
+    "avoidWhen": "Documents are already digital text.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [],
+    "equivalent": "aws-textract"
+  },
+  {
+    "id": "azure-ai-vision",
+    "provider": "azure",
+    "displayName": "Azure AI Vision",
+    "category": "ai",
+    "description": "Image analysis: tagging, captions, OCR, object detection.",
+    "capabilities": [
+      "image-analysis",
+      "ocr"
+    ],
+    "typicalUseCases": [
+      "Auto-tagging uploads",
+      "Image captioning"
+    ],
+    "bestFor": "Pre-built computer vision without training.",
+    "avoidWhen": "Custom domain-specific vision.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [],
+    "equivalent": "aws-rekognition"
+  },
+  {
+    "id": "azure-ai-language",
+    "provider": "azure",
+    "displayName": "Azure AI Language",
+    "category": "ai",
+    "description": "NLP APIs: sentiment, key phrases, entities, PII detection, summarisation.",
+    "capabilities": [
+      "nlp",
+      "pii-detection"
+    ],
+    "typicalUseCases": [
+      "Sentiment on feedback",
+      "PII redaction"
+    ],
+    "bestFor": "Classic NLP at predictable per-record cost.",
+    "avoidWhen": "Open-ended language tasks (use an LLM).",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Billed per 1,000-character text record"
+    ],
+    "equivalent": "aws-comprehend"
+  },
+  {
+    "id": "azure-ai-speech",
+    "provider": "azure",
+    "displayName": "Azure AI Speech",
+    "category": "ai",
+    "description": "Speech-to-text, text-to-speech and translation.",
+    "capabilities": [
+      "speech-to-text"
+    ],
+    "typicalUseCases": [
+      "Call transcription",
+      "Captions"
+    ],
+    "bestFor": "Audio-to-text processing.",
+    "avoidWhen": "No audio processing needed.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [],
+    "equivalent": "aws-transcribe"
+  },
+  {
+    "id": "azure-machine-learning",
+    "provider": "azure",
+    "displayName": "Azure Machine Learning",
+    "category": "ai",
+    "description": "Train, manage and host custom ML models on managed online endpoints.",
+    "capabilities": [
+      "ml-hosting",
+      "ml-training"
+    ],
+    "typicalUseCases": [
+      "Hosting custom models",
+      "MLOps pipelines"
+    ],
+    "bestFor": "Custom models that pre-built AI services cannot cover.",
+    "avoidWhen": "A managed AI API already solves the task.",
+    "costModel": "always-on",
+    "opsEffort": "high",
+    "limits": [
+      "Endpoints bill per VM-hour"
+    ],
+    "equivalent": "aws-sagemaker"
+  },
+  {
+    "id": "azure-ad-b2c",
+    "provider": "azure",
+    "displayName": "Microsoft Entra External ID",
+    "category": "identity",
+    "description": "Customer identity and access management: sign-up/sign-in, social and enterprise federation, MFA, tokens for apps and APIs (successor to Azure AD B2C).",
+    "capabilities": [
+      "user-auth",
+      "social-login",
+      "mfa"
+    ],
+    "typicalUseCases": [
+      "End-user login for web/mobile apps",
+      "Protecting APIs with OAuth tokens"
+    ],
+    "bestFor": "Customer-facing authentication; first 50,000 MAU free.",
+    "avoidWhen": "Workforce-only SSO (use Entra ID) or machine-to-machine only.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Azure AD B2C is closed to new customers"
+    ],
+    "equivalent": "aws-cognito"
+  },
+  {
+    "id": "azure-key-vault",
+    "provider": "azure",
+    "displayName": "Azure Key Vault",
+    "category": "security",
+    "description": "Secrets, keys and certificates management with managed identity access.",
+    "capabilities": [
+      "secrets",
+      "key-management",
+      "encryption"
+    ],
+    "typicalUseCases": [
+      "Third-party API keys",
+      "DB connection strings",
+      "TLS certificates"
+    ],
+    "bestFor": "Any workload holding credentials; accessed via managed identity.",
+    "avoidWhen": "Never skip when external API keys or DB passwords exist.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Throttling at high operation rates (cache secrets)"
+    ],
+    "equivalent": "aws-secrets-manager"
+  },
+  {
+    "id": "azure-communication-email",
+    "provider": "azure",
+    "displayName": "Azure Communication Services Email",
+    "category": "messaging",
+    "description": "Transactional and bulk email sending with custom domains and delivery tracking.",
+    "capabilities": [
+      "transactional-email",
+      "notifications"
+    ],
+    "typicalUseCases": [
+      "Verification and password reset emails",
+      "Order confirmations",
+      "Outreach/notification emails"
+    ],
+    "bestFor": "Application email at $0.25 per 1,000 messages.",
+    "avoidWhen": "SMS or push notifications.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "Sending quotas increase gradually",
+      "Custom domain verification required"
+    ],
+    "equivalent": "aws-ses"
+  },
+  {
+    "id": "azure-notification-hubs",
+    "provider": "azure",
+    "displayName": "Azure Notification Hubs",
+    "category": "messaging",
+    "description": "Cross-platform mobile push notifications (APNs, FCM) at scale.",
+    "capabilities": [
+      "mobile-push",
+      "notifications"
+    ],
+    "typicalUseCases": [
+      "Mobile app push notifications",
+      "Broadcast alerts"
+    ],
+    "bestFor": "Mobile push to many devices.",
+    "avoidWhen": "Email-only notifications.",
+    "costModel": "fixed-monthly",
+    "opsEffort": "low",
+    "limits": [
+      "Basic: 10M pushes/month included"
+    ],
+    "equivalent": "aws-sns"
+  },
+  {
+    "id": "azure-monitor",
+    "provider": "azure",
+    "displayName": "Azure Monitor (Log Analytics + Application Insights)",
+    "category": "observability",
+    "description": "Logs, metrics, distributed tracing (Application Insights) and alerts for Azure resources and apps.",
+    "capabilities": [
+      "logging",
+      "metrics",
+      "alerting",
+      "tracing",
+      "dashboards"
+    ],
+    "typicalUseCases": [
+      "Centralised logs",
+      "Alerts on failures/queue depth",
+      "APM tracing"
+    ],
+    "bestFor": "Baseline observability for every Azure workload.",
+    "avoidWhen": "Never omit entirely — at minimum alerts and log retention are needed.",
+    "costModel": "pay-per-use",
+    "opsEffort": "low",
+    "limits": [
+      "$2.30/GB ingestion can dominate at high log volume — use sampling and Basic logs"
+    ],
+    "equivalent": "aws-cloudwatch"
+  },
+  {
+    "id": "azure-iot-hub",
+    "provider": "azure",
+    "displayName": "Azure IoT Hub",
+    "category": "messaging",
+    "description": "Managed device connectivity (MQTT/AMQP/HTTPS), device twins and cloud-to-device messaging.",
+    "capabilities": [
+      "iot-ingestion",
+      "device-management",
+      "stream-ingestion"
+    ],
+    "typicalUseCases": [
+      "Connected device telemetry",
+      "Device commands"
+    ],
+    "bestFor": "Fleets of devices.",
+    "avoidWhen": "No physical devices are involved.",
+    "costModel": "fixed-monthly",
+    "opsEffort": "medium",
+    "limits": [
+      "S1: 400,000 messages/day per unit"
+    ],
+    "equivalent": "aws-iot-core"
+  }
+]

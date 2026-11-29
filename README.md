@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CloudCut
 
-## Getting Started
+AI cloud architecture review board for the SSI Agent-A-Thon 2026. One Next.js app on Vercel, no external database.
 
-First, run the development server:
+## Phase 4 (current)
+
+- React Three Fiber campus — **Kenney CC0 GLB** city (`public/models/campus/kenney/`), roads, vehicles; low-poly agents + event-driven movement
+- Asset map: `src/campus/kenney-models.ts` (per-department building models)
+- Avatars and status derive from workflow `events` (`derive-avatar-states.ts`, `locomotion.ts`); replay on completed review
+- Agent details panel (right column); header toggle **2D campus** when WebGL is unavailable or for testing
+
+3D buildings by [Kenney](https://kenney.nl/assets/city-kit-commercial) (CC0), bundled for Vercel static hosting.
+
+## Phase 3 (done)
+
+- SaaS homepage at `/` (sample architecture + pricing methodology); workspace at `/app` with **3D/Simple**, raw intake, **live handoff stream**, catalogue cost tools
+- Report tabs: Overview, Architecture, Cost, Reviews & Risks, Assumptions, Implementation Plan
+- Download JSON / Markdown; `sessionStorage` restores last completed report in the same tab
+
+## Phase 2 (done)
+
+- Multi-agent workflow in `src/orchestration/run-review.ts` (no 3D dependency)
+- Agent roles in `src/agents/*` with JSON schema validation + one repair attempt
+- AWS/Azure catalogues, deterministic pricing (`src/pricing/*`)
+- `POST /api/review` — returns ordered `events` + `report` (or clarification questions)
+
+## Phase 1 (done)
+
+- Strict TypeScript + Zod contracts (`src/schemas`, `src/types`)
+- Server-side LLM client (OpenAI-compatible): LiteLLM at the event, OpenRouter locally
+- `GET /api/health` — configuration status without secrets
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd cloudcut
+npm install
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### OpenRouter (before the event)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+LLM_BASE_URL=https://openrouter.ai/api/v1
+LLM_API_KEY=your_key
+LLM_MODEL=openai/gpt-4o-mini
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### SSI LiteLLM (event)
 
-## Learn More
+```env
+LITELLM_BASE_URL=
+LITELLM_API_KEY=
+LITELLM_MODEL=
+```
 
-To learn more about Next.js, take a look at the following resources:
+When `LITELLM_*` is set, it takes precedence over `LLM_*`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+For OpenRouter, set `LLM_MAX_CONCURRENCY=1` in `.env.local` to avoid 402 in-flight credit errors during multi-agent reviews.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Each workflow step shares the same wall clock locally and on Vercel (**55s** default, `REVIEW_STEP_BUDGET_MS` to override). If a step fails with `STEP_TIME_BUDGET_EXCEEDED`, retry with the returned `state` or raise the per-step budget (stay at or below your host `maxDuration`, typically 60s on Hobby).
 
-## Deploy on Vercel
+## Commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Command        | Purpose              |
+|----------------|----------------------|
+| `npm run dev`  | Local dev server — open http://localhost:3000 |
+| `npm run build`| Production build     |
+| `npm run lint` | ESLint               |
+| `npm test`     | Vitest (schemas/LLM) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Health check
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+## Production workflow (Vercel)
+
+The UI runs reviews as **chunked steps**: `POST /api/review/step` with `{ request, state }`. The browser keeps `state` between calls (no database). Each step is a separate serverless function (60s `maxDuration` on the step route). Steps: requirements → logical → design per provider → finalize → cost → reviews → critic → optional revision rounds → compose.
+
+For a full review in one HTTP call (local bench), use `POST /api/review` or `/api/review/stream`.
+
+## Start a review (requires LLM env)
+
+```bash
+curl -X POST http://localhost:3000/api/review \
+  -H "Content-Type: application/json" \
+  -d "{\"projectDescription\":\"Job processing API with queue, workers, PostgreSQL, and email alerts. 5000 job runs per month, 10000 MAU, US region, $300/mo budget.\",\"providers\":[\"aws\",\"azure\"],\"constraints\":{\"monthlyBudgetUsd\":300,\"preferredRegions\":[\"us-east-1\",\"eastus\"],\"complianceRequirements\":[]},\"skipClarification\":true}"
+```
+
+Response includes `events[]` (drives the 3D campus) and `report` when `status` is `completed`.
+If `status` is `needs_clarification`, resubmit with `clarificationAnswers` or `skipClarification: true`.
+
+## Project layout
+
+See `CloudCut_Cursor_Handoff_Specification.md` in the parent folder for the full product spec and later phases.

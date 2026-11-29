@@ -1,0 +1,2075 @@
+{
+  "snapshotDate": "2026-11-28",
+  "services": [
+    {
+      "id": "azure-functions",
+      "provider": "azure",
+      "usageKind": "functions",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "executions",
+          "label": "On-demand executions (Flex Consumption)",
+          "dimension": "requests",
+          "unit": "1M executions",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 0.25,
+              "unitPriceUsd": 0.4
+            }
+          ],
+          "source": "Flex Consumption / On Demand Total Executions (10)"
+        },
+        {
+          "key": "compute",
+          "label": "On-demand execution time (Flex Consumption)",
+          "dimension": "gbSeconds",
+          "unit": "GB-second",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 100000,
+              "unitPriceUsd": 0.000026
+            }
+          ],
+          "source": "Flex Consumption / On Demand Execution Time (1 GB Second)"
+        }
+      ],
+      "caveats": [
+        "Flex Consumption plan (the recommended serverless plan); monthly free grant of 250K executions and 100K GB-s applied.",
+        "Always-ready instances, if configured, add a baseline cost."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-durable-functions",
+      "provider": "azure",
+      "usageKind": "functions",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "executions",
+          "label": "Orchestrator/activity executions",
+          "dimension": "requests",
+          "unit": "1M executions",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 0.25,
+              "unitPriceUsd": 0.4
+            }
+          ],
+          "source": "Flex Consumption / On Demand Total Executions (10)"
+        },
+        {
+          "key": "compute",
+          "label": "Execution time",
+          "dimension": "gbSeconds",
+          "unit": "GB-second",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 100000,
+              "unitPriceUsd": 0.000026
+            }
+          ],
+          "source": "Flex Consumption / On Demand Execution Time (1 GB Second)"
+        }
+      ],
+      "caveats": [
+        "Durable Functions run on the Functions plan; orchestration state lives in the linked storage account (small extra cost)."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-app-service",
+      "provider": "azure",
+      "usageKind": "instance",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "instances",
+          "label": "Plan instance hours",
+          "dimension": "instanceHours",
+          "unit": "instance-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Linux plans. Basic has no autoscale or slots; Premium v3 adds autoscale, slots and VNet integration."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "B1",
+          "vcpu": 1,
+          "memoryGb": 1.75,
+          "hourlyUsd": 0.017
+        },
+        {
+          "name": "S1",
+          "vcpu": 1,
+          "memoryGb": 1.75,
+          "hourlyUsd": 0.095
+        },
+        {
+          "name": "P0v3",
+          "vcpu": 1,
+          "memoryGb": 4,
+          "hourlyUsd": 0.0775
+        },
+        {
+          "name": "P1v3",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.155
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "B1",
+        "balanced": "P0v3",
+        "serverless": "B1",
+        "scalability-focused": "P1v3"
+      }
+    },
+    {
+      "id": "azure-container-apps",
+      "provider": "azure",
+      "usageKind": "containers",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "vcpu",
+          "label": "Active vCPU",
+          "dimension": "vcpuHours",
+          "unit": "vCPU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0864
+            }
+          ],
+          "freeUnits": 50,
+          "freeNote": "documented monthly grant of 180,000 vCPU-seconds",
+          "source": "Azure Container Apps / Standard vCPU Active Usage (1 Second)"
+        },
+        {
+          "key": "memory",
+          "label": "Active memory",
+          "dimension": "memoryGbHours",
+          "unit": "GiB-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0108
+            }
+          ],
+          "freeUnits": 100,
+          "freeNote": "documented monthly grant of 360,000 GiB-seconds",
+          "source": "Azure Container Apps / Standard Memory Active Usage (1 GiB Second)"
+        },
+        {
+          "key": "requests",
+          "label": "Requests",
+          "dimension": "requests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.4
+            }
+          ],
+          "freeUnits": 2,
+          "freeNote": "documented monthly grant of 2M requests",
+          "source": "Azure Container Apps / Standard Requests (1M)"
+        }
+      ],
+      "caveats": [
+        "Consumption plan; scale-to-zero means idle apps cost nothing (idle-but-warm replicas bill a reduced rate)."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-aks",
+      "provider": "azure",
+      "usageKind": "kubernetes",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "control-plane",
+          "label": "Standard tier cluster (uptime SLA)",
+          "dimension": "resourceHours",
+          "unit": "cluster-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "Azure Kubernetes Service / Standard Uptime SLA (1 Hour)"
+        },
+        {
+          "key": "nodes",
+          "label": "Node VM hours",
+          "dimension": "instanceHours",
+          "unit": "node-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Free tier control plane has no SLA; Standard tier priced here. Node OS disks and load balancer not included."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "B2s",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.0416
+        },
+        {
+          "name": "D2s_v5",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.096
+        },
+        {
+          "name": "D4s_v5",
+          "vcpu": 4,
+          "memoryGb": 16,
+          "hourlyUsd": 0.192
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "B2s",
+        "balanced": "D2s_v5",
+        "serverless": "B2s",
+        "scalability-focused": "D4s_v5"
+      }
+    },
+    {
+      "id": "azure-vm",
+      "provider": "azure",
+      "usageKind": "instance",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "instances",
+          "label": "VM hours",
+          "dimension": "instanceHours",
+          "unit": "VM-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Linux pay-as-you-go; managed disks and egress not included. Reservations/savings plans cut 30-60%."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "B1ms",
+          "vcpu": 1,
+          "memoryGb": 2,
+          "hourlyUsd": 0.0207
+        },
+        {
+          "name": "B2s",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.0416
+        },
+        {
+          "name": "D2s_v5",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.096
+        },
+        {
+          "name": "D4s_v5",
+          "vcpu": 4,
+          "memoryGb": 16,
+          "hourlyUsd": 0.192
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "B1ms",
+        "balanced": "B2s",
+        "serverless": "B1ms",
+        "scalability-focused": "D2s_v5"
+      }
+    },
+    {
+      "id": "azure-batch",
+      "provider": "azure",
+      "usageKind": "batch-vm",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "nodes",
+          "label": "Pool node hours (job runtime)",
+          "dimension": "instanceHours",
+          "unit": "node-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Azure Batch itself is free; cost is the VM pool while jobs run (auto-scale pool to zero between runs)."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "D2s_v5",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.096
+        },
+        {
+          "name": "D4s_v5",
+          "vcpu": 4,
+          "memoryGb": 16,
+          "hourlyUsd": 0.192
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "D2s_v5",
+        "balanced": "D2s_v5",
+        "serverless": "D2s_v5",
+        "scalability-focused": "D4s_v5"
+      }
+    },
+    {
+      "id": "azure-static-web-apps",
+      "provider": "azure",
+      "usageKind": "web-hosting",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "plan",
+          "label": "Standard plan",
+          "dimension": "monthlyUnits",
+          "unit": "app-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 9
+            }
+          ],
+          "source": "Static Web Apps / Standard App (1/Month)"
+        },
+        {
+          "key": "transfer",
+          "label": "Bandwidth over 100 GB",
+          "dimension": "transferGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 100,
+              "unitPriceUsd": 0.2
+            }
+          ],
+          "source": "Static Web Apps / Standard Bandwidth Usage (1 GB)"
+        }
+      ],
+      "caveats": [
+        "The Free plan ($0) suits hobby sites without SLA or custom auth providers."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-api-management",
+      "provider": "azure",
+      "usageKind": "api-gateway",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "calls",
+          "label": "Consumption tier calls",
+          "dimension": "requests",
+          "unit": "10K calls",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 100,
+              "unitPriceUsd": 0.035
+            }
+          ],
+          "source": "API Management / Consumption Calls (10K)"
+        }
+      ],
+      "caveats": [
+        "Consumption tier (first 1M calls free). Basic v2 is ~$150/month for VNet-free dedicated capacity."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-front-door",
+      "provider": "azure",
+      "usageKind": "cdn",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "base",
+          "label": "Standard tier base fee",
+          "dimension": "monthlyUnits",
+          "unit": "profile-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 35
+            }
+          ],
+          "source": "Azure Front Door / Standard Base Fees (1/Month)"
+        },
+        {
+          "key": "transfer",
+          "label": "Data transfer out (Zone 1)",
+          "dimension": "transferGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0825
+            },
+            {
+              "fromUnits": 10000,
+              "unitPriceUsd": 0.065002
+            },
+            {
+              "fromUnits": 50000,
+              "unitPriceUsd": 0.056001
+            },
+            {
+              "fromUnits": 150000,
+              "unitPriceUsd": 0.014083
+            },
+            {
+              "fromUnits": 500000,
+              "unitPriceUsd": 0.00693
+            },
+            {
+              "fromUnits": 1000000,
+              "unitPriceUsd": 0.005742
+            },
+            {
+              "fromUnits": 5000000,
+              "unitPriceUsd": 0.005404
+            }
+          ],
+          "source": "Azure Front Door / Standard Data Transfer Out (1 GB)"
+        },
+        {
+          "key": "requests",
+          "label": "Requests (Zone 1)",
+          "dimension": "requests",
+          "unit": "10K requests",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.009
+            },
+            {
+              "fromUnits": 25000,
+              "unitPriceUsd": 0.0081
+            },
+            {
+              "fromUnits": 100000,
+              "unitPriceUsd": 0.00729
+            },
+            {
+              "fromUnits": 500000,
+              "unitPriceUsd": 0.006561
+            }
+          ],
+          "source": "Azure Front Door / Standard Requests (10K)"
+        }
+      ],
+      "caveats": [
+        "Premium tier ($330/month base) adds managed WAF rules and Private Link origins."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-application-gateway",
+      "provider": "azure",
+      "usageKind": "load-balancer",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "fixed",
+          "label": "Standard v2 gateway hours",
+          "dimension": "resourceHours",
+          "unit": "gateway-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.2
+            }
+          ],
+          "source": "Application Gateway Standard v2 / Standard Fixed Cost (1/Hour)"
+        },
+        {
+          "key": "capacity",
+          "label": "Capacity unit hours",
+          "dimension": "capacityUnitHours",
+          "unit": "CU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.008
+            }
+          ],
+          "source": "Application Gateway Standard v2 / Standard Capacity Units (1/Hour)"
+        }
+      ],
+      "caveats": [
+        "WAF_v2 SKU costs more; Basic v2 is a cheaper option for small workloads."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-dns",
+      "provider": "azure",
+      "usageKind": "dns",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "zones",
+          "label": "Public DNS zones",
+          "dimension": "monthlyUnits",
+          "unit": "zone-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.5
+            },
+            {
+              "fromUnits": 25,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "Azure DNS / Public Zone (1)"
+        },
+        {
+          "key": "queries",
+          "label": "Public queries",
+          "dimension": "dnsQueries",
+          "unit": "1M queries",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.4
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 0.2
+            }
+          ],
+          "source": "Azure DNS / Public Queries (1M)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-nat-gateway",
+      "provider": "azure",
+      "usageKind": "nat",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "hours",
+          "label": "NAT gateway hours",
+          "dimension": "resourceHours",
+          "unit": "gateway-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.045
+            }
+          ],
+          "source": "NAT Gateway / Standard Gateway (1 Hour)"
+        },
+        {
+          "key": "processed",
+          "label": "Data processed",
+          "dimension": "processedGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.045
+            }
+          ],
+          "source": "NAT Gateway / Standard Data Processed (1 GB)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-signalr",
+      "provider": "azure",
+      "usageKind": "realtime",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "units",
+          "label": "Standard units",
+          "dimension": "monthlyUnits",
+          "unit": "unit-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 48.970833
+            }
+          ],
+          "source": "SignalR / Standard Unit (1/Day)"
+        },
+        {
+          "key": "messages",
+          "label": "Messages beyond the included 1M/unit/day",
+          "dimension": "messages",
+          "unit": "1M messages",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            }
+          ],
+          "freeUnits": 30.4,
+          "freeNote": "1M messages per unit per day included",
+          "source": "SignalR / Standard Message (1M)"
+        }
+      ],
+      "caveats": [
+        "1 unit = 1,000 concurrent connections."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-service-bus",
+      "provider": "azure",
+      "usageKind": "queue",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "base",
+          "label": "Standard namespace base charge",
+          "dimension": "monthlyUnits",
+          "unit": "namespace-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 10
+            }
+          ],
+          "source": "Service Bus / Standard Base Unit (1/Month)"
+        },
+        {
+          "key": "operations",
+          "label": "Messaging operations",
+          "dimension": "requests",
+          "unit": "1M operations",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 13,
+              "unitPriceUsd": 0.8
+            },
+            {
+              "fromUnits": 100,
+              "unitPriceUsd": 0.5
+            },
+            {
+              "fromUnits": 2500,
+              "unitPriceUsd": 0.2
+            }
+          ],
+          "source": "Service Bus / Standard Messaging Operations (1M)"
+        }
+      ],
+      "caveats": [
+        "Standard tier (topics, sessions, dead-lettering); first 13M operations included. Basic tier lacks topics."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-storage-queues",
+      "provider": "azure",
+      "usageKind": "queue",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "operations",
+          "label": "Queue operations (Class 1)",
+          "dimension": "requests",
+          "unit": "10K operations",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.004
+            }
+          ],
+          "source": "Queues v2 / LRS Class 1 Operations (10K)"
+        },
+        {
+          "key": "storage",
+          "label": "Queue data stored",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.045
+            }
+          ],
+          "source": "Queues v2 / LRS Data Stored (1 GB/Month)"
+        }
+      ],
+      "caveats": [
+        "64 KB messages, 7-day max TTL by default; no topics, sessions or built-in dead-letter queue."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-event-grid",
+      "provider": "azure",
+      "usageKind": "events",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "operations",
+          "label": "Event operations",
+          "dimension": "events",
+          "unit": "1M operations",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 0.1,
+              "unitPriceUsd": 0.6
+            }
+          ],
+          "source": "Event Grid / Standard Operations (100K)"
+        }
+      ],
+      "caveats": [
+        "Basic tier: first 100K operations free each month."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-event-hubs",
+      "provider": "azure",
+      "usageKind": "stream",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "throughput",
+          "label": "Standard throughput units",
+          "dimension": "resourceHours",
+          "unit": "TU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.03
+            }
+          ],
+          "source": "Event Hubs / Standard Throughput Unit (1 Hour)"
+        },
+        {
+          "key": "ingress",
+          "label": "Ingress events (64 KB)",
+          "dimension": "events",
+          "unit": "1M events",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.028
+            }
+          ],
+          "source": "Event Hubs / Standard Ingress Events (1M)"
+        }
+      ],
+      "caveats": [
+        "1 TU = 1 MB/s ingress; Kafka protocol supported on Standard+."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-logic-apps",
+      "provider": "azure",
+      "usageKind": "workflow",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "actions",
+          "label": "Built-in actions",
+          "dimension": "stateTransitions",
+          "unit": "1K actions",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 4,
+              "unitPriceUsd": 0.025
+            }
+          ],
+          "source": "Logic Apps / Consumption Built-in Actions (1)"
+        },
+        {
+          "key": "connectors",
+          "label": "Standard connector calls",
+          "dimension": "connectorCalls",
+          "unit": "1K calls",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.125
+            }
+          ],
+          "source": "Logic Apps / Consumption Standard Connector Actions (1)"
+        }
+      ],
+      "caveats": [
+        "Consumption plan; enterprise connectors (SAP, etc.) are $0.001 per call."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-data-factory",
+      "provider": "azure",
+      "usageKind": "etl",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "activity-runs",
+          "label": "Orchestration activity runs",
+          "dimension": "activityRuns",
+          "unit": "1K runs",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            }
+          ],
+          "source": "Azure Data Factory v2 / Cloud Orchestration Activity Run (1K)"
+        },
+        {
+          "key": "diu",
+          "label": "Copy activity data movement",
+          "dimension": "capacityUnitHours",
+          "unit": "DIU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.25
+            }
+          ],
+          "source": "Azure Data Factory v2 / Cloud Data Movement (1 Hour)"
+        },
+        {
+          "key": "data-flow",
+          "label": "Mapping data flow (General Purpose) vCore-hours",
+          "dimension": "vcoreHours",
+          "unit": "vCore-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.27325
+            }
+          ],
+          "source": "Azure Data Factory v2 Data Flow - General Purpose / vCore (1 Hour)"
+        }
+      ],
+      "caveats": [
+        "Mapping data flows run on managed Spark clusters (minimum 8 vCores) billed per vCore-hour including cluster start-up time."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-sql-database",
+      "provider": "azure",
+      "usageKind": "serverless-sql",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "vcore",
+          "label": "General Purpose serverless vCore-hours",
+          "dimension": "capacityUnitHours",
+          "unit": "vCore-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.521758
+            }
+          ],
+          "source": "SQL Database General Purpose - Serverless - Compute Gen5 / vCore (1 Hour)"
+        },
+        {
+          "key": "storage",
+          "label": "Data storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.115
+            }
+          ],
+          "source": "SQL Database Single/Elastic Pool General Purpose - Storage / General Purpose Data Stored (1 GB/Month)"
+        }
+      ],
+      "caveats": [
+        "Billed per second of vCores used (0.5 vCore minimum while active); auto-pauses when idle."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-postgresql-flex",
+      "provider": "azure",
+      "usageKind": "database-instance",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "instance",
+          "label": "Server compute hours",
+          "dimension": "instanceHours",
+          "unit": "server-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        },
+        {
+          "key": "storage",
+          "label": "Storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.115
+            }
+          ],
+          "source": "Azure Database for PostgreSQL Flex Server Storage / Storage Data Stored (1 GB/Month)"
+        }
+      ],
+      "caveats": [
+        "Zone-redundant HA doubles compute and storage. Burstable SKUs are not for sustained CPU."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "B1ms",
+          "vcpu": 1,
+          "memoryGb": 2,
+          "hourlyUsd": 0.017
+        },
+        {
+          "name": "B2s",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.068
+        },
+        {
+          "name": "D2ds_v5",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.178
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "B1ms",
+        "balanced": "B2s",
+        "serverless": "B1ms",
+        "scalability-focused": "D2ds_v5"
+      }
+    },
+    {
+      "id": "azure-mysql-flex",
+      "provider": "azure",
+      "usageKind": "database-instance",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "instance",
+          "label": "Server compute hours",
+          "dimension": "instanceHours",
+          "unit": "server-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        },
+        {
+          "key": "storage",
+          "label": "Storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.115
+            }
+          ],
+          "source": "Azure Database for MySQL Flexible Server Storage / Storage Data Stored (1 GB/Month)"
+        }
+      ],
+      "caveats": [
+        "Zone-redundant HA doubles compute and storage."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "B1ms",
+          "vcpu": 1,
+          "memoryGb": 2,
+          "hourlyUsd": 0.017
+        },
+        {
+          "name": "B2s",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.068
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "B1ms",
+        "balanced": "B2s",
+        "serverless": "B1ms",
+        "scalability-focused": "B2s"
+      }
+    },
+    {
+      "id": "azure-cosmos-db",
+      "provider": "azure",
+      "usageKind": "nosql-requests",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "ru",
+          "label": "Serverless request units",
+          "dimension": "requestUnits",
+          "unit": "1M RU",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.25
+            }
+          ],
+          "source": "Azure Cosmos DB serverless / 1M RUs (1M)"
+        },
+        {
+          "key": "storage",
+          "label": "Transactional storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.25
+            }
+          ],
+          "source": "Azure Cosmos DB / Data Stored (1 GB/Month)"
+        }
+      ],
+      "caveats": [
+        "Serverless capacity mode (single region, 1 TB max). Provisioned throughput suits steady traffic."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-redis-cache",
+      "provider": "azure",
+      "usageKind": "cache-instance",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "cache",
+          "label": "Cache hours",
+          "dimension": "instanceHours",
+          "unit": "cache-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Basic has no replica/SLA; Standard includes a replica. Azure Cache for Redis is being retired in favour of Azure Managed Redis."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "Basic C0",
+          "vcpu": 0,
+          "memoryGb": 0.25,
+          "hourlyUsd": 0.022
+        },
+        {
+          "name": "Standard C0",
+          "vcpu": 0,
+          "memoryGb": 0.25,
+          "hourlyUsd": 0.055
+        },
+        {
+          "name": "Standard C1",
+          "vcpu": 1,
+          "memoryGb": 1,
+          "hourlyUsd": 0.138
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "Basic C0",
+        "balanced": "Standard C0",
+        "serverless": "Basic C0",
+        "scalability-focused": "Standard C1"
+      }
+    },
+    {
+      "id": "azure-ai-search",
+      "provider": "azure",
+      "usageKind": "search-instance",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "units",
+          "label": "Search unit hours",
+          "dimension": "instanceHours",
+          "unit": "SU-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Basic: 15 GB index storage per partition; semantic ranker billed separately."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "Basic",
+          "vcpu": 0,
+          "memoryGb": 0,
+          "hourlyUsd": 0.101
+        },
+        {
+          "name": "S1",
+          "vcpu": 0,
+          "memoryGb": 0,
+          "hourlyUsd": 0.336
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "Basic",
+        "balanced": "Basic",
+        "serverless": "Basic",
+        "scalability-focused": "S1"
+      }
+    },
+    {
+      "id": "azure-synapse-serverless",
+      "provider": "azure",
+      "usageKind": "query-scan",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "processed",
+          "label": "Serverless SQL data processed",
+          "dimension": "dataScannedTb",
+          "unit": "TB processed",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 5
+            }
+          ],
+          "source": "Azure Synapse Analytics Serverless SQL Pool / Standard Data Processed (1 TB)"
+        }
+      ],
+      "caveats": [
+        "10 MB minimum per query; Parquet/partitioning reduce processed data."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-synapse-dedicated",
+      "provider": "azure",
+      "usageKind": "warehouse-provisioned",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "compute",
+          "label": "Dedicated SQL pool compute hours (while resumed)",
+          "dimension": "instanceHours",
+          "unit": "pool-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        },
+        {
+          "key": "storage",
+          "label": "Provisioned SQL storage",
+          "dimension": "storageGb",
+          "unit": "TB-month",
+          "unitQuantity": 1024,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 23
+            }
+          ],
+          "source": "Azure Synapse Analytics SQL Provisioned Storage / Standard Data Stored (1 TB/Month)"
+        }
+      ],
+      "caveats": [
+        "Compute bills per hour while the pool is resumed; pausing outside business hours stops compute (storage still bills)."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "DW100c",
+          "hourlyUsd": 1.51
+        },
+        {
+          "name": "DW200c",
+          "hourlyUsd": 3.02
+        },
+        {
+          "name": "DW300c",
+          "hourlyUsd": 4.53
+        },
+        {
+          "name": "DW500c",
+          "hourlyUsd": 7.55
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "DW100c",
+        "serverless": "DW100c",
+        "balanced": "DW200c",
+        "scalability-focused": "DW300c"
+      }
+    },
+    {
+      "id": "azure-databricks",
+      "provider": "azure",
+      "usageKind": "spark",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "dbu",
+          "label": "Serverless jobs compute DBUs (compute included)",
+          "dimension": "capacityUnitHours",
+          "unit": "DBU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.45
+            }
+          ],
+          "source": "Azure Databricks Regional / Premium Automated Serverless Compute DBU (1 Hour)"
+        }
+      ],
+      "caveats": [
+        "Serverless jobs compute bundles the VM cost into the DBU rate."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-stream-analytics",
+      "provider": "azure",
+      "usageKind": "stream-processing",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "su",
+          "label": "Streaming unit hours",
+          "dimension": "resourceHours",
+          "unit": "SU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.11
+            }
+          ],
+          "source": "Stream Analytics / Standard Streaming Unit (1 Hour)"
+        }
+      ],
+      "caveats": [
+        "Jobs bill continuously while running (minimum 1 SU, V2 allows 1/3 SU)."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-blob-storage",
+      "provider": "azure",
+      "usageKind": "object-storage",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "storage",
+          "label": "Hot LRS storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0208
+            },
+            {
+              "fromUnits": 51200,
+              "unitPriceUsd": 0.019968
+            },
+            {
+              "fromUnits": 512000,
+              "unitPriceUsd": 0.019136
+            }
+          ],
+          "source": "Blob Storage / Hot LRS Data Stored (1 GB/Month)"
+        },
+        {
+          "key": "writes",
+          "label": "Write operations",
+          "dimension": "writeRequests",
+          "unit": "10K operations",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.05
+            }
+          ],
+          "source": "Blob Storage / Hot LRS Write Operations (10K)"
+        },
+        {
+          "key": "reads",
+          "label": "Read operations",
+          "dimension": "readRequests",
+          "unit": "10K operations",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.004
+            }
+          ],
+          "source": "Blob Storage / Hot Read Operations (10K)"
+        },
+        {
+          "key": "cool-storage",
+          "label": "Cool LRS storage (lifecycle cool tier)",
+          "dimension": "coolStorageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0152
+            }
+          ],
+          "source": "Blob Storage / Cool LRS Data Stored (1 GB/Month)"
+        },
+        {
+          "key": "cold-storage",
+          "label": "Cold LRS storage (lifecycle cold tier)",
+          "dimension": "coldStorageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0036
+            }
+          ],
+          "source": "Blob Storage / Cold LRS Data Stored (1 GB/Month)"
+        },
+        {
+          "key": "cool-transitions",
+          "label": "Tier changes to Cool (write operations)",
+          "dimension": "coolTransitionRequests",
+          "unit": "10K operations",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "Blob Storage / Cool LRS Write Operations (10K)"
+        },
+        {
+          "key": "cold-transitions",
+          "label": "Tier changes to Cold (write operations)",
+          "dimension": "coldTransitionRequests",
+          "unit": "10K operations",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.18
+            }
+          ],
+          "source": "Blob Storage / Cold LRS Write Operations (10K)"
+        },
+        {
+          "key": "cool-retrieval",
+          "label": "Cool data retrieval",
+          "dimension": "coolRetrievalGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.01
+            }
+          ],
+          "source": "Blob Storage / Cool Data Retrieval (1 GB)"
+        },
+        {
+          "key": "cold-retrieval",
+          "label": "Cold data retrieval",
+          "dimension": "coldRetrievalGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.03
+            }
+          ],
+          "source": "Blob Storage / Cold LRS Data Retrieval (1 GB)"
+        }
+      ],
+      "caveats": [
+        "Internet egress billed separately (first 100 GB/month free) unless served through Front Door.",
+        "Cool has a 30-day and Cold a 90-day early-deletion minimum; lifecycle tier changes are billed as write operations of the destination tier."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-blob-archive",
+      "provider": "azure",
+      "usageKind": "archive-storage",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "storage",
+          "label": "Archive LRS storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.00099
+            }
+          ],
+          "source": "Blob Storage / Archive LRS Data Stored (1 GB/Month)"
+        }
+      ],
+      "caveats": [
+        "Rehydration takes up to 15 hours; 180-day minimum storage duration."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-files",
+      "provider": "azure",
+      "usageKind": "file-storage",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "storage",
+          "label": "Hot LRS file shares",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0287
+            }
+          ],
+          "source": "Files v2 / Hot LRS Data Stored (1 GB/Month)"
+        }
+      ],
+      "caveats": [
+        "Transaction charges are extra on the Hot tier."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-container-registry",
+      "provider": "azure",
+      "usageKind": "registry",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "registry",
+          "label": "Basic registry",
+          "dimension": "monthlyUnits",
+          "unit": "registry-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 5.0674167
+            }
+          ],
+          "source": "Container Registry / Basic Registry Unit (1/Day)"
+        }
+      ],
+      "caveats": [
+        "Basic includes 10 GB storage."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-openai",
+      "provider": "azure",
+      "usageKind": "llm",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "input",
+          "label": "Input tokens (gpt-4o-mini, global)",
+          "dimension": "inputTokensK",
+          "unit": "1K tokens",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.00015
+            }
+          ],
+          "source": "Azure OpenAI / gpt-4o-mini-0718-Inp-glbl Tokens (1K)"
+        },
+        {
+          "key": "output",
+          "label": "Output tokens (gpt-4o-mini, global)",
+          "dimension": "outputTokensK",
+          "unit": "1K tokens",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0006
+            }
+          ],
+          "source": "Azure OpenAI / gpt-4o-mini-0718-Outp-glbl Tokens (1K)"
+        }
+      ],
+      "caveats": [
+        "Priced with gpt-4o-mini global deployment; larger models cost 10-30x more per token."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-document-intelligence",
+      "provider": "azure",
+      "usageKind": "document-ai",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "pages",
+          "label": "Read model pages",
+          "dimension": "pages",
+          "unit": "1K pages",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1.5
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 0.6
+            }
+          ],
+          "source": "Azure Document Intelligence / S0 Read Pages (1K)"
+        }
+      ],
+      "caveats": [
+        "Read (OCR) model; prebuilt invoice/receipt models are $10 per 1K pages."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-ai-vision",
+      "provider": "azure",
+      "usageKind": "image-ai",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "images",
+          "label": "Image Analysis transactions",
+          "dimension": "images",
+          "unit": "1K transactions",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 0.65
+            },
+            {
+              "fromUnits": 10000,
+              "unitPriceUsd": 0.6
+            },
+            {
+              "fromUnits": 100000,
+              "unitPriceUsd": 0.4
+            }
+          ],
+          "source": "Azure Vision / Image Analysis Group 1-1 Transactions (1K)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-ai-language",
+      "provider": "azure",
+      "usageKind": "text-ai",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "records",
+          "label": "Text records (1,000 characters)",
+          "dimension": "textRecords",
+          "unit": "1K records",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            },
+            {
+              "fromUnits": 500,
+              "unitPriceUsd": 0.75
+            },
+            {
+              "fromUnits": 2500,
+              "unitPriceUsd": 0.3
+            },
+            {
+              "fromUnits": 10000,
+              "unitPriceUsd": 0.25
+            }
+          ],
+          "source": "Azure Language / Standard Text Records (1K)"
+        }
+      ],
+      "caveats": [
+        "Covers sentiment, key phrases, NER and language detection."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-ai-speech",
+      "provider": "azure",
+      "usageKind": "speech-ai",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "audio",
+          "label": "Speech-to-text (real-time)",
+          "dimension": "audioMinutes",
+          "unit": "audio hour",
+          "unitQuantity": 60,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            }
+          ],
+          "source": "Azure Speech / S1 Speech To Text (1 Hour)"
+        }
+      ],
+      "caveats": [
+        "Batch transcription is $0.18 per audio hour."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-machine-learning",
+      "provider": "azure",
+      "usageKind": "ml-endpoint",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "endpoint",
+          "label": "Managed online endpoint VM hours",
+          "dimension": "instanceHours",
+          "unit": "instance-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Azure ML adds no surcharge; you pay the VM. GPU SKUs cost far more."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "D2s_v5",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.096
+        },
+        {
+          "name": "D4s_v5",
+          "vcpu": 4,
+          "memoryGb": 16,
+          "hourlyUsd": 0.192
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "D2s_v5",
+        "balanced": "D2s_v5",
+        "serverless": "D2s_v5",
+        "scalability-focused": "D4s_v5"
+      }
+    },
+    {
+      "id": "azure-ad-b2c",
+      "provider": "azure",
+      "usageKind": "auth",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "mau",
+          "label": "Microsoft Entra External ID monthly active users",
+          "dimension": "mau",
+          "unit": "MAU",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 50000,
+              "unitPriceUsd": 0.03
+            }
+          ],
+          "source": "Microsoft Entra External ID / Basic Monthly Active Users (1/Month)"
+        }
+      ],
+      "caveats": [
+        "First 50,000 MAU free. Azure AD B2C is closed to new customers; Entra External ID is its successor."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-key-vault",
+      "provider": "azure",
+      "usageKind": "secrets",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "operations",
+          "label": "Secret operations",
+          "dimension": "requests",
+          "unit": "10K operations",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.03
+            }
+          ],
+          "source": "Key Vault / Operations (10K)"
+        }
+      ],
+      "caveats": [
+        "Standard tier: secrets have no monthly fee; HSM-backed keys cost extra."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-communication-email",
+      "provider": "azure",
+      "usageKind": "email",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "emails",
+          "label": "Emails sent",
+          "dimension": "emails",
+          "unit": "1K emails",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.25
+            }
+          ],
+          "source": "Email / Basic Sent Email (1)"
+        },
+        {
+          "key": "data",
+          "label": "Data transferred",
+          "dimension": "emailDataMb",
+          "unit": "MB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.00012
+            }
+          ],
+          "source": "Email / Basic Data Transferred (1 MB)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-notification-hubs",
+      "provider": "azure",
+      "usageKind": "push",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "base",
+          "label": "Basic namespace",
+          "dimension": "monthlyUnits",
+          "unit": "namespace-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 10
+            }
+          ],
+          "source": "Notification Hubs / Basic Unit (1/Month)"
+        }
+      ],
+      "caveats": [
+        "Basic includes 10M pushes/month; Standard ($200/month) adds rich telemetry and scheduled push."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-monitor",
+      "provider": "azure",
+      "usageKind": "observability",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "logs-ingest",
+          "label": "Log Analytics ingestion (Analytics logs)",
+          "dimension": "logsGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 5,
+              "unitPriceUsd": 2.3
+            }
+          ],
+          "source": "Log Analytics / Analytics Logs Data Ingestion (1 GB)"
+        }
+      ],
+      "caveats": [
+        "First 5 GB/month per billing account free; 31 days retention included (90 with Application Insights)."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "azure-iot-hub",
+      "provider": "azure",
+      "usageKind": "iot",
+      "region": "eastus",
+      "meters": [
+        {
+          "key": "units",
+          "label": "S1 hub units",
+          "dimension": "monthlyUnits",
+          "unit": "unit-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 25
+            }
+          ],
+          "source": "IoT Hub / S1 Unit (1/Month)"
+        }
+      ],
+      "caveats": [
+        "S1 includes 400,000 messages/day per unit."
+      ],
+      "sourceLabel": "Azure Retail Prices API (pay-as-you-go, East US)",
+      "sourceUrl": "https://prices.azure.com/api/retail/prices",
+      "snapshotDate": "2026-11-28"
+    }
+  ]
+}

@@ -1,0 +1,2526 @@
+{
+  "snapshotDate": "2026-11-28",
+  "services": [
+    {
+      "id": "aws-lambda",
+      "provider": "aws",
+      "usageKind": "functions",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "requests",
+          "label": "Invocations",
+          "dimension": "requests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 1,
+              "unitPriceUsd": 0.2
+            }
+          ],
+          "source": "Request (Requests)"
+        },
+        {
+          "key": "compute",
+          "label": "Compute (x86)",
+          "dimension": "gbSeconds",
+          "unit": "GB-second",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 400000,
+              "unitPriceUsd": 0.0000166667
+            },
+            {
+              "fromUnits": 6000000000,
+              "unitPriceUsd": 0.000015
+            },
+            {
+              "fromUnits": 15000000000,
+              "unitPriceUsd": 0.0000133334
+            }
+          ],
+          "source": "Lambda-GB-Second (Lambda-GB-Second)"
+        }
+      ],
+      "caveats": [
+        "x86 rate; Arm/Graviton is ~20% cheaper per GB-second.",
+        "Free tier applied: 1M requests and 400,000 GB-seconds per month."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-ecs-fargate",
+      "provider": "aws",
+      "usageKind": "containers",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "vcpu",
+          "label": "vCPU",
+          "dimension": "vcpuHours",
+          "unit": "vCPU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.04048
+            }
+          ],
+          "source": "USE1-Fargate-vCPU-Hours:perCPU (hours)"
+        },
+        {
+          "key": "memory",
+          "label": "Memory",
+          "dimension": "memoryGbHours",
+          "unit": "GB-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.004445
+            }
+          ],
+          "source": "USE1-Fargate-GB-Hours (hours)"
+        }
+      ],
+      "caveats": [
+        "Linux/x86 rates; Graviton is ~20% cheaper.",
+        "Tasks bill per second while running; always-on services run 730 h/month."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-app-runner",
+      "provider": "aws",
+      "usageKind": "containers",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "vcpu",
+          "label": "Active vCPU",
+          "dimension": "vcpuHours",
+          "unit": "vCPU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.064
+            }
+          ],
+          "source": "USE1-AppRunner-vCPU-hours (vCPU-hour)"
+        },
+        {
+          "key": "memory",
+          "label": "Memory",
+          "dimension": "memoryGbHours",
+          "unit": "GB-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.007
+            }
+          ],
+          "source": "USE1-AppRunner-GB-hours (hours)"
+        }
+      ],
+      "caveats": [
+        "Provisioned (idle) instances bill memory only; vCPU bills while handling requests."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-ec2",
+      "provider": "aws",
+      "usageKind": "instance",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "instances",
+          "label": "Instance hours",
+          "dimension": "instanceHours",
+          "unit": "instance-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Linux on-demand, shared tenancy; EBS volumes, snapshots and data transfer not included.",
+        "Savings Plans / Reserved Instances reduce cost 30-60% for steady load."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "t4g.small",
+          "vcpu": 2,
+          "memoryGb": 2,
+          "hourlyUsd": 0.0168
+        },
+        {
+          "name": "t4g.medium",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.0336
+        },
+        {
+          "name": "m7g.large",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.0816
+        },
+        {
+          "name": "c7g.xlarge",
+          "vcpu": 4,
+          "memoryGb": 8,
+          "hourlyUsd": 0.145
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "t4g.small",
+        "balanced": "t4g.medium",
+        "serverless": "t4g.small",
+        "scalability-focused": "m7g.large"
+      }
+    },
+    {
+      "id": "aws-eks",
+      "provider": "aws",
+      "usageKind": "kubernetes",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "control-plane",
+          "label": "Cluster control plane",
+          "dimension": "resourceHours",
+          "unit": "cluster-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "USE1-AmazonEKS-Hours:perCluster (Hours)"
+        },
+        {
+          "key": "nodes",
+          "label": "Worker node hours (EC2)",
+          "dimension": "instanceHours",
+          "unit": "node-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Standard-support Kubernetes version; extended support is $0.60/cluster-hour.",
+        "Node EBS volumes and load balancers not included."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "t4g.medium",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.0336
+        },
+        {
+          "name": "m7g.large",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.0816
+        },
+        {
+          "name": "m7g.xlarge",
+          "vcpu": 4,
+          "memoryGb": 16,
+          "hourlyUsd": 0.1632
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "t4g.medium",
+        "balanced": "m7g.large",
+        "serverless": "t4g.medium",
+        "scalability-focused": "m7g.xlarge"
+      }
+    },
+    {
+      "id": "aws-batch",
+      "provider": "aws",
+      "usageKind": "batch-containers",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "vcpu",
+          "label": "Fargate vCPU (job runtime)",
+          "dimension": "vcpuHours",
+          "unit": "vCPU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.04048
+            }
+          ],
+          "source": "USE1-Fargate-vCPU-Hours:perCPU (hours)"
+        },
+        {
+          "key": "memory",
+          "label": "Fargate memory (job runtime)",
+          "dimension": "memoryGbHours",
+          "unit": "GB-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.004445
+            }
+          ],
+          "source": "USE1-Fargate-GB-Hours (hours)"
+        }
+      ],
+      "caveats": [
+        "AWS Batch itself is free; cost is the Fargate (or EC2) capacity used by jobs."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-amplify-hosting",
+      "provider": "aws",
+      "usageKind": "web-hosting",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "build",
+          "label": "Build minutes",
+          "dimension": "buildMinutes",
+          "unit": "build-minute",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.01
+            }
+          ],
+          "source": "USE1-BuildDuration (minutes)"
+        },
+        {
+          "key": "storage",
+          "label": "Hosted storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.023
+            }
+          ],
+          "source": "USE1-DataStorage (GigaBytes)"
+        },
+        {
+          "key": "transfer",
+          "label": "Data transfer out",
+          "dimension": "transferGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.15
+            }
+          ],
+          "source": "USE1-DataTransferOut (GigaBytes)"
+        },
+        {
+          "key": "ssr-requests",
+          "label": "SSR requests",
+          "dimension": "requests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.3
+            }
+          ],
+          "source": "USE1-HostingComputeRequestCount (Requests)"
+        },
+        {
+          "key": "ssr-duration",
+          "label": "SSR compute",
+          "dimension": "gbHours",
+          "unit": "GB-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.20000016
+            }
+          ],
+          "source": "USE1-HostingComputeRequestDuration (GB-Seconds)"
+        }
+      ],
+      "caveats": [
+        "Static sites only pay storage + transfer; SSR frameworks add request and GB-hour charges."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-api-gateway-http",
+      "provider": "aws",
+      "usageKind": "api-gateway",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "requests",
+          "label": "HTTP API requests",
+          "dimension": "requests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            },
+            {
+              "fromUnits": 300,
+              "unitPriceUsd": 0.9
+            }
+          ],
+          "source": "USE1-ApiGatewayHttpRequest (Requests)"
+        }
+      ],
+      "caveats": [
+        "HTTP APIs: JWT authorizers, no usage plans/API keys. REST APIs cost $3.50/M."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-api-gateway-rest",
+      "provider": "aws",
+      "usageKind": "api-gateway",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "requests",
+          "label": "REST API requests",
+          "dimension": "requests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 3.5
+            },
+            {
+              "fromUnits": 333,
+              "unitPriceUsd": 2.8
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 2.38
+            },
+            {
+              "fromUnits": 20000,
+              "unitPriceUsd": 1.51
+            }
+          ],
+          "source": "USE1-ApiGatewayRequest (Requests)"
+        }
+      ],
+      "caveats": [
+        "Optional response caching is billed hourly and not included."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-api-gateway-websocket",
+      "provider": "aws",
+      "usageKind": "realtime",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "messages",
+          "label": "WebSocket messages (32 KB units)",
+          "dimension": "messages",
+          "unit": "1M messages",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 0.8
+            }
+          ],
+          "source": "USE1-ApiGatewayMessage (Messages)"
+        },
+        {
+          "key": "connection-minutes",
+          "label": "Connection minutes",
+          "dimension": "connectionMinutes",
+          "unit": "1M minutes",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.25
+            }
+          ],
+          "source": "USE1-ApiGatewayMinute (minutes)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-appsync",
+      "provider": "aws",
+      "usageKind": "graphql",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "operations",
+          "label": "Query/mutation operations",
+          "dimension": "requests",
+          "unit": "1M operations",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 4
+            }
+          ],
+          "source": "USE1-GraphQLInvocation (Requests)"
+        },
+        {
+          "key": "realtime-updates",
+          "label": "Real-time updates",
+          "dimension": "messages",
+          "unit": "1M updates",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 2
+            }
+          ],
+          "source": "USE1-GraphQLNotification (Messages)"
+        },
+        {
+          "key": "connection-minutes",
+          "label": "Subscription connection minutes",
+          "dimension": "connectionMinutes",
+          "unit": "1M minutes",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.08
+            }
+          ],
+          "source": "USE1-ConnectionDuration (Minutes)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-cloudfront",
+      "provider": "aws",
+      "usageKind": "cdn",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "transfer",
+          "label": "Data transfer out (US/EU)",
+          "dimension": "transferGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.085
+            },
+            {
+              "fromUnits": 10240,
+              "unitPriceUsd": 0.08
+            },
+            {
+              "fromUnits": 51200,
+              "unitPriceUsd": 0.06
+            },
+            {
+              "fromUnits": 153600,
+              "unitPriceUsd": 0.04
+            },
+            {
+              "fromUnits": 512000,
+              "unitPriceUsd": 0.03
+            },
+            {
+              "fromUnits": 1048576,
+              "unitPriceUsd": 0.025
+            },
+            {
+              "fromUnits": 5242880,
+              "unitPriceUsd": 0.02
+            }
+          ],
+          "source": "US-DataTransfer-Out-Bytes (GB)"
+        },
+        {
+          "key": "requests",
+          "label": "HTTPS requests",
+          "dimension": "requests",
+          "unit": "10K requests",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.01
+            }
+          ],
+          "source": "US-Requests-Tier2-HTTPS (Requests)"
+        }
+      ],
+      "caveats": [
+        "Pay-as-you-go rates; the always-free allowance (1 TB, 10M requests/month) and flat-rate plans are not applied."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-alb",
+      "provider": "aws",
+      "usageKind": "load-balancer",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "hours",
+          "label": "Load balancer hours",
+          "dimension": "resourceHours",
+          "unit": "ALB-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0225
+            }
+          ],
+          "source": "LoadBalancerUsage (Hrs)"
+        },
+        {
+          "key": "lcu",
+          "label": "Load balancer capacity units",
+          "dimension": "capacityUnitHours",
+          "unit": "LCU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.008
+            }
+          ],
+          "source": "LCUUsage (LCU-Hrs)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-route53",
+      "provider": "aws",
+      "usageKind": "dns",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "zones",
+          "label": "Hosted zones",
+          "dimension": "monthlyUnits",
+          "unit": "zone-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.5
+            },
+            {
+              "fromUnits": 25,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "HostedZone (HostedZone)"
+        },
+        {
+          "key": "queries",
+          "label": "Standard queries",
+          "dimension": "dnsQueries",
+          "unit": "1M queries",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.4
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 0.2
+            }
+          ],
+          "source": "DNS-Queries (Queries)"
+        }
+      ],
+      "caveats": [
+        "Queries to alias records pointing at AWS resources are free."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-waf",
+      "provider": "aws",
+      "usageKind": "waf",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "web-acl",
+          "label": "Web ACL",
+          "dimension": "monthlyUnits",
+          "unit": "web ACL-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 5
+            }
+          ],
+          "source": "USE1-WebACLV2 (Month)"
+        },
+        {
+          "key": "rules",
+          "label": "Rules / managed rule groups",
+          "dimension": "wafRules",
+          "unit": "rule-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            }
+          ],
+          "source": "USE1-RuleV2 (Month)"
+        },
+        {
+          "key": "requests",
+          "label": "Inspected requests",
+          "dimension": "requests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.6
+            }
+          ],
+          "source": "USE1-RequestV2-Tier1 (Request)"
+        }
+      ],
+      "caveats": [
+        "Bot Control / Fraud Control managed rules are extra."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-nat-gateway",
+      "provider": "aws",
+      "usageKind": "nat",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "hours",
+          "label": "NAT gateway hours",
+          "dimension": "resourceHours",
+          "unit": "gateway-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.045
+            }
+          ],
+          "source": "NatGateway-Hours (Hrs)"
+        },
+        {
+          "key": "processed",
+          "label": "Data processed",
+          "dimension": "processedGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.045
+            }
+          ],
+          "source": "NatGateway-Bytes (GB)"
+        }
+      ],
+      "caveats": [
+        "One gateway per AZ for high availability multiplies the hourly cost."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-sqs",
+      "provider": "aws",
+      "usageKind": "queue",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "requests",
+          "label": "Standard queue requests (64 KB chunks)",
+          "dimension": "requests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 1,
+              "unitPriceUsd": 0.4
+            },
+            {
+              "fromUnits": 100000,
+              "unitPriceUsd": 0.3
+            },
+            {
+              "fromUnits": 200000,
+              "unitPriceUsd": 0.24
+            }
+          ],
+          "source": "Requests-RBP (Requests)"
+        }
+      ],
+      "caveats": [
+        "Each message usually costs 3 requests (send, receive, delete); long polling avoids empty receives.",
+        "FIFO queues cost $0.50/M."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-sns",
+      "provider": "aws",
+      "usageKind": "pubsub",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "publishes",
+          "label": "Publish requests",
+          "dimension": "requests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 1,
+              "unitPriceUsd": 0.5
+            }
+          ],
+          "source": "Requests-Tier1 (Requests)"
+        },
+        {
+          "key": "http",
+          "label": "HTTP/S deliveries",
+          "dimension": "messages",
+          "unit": "100K deliveries",
+          "unitQuantity": 100000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 1,
+              "unitPriceUsd": 0.06
+            }
+          ],
+          "source": "DeliveryAttempts-HTTP (Notifications)"
+        },
+        {
+          "key": "email",
+          "label": "Email deliveries",
+          "dimension": "emails",
+          "unit": "100K deliveries",
+          "unitQuantity": 100000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 0.01,
+              "unitPriceUsd": 2
+            }
+          ],
+          "source": "DeliveryAttempts-SMTP (Notifications)"
+        }
+      ],
+      "caveats": [
+        "Deliveries to SQS and Lambda are free. SMS is billed by AWS End User Messaging per destination country (not included)."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-eventbridge",
+      "provider": "aws",
+      "usageKind": "events",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "events",
+          "label": "Custom events published",
+          "dimension": "events",
+          "unit": "1M events",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            }
+          ],
+          "source": "USE1-Event-64K-Chunks (64K-Chunks)"
+        }
+      ],
+      "caveats": [
+        "Events from AWS services on the default bus are free."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-eventbridge-scheduler",
+      "provider": "aws",
+      "usageKind": "scheduler",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "invocations",
+          "label": "Scheduled invocations",
+          "dimension": "invocations",
+          "unit": "1M invocations",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 14,
+              "unitPriceUsd": 1
+            }
+          ],
+          "source": "USE1-ScheduledInvocation (Invocations)"
+        }
+      ],
+      "caveats": [
+        "First 14M invocations per month are free (AWS free tier, not applied)."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-step-functions",
+      "provider": "aws",
+      "usageKind": "workflow",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "transitions",
+          "label": "Standard workflow state transitions",
+          "dimension": "stateTransitions",
+          "unit": "1K transitions",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 4,
+              "unitPriceUsd": 0.025
+            }
+          ],
+          "source": "USE1-StateTransition (StateTransitions)"
+        }
+      ],
+      "caveats": [
+        "Express workflows are billed per request + GB-second instead and are cheaper for high-volume short workflows."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-kinesis-data-streams",
+      "provider": "aws",
+      "usageKind": "stream",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "stream-hours",
+          "label": "On-demand stream hours",
+          "dimension": "resourceHours",
+          "unit": "stream-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.04
+            }
+          ],
+          "source": "OnDemand-StreamHour (StreamHr)"
+        },
+        {
+          "key": "ingest",
+          "label": "Data ingested",
+          "dimension": "processedGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.08
+            }
+          ],
+          "source": "OnDemand-BilledIncomingBytes (GB)"
+        },
+        {
+          "key": "egress",
+          "label": "Data retrieved",
+          "dimension": "readGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.04
+            }
+          ],
+          "source": "OnDemand-BilledOutgoingBytes (GB)"
+        }
+      ],
+      "caveats": [
+        "Provisioned mode ($0.015/shard-hour) is cheaper for steady, predictable throughput."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-kinesis-firehose",
+      "provider": "aws",
+      "usageKind": "stream-delivery",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "ingest",
+          "label": "Data ingested (5 KB increments)",
+          "dimension": "processedGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.029
+            },
+            {
+              "fromUnits": 512000,
+              "unitPriceUsd": 0.025
+            },
+            {
+              "fromUnits": 2048000,
+              "unitPriceUsd": 0.02
+            }
+          ],
+          "source": "USE1-BilledBytes (GB)"
+        }
+      ],
+      "caveats": [
+        "Format conversion and dynamic partitioning are extra."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-msk",
+      "provider": "aws",
+      "usageKind": "kafka",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "brokers",
+          "label": "Broker hours",
+          "dimension": "instanceHours",
+          "unit": "broker-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        },
+        {
+          "key": "storage",
+          "label": "Broker storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "USE1-Kafka.Storage.GP2 (GB-Mo)"
+        }
+      ],
+      "caveats": [
+        "Three brokers across three AZs is the production minimum."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "kafka.t3.small",
+          "vcpu": 2,
+          "memoryGb": 2,
+          "hourlyUsd": 0.0456
+        },
+        {
+          "name": "kafka.m7g.large",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.204
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "kafka.t3.small",
+        "balanced": "kafka.m7g.large",
+        "serverless": "kafka.t3.small",
+        "scalability-focused": "kafka.m7g.large"
+      }
+    },
+    {
+      "id": "aws-rds-postgres",
+      "provider": "aws",
+      "usageKind": "database-instance",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "instance",
+          "label": "DB instance hours",
+          "dimension": "instanceHours",
+          "unit": "instance-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        },
+        {
+          "key": "storage",
+          "label": "gp3 storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.115
+            }
+          ],
+          "source": "RDS:GP3-Storage (GB-Mo)"
+        }
+      ],
+      "caveats": [
+        "Single-AZ rates; Multi-AZ doubles instance and storage cost.",
+        "Backup storage up to the provisioned size is free."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "db.t4g.micro",
+          "vcpu": 2,
+          "memoryGb": 1,
+          "hourlyUsd": 0.016
+        },
+        {
+          "name": "db.t4g.small",
+          "vcpu": 2,
+          "memoryGb": 2,
+          "hourlyUsd": 0.032
+        },
+        {
+          "name": "db.t4g.medium",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.065
+        },
+        {
+          "name": "db.m7g.large",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.168
+        },
+        {
+          "name": "db.r7g.large",
+          "vcpu": 2,
+          "memoryGb": 16,
+          "hourlyUsd": 0.239
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "db.t4g.micro",
+        "balanced": "db.t4g.medium",
+        "serverless": "db.t4g.small",
+        "scalability-focused": "db.m7g.large"
+      }
+    },
+    {
+      "id": "aws-rds-mysql",
+      "provider": "aws",
+      "usageKind": "database-instance",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "instance",
+          "label": "DB instance hours",
+          "dimension": "instanceHours",
+          "unit": "instance-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        },
+        {
+          "key": "storage",
+          "label": "gp3 storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.115
+            }
+          ],
+          "source": "RDS:GP3-Storage (GB-Mo)"
+        }
+      ],
+      "caveats": [
+        "Single-AZ rates; Multi-AZ doubles instance and storage cost."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "db.t4g.micro",
+          "vcpu": 2,
+          "memoryGb": 1,
+          "hourlyUsd": 0.016
+        },
+        {
+          "name": "db.t4g.small",
+          "vcpu": 2,
+          "memoryGb": 2,
+          "hourlyUsd": 0.032
+        },
+        {
+          "name": "db.t4g.medium",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.065
+        },
+        {
+          "name": "db.m7g.large",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.168
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "db.t4g.micro",
+        "balanced": "db.t4g.medium",
+        "serverless": "db.t4g.small",
+        "scalability-focused": "db.m7g.large"
+      }
+    },
+    {
+      "id": "aws-aurora-serverless-v2",
+      "provider": "aws",
+      "usageKind": "serverless-sql",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "acu",
+          "label": "Aurora capacity units",
+          "dimension": "capacityUnitHours",
+          "unit": "ACU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.12
+            }
+          ],
+          "source": "Aurora:ServerlessV2Usage (ACU-Hr)"
+        },
+        {
+          "key": "storage",
+          "label": "Cluster storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "Aurora:StorageUsage (GB-Mo)"
+        },
+        {
+          "key": "io",
+          "label": "I/O requests",
+          "dimension": "ioRequests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.2
+            }
+          ],
+          "source": "Aurora:StorageIOUsage (IOs)"
+        }
+      ],
+      "caveats": [
+        "Scales in 0.5 ACU steps; can auto-pause to 0 ACU when idle (resume adds seconds of latency)."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-dynamodb",
+      "provider": "aws",
+      "usageKind": "nosql-requests",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "reads",
+          "label": "On-demand read request units",
+          "dimension": "readUnits",
+          "unit": "1M RRU",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.125
+            }
+          ],
+          "source": "ReadRequestUnits (ReadRequestUnits)"
+        },
+        {
+          "key": "writes",
+          "label": "On-demand write request units",
+          "dimension": "writeUnits",
+          "unit": "1M WRU",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.625
+            }
+          ],
+          "source": "WriteRequestUnits (WriteRequestUnits)"
+        },
+        {
+          "key": "storage",
+          "label": "Table storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 25,
+              "unitPriceUsd": 0.25
+            }
+          ],
+          "source": "TimedStorage-ByteHrs (GB-Mo)"
+        }
+      ],
+      "caveats": [
+        "Standard table class; first 25 GB storage free."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-documentdb",
+      "provider": "aws",
+      "usageKind": "database-instance",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "instance",
+          "label": "Instance hours",
+          "dimension": "instanceHours",
+          "unit": "instance-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        },
+        {
+          "key": "storage",
+          "label": "Storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "StorageUsage (GB-Mo)"
+        },
+        {
+          "key": "io",
+          "label": "I/O requests",
+          "dimension": "ioRequests",
+          "unit": "1M requests",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.2
+            }
+          ],
+          "source": "StorageIOUsage (IOs)"
+        }
+      ],
+      "caveats": [
+        "MongoDB-compatible API (not every MongoDB feature)."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "db.t4g.medium",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.07566
+        },
+        {
+          "name": "db.r6g.large",
+          "vcpu": 2,
+          "memoryGb": 16,
+          "hourlyUsd": 0.26315
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "db.t4g.medium",
+        "balanced": "db.t4g.medium",
+        "serverless": "db.t4g.medium",
+        "scalability-focused": "db.r6g.large"
+      }
+    },
+    {
+      "id": "aws-elasticache-redis",
+      "provider": "aws",
+      "usageKind": "cache-instance",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "nodes",
+          "label": "Cache node hours",
+          "dimension": "instanceHours",
+          "unit": "node-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Redis OSS rates; the Valkey engine is ~20% cheaper. A replica for failover doubles node cost."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "cache.t4g.micro",
+          "vcpu": 2,
+          "memoryGb": 0.5,
+          "hourlyUsd": 0.016
+        },
+        {
+          "name": "cache.t4g.small",
+          "vcpu": 2,
+          "memoryGb": 1.37,
+          "hourlyUsd": 0.032
+        },
+        {
+          "name": "cache.t4g.medium",
+          "vcpu": 2,
+          "memoryGb": 3.09,
+          "hourlyUsd": 0.065
+        },
+        {
+          "name": "cache.m7g.large",
+          "vcpu": 2,
+          "memoryGb": 6.38,
+          "hourlyUsd": 0.158
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "cache.t4g.micro",
+        "balanced": "cache.t4g.small",
+        "serverless": "cache.t4g.micro",
+        "scalability-focused": "cache.m7g.large"
+      }
+    },
+    {
+      "id": "aws-opensearch",
+      "provider": "aws",
+      "usageKind": "search-instance",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "nodes",
+          "label": "Data node hours",
+          "dimension": "instanceHours",
+          "unit": "node-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        },
+        {
+          "key": "storage",
+          "label": "gp3 storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.122
+            }
+          ],
+          "source": "ES:GP3-Storage (GB-Mo)"
+        }
+      ],
+      "caveats": [
+        "Production domains use 2-3 data nodes across AZs (plus dedicated masters at scale)."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "t3.small.search",
+          "vcpu": 2,
+          "memoryGb": 2,
+          "hourlyUsd": 0.036
+        },
+        {
+          "name": "t3.medium.search",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.073
+        },
+        {
+          "name": "m7g.large.search",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.135
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "t3.small.search",
+        "balanced": "t3.medium.search",
+        "serverless": "t3.small.search",
+        "scalability-focused": "m7g.large.search"
+      }
+    },
+    {
+      "id": "aws-redshift-serverless",
+      "provider": "aws",
+      "usageKind": "warehouse",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "rpu",
+          "label": "Redshift processing units",
+          "dimension": "capacityUnitHours",
+          "unit": "RPU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.375
+            }
+          ],
+          "source": "USE1-Redshift:ServerlessUsage (RPU-Hr)"
+        },
+        {
+          "key": "storage",
+          "label": "Managed storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.024
+            }
+          ],
+          "source": "USE1-RMS:Serverless (GB-Mo)"
+        }
+      ],
+      "caveats": [
+        "Billed per second with a 60-second minimum; base capacity starts at 4 RPU (8 RPU default)."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-s3",
+      "provider": "aws",
+      "usageKind": "object-storage",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "storage",
+          "label": "S3 Standard storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.023
+            },
+            {
+              "fromUnits": 51200,
+              "unitPriceUsd": 0.022
+            },
+            {
+              "fromUnits": 512000,
+              "unitPriceUsd": 0.021
+            }
+          ],
+          "source": "TimedStorage-ByteHrs (GB-Mo)"
+        },
+        {
+          "key": "writes",
+          "label": "PUT/COPY/POST/LIST requests",
+          "dimension": "writeRequests",
+          "unit": "1K requests",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.005
+            }
+          ],
+          "source": "Requests-Tier1 (Requests)"
+        },
+        {
+          "key": "reads",
+          "label": "GET and other requests",
+          "dimension": "readRequests",
+          "unit": "1K requests",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0004
+            }
+          ],
+          "source": "Requests-Tier2 (Requests)"
+        },
+        {
+          "key": "cool-storage",
+          "label": "S3 Standard-IA storage (lifecycle cool tier)",
+          "dimension": "coolStorageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0125
+            }
+          ],
+          "source": "TimedStorage-SIA-ByteHrs (GB-Mo)"
+        },
+        {
+          "key": "cold-storage",
+          "label": "S3 Glacier Instant Retrieval storage (lifecycle cold tier)",
+          "dimension": "coldStorageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.004
+            }
+          ],
+          "source": "TimedStorage-GIR-ByteHrs (GB-Mo)"
+        },
+        {
+          "key": "cool-transitions",
+          "label": "Lifecycle transitions to Standard-IA",
+          "dimension": "coolTransitionRequests",
+          "unit": "1K requests",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.01
+            }
+          ],
+          "source": "Requests-SIA-Tier1 (Requests)"
+        },
+        {
+          "key": "cold-transitions",
+          "label": "Lifecycle transitions to Glacier Instant Retrieval",
+          "dimension": "coldTransitionRequests",
+          "unit": "1K requests",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.02
+            }
+          ],
+          "source": "Requests-GIR-Tier1 (Requests)"
+        },
+        {
+          "key": "cool-retrieval",
+          "label": "Standard-IA data retrieval",
+          "dimension": "coolRetrievalGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.01
+            }
+          ],
+          "source": "Retrieval-SIA (GB)"
+        },
+        {
+          "key": "cold-retrieval",
+          "label": "Glacier Instant Retrieval data retrieval",
+          "dimension": "coldRetrievalGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.03
+            }
+          ],
+          "source": "Retrieval-GIR (GB)"
+        }
+      ],
+      "caveats": [
+        "Internet egress is billed separately (first 100 GB/month free) unless served through CloudFront.",
+        "Standard-IA has a 30-day and Glacier Instant Retrieval a 90-day minimum storage duration; objects under 128 KB are billed as 128 KB in both."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-s3-glacier-deep-archive",
+      "provider": "aws",
+      "usageKind": "archive-storage",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "storage",
+          "label": "Deep Archive storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.00099
+            }
+          ],
+          "source": "TimedStorage-GDA-ByteHrs (GB-Mo)"
+        }
+      ],
+      "caveats": [
+        "Retrieval takes 12-48 hours and is billed per GB; 180-day minimum storage duration."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-efs",
+      "provider": "aws",
+      "usageKind": "file-storage",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "storage",
+          "label": "EFS Standard storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.3
+            }
+          ],
+          "source": "USE1-TimedStorage-ByteHrs (GB-Mo)"
+        }
+      ],
+      "caveats": [
+        "Infrequent-access tier ($0.025/GB) via lifecycle policies lowers cost for cold files."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-ecr",
+      "provider": "aws",
+      "usageKind": "registry",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "storage",
+          "label": "Image storage",
+          "dimension": "storageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "TimedStorage-ByteHrs (GB-Mo)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-glue",
+      "provider": "aws",
+      "usageKind": "etl",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "dpu",
+          "label": "Spark ETL job DPU-hours",
+          "dimension": "capacityUnitHours",
+          "unit": "DPU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.44
+            }
+          ],
+          "source": "USE1-ETL-DPU-Hour (DPU-Hour)"
+        }
+      ],
+      "caveats": [
+        "Billed per second (1-minute minimum); Flex execution is $0.29/DPU-hour for non-urgent jobs."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-athena",
+      "provider": "aws",
+      "usageKind": "query-scan",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "scanned",
+          "label": "Data scanned",
+          "dimension": "dataScannedTb",
+          "unit": "TB scanned",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 5
+            }
+          ],
+          "source": "USE1-DataScannedInTB (Terabytes)"
+        }
+      ],
+      "caveats": [
+        "10 MB minimum per query; columnar formats (Parquet) and partitioning cut scanned data dramatically."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-emr-serverless",
+      "provider": "aws",
+      "usageKind": "spark",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "vcpu",
+          "label": "vCPU",
+          "dimension": "vcpuHours",
+          "unit": "vCPU-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.052624
+            }
+          ],
+          "source": "USE1-EMR-SERVERLESS-vCPUHours (vCPU-Hours)"
+        },
+        {
+          "key": "memory",
+          "label": "Memory",
+          "dimension": "memoryGbHours",
+          "unit": "GB-hour",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.0057785
+            }
+          ],
+          "source": "USE1-EMR-SERVERLESS-MemoryGBHours (GB-Hours)"
+        }
+      ],
+      "caveats": [
+        "x86 rates; billed per second from worker start to stop."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-bedrock",
+      "provider": "aws",
+      "usageKind": "llm",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "input",
+          "label": "Input tokens (Amazon Nova Lite)",
+          "dimension": "inputTokensK",
+          "unit": "1K tokens",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.00006
+            }
+          ],
+          "source": "USE1-NovaLite-input-tokens (1K tokens)"
+        },
+        {
+          "key": "output",
+          "label": "Output tokens (Amazon Nova Lite)",
+          "dimension": "outputTokensK",
+          "unit": "1K tokens",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.00024
+            }
+          ],
+          "source": "USE1-NovaLite-output-tokens (1K tokens)"
+        }
+      ],
+      "caveats": [
+        "Priced with Amazon Nova Lite; larger models (Claude, Nova Pro) cost 10-50x more per token."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-sagemaker",
+      "provider": "aws",
+      "usageKind": "ml-endpoint",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "endpoint",
+          "label": "Real-time endpoint instance hours",
+          "dimension": "instanceHours",
+          "unit": "instance-hour",
+          "unitQuantity": 1,
+          "skuPriced": true
+        }
+      ],
+      "caveats": [
+        "Training jobs and notebooks are billed separately; serverless inference is an alternative for spiky traffic."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28",
+      "skus": [
+        {
+          "name": "ml.t2.medium",
+          "vcpu": 2,
+          "memoryGb": 4,
+          "hourlyUsd": 0.056
+        },
+        {
+          "name": "ml.m5.large",
+          "vcpu": 2,
+          "memoryGb": 8,
+          "hourlyUsd": 0.115
+        },
+        {
+          "name": "ml.g5.xlarge",
+          "vcpu": 4,
+          "memoryGb": 16,
+          "hourlyUsd": 1.408
+        }
+      ],
+      "skuByStrategy": {
+        "cost-conscious": "ml.t2.medium",
+        "balanced": "ml.m5.large",
+        "serverless": "ml.t2.medium",
+        "scalability-focused": "ml.g5.xlarge"
+      }
+    },
+    {
+      "id": "aws-textract",
+      "provider": "aws",
+      "usageKind": "document-ai",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "pages",
+          "label": "DetectDocumentText pages",
+          "dimension": "pages",
+          "unit": "1K pages",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1.5
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 0.6
+            }
+          ],
+          "source": "USE1-SyncTextPagesProcessed (Pages)"
+        }
+      ],
+      "caveats": [
+        "Text detection rate; AnalyzeDocument forms/tables is $0.05-$0.065 per page."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-rekognition",
+      "provider": "aws",
+      "usageKind": "image-ai",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "images",
+          "label": "Images analysed (Group 1 APIs)",
+          "dimension": "images",
+          "unit": "1K images",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 0.8
+            },
+            {
+              "fromUnits": 5000,
+              "unitPriceUsd": 0.6
+            },
+            {
+              "fromUnits": 35000,
+              "unitPriceUsd": 0.4
+            }
+          ],
+          "source": "USE1-Group1-ImagesProcessed (Images Processed)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-comprehend",
+      "provider": "aws",
+      "usageKind": "text-ai",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "units",
+          "label": "Entity detection (100-character units)",
+          "dimension": "textUnits",
+          "unit": "1K units",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            },
+            {
+              "fromUnits": 10000,
+              "unitPriceUsd": 0.05
+            },
+            {
+              "fromUnits": 50000,
+              "unitPriceUsd": 0.025
+            }
+          ],
+          "source": "USE1-DetectEntities (Unit)"
+        }
+      ],
+      "caveats": [
+        "3-unit (300 character) minimum per request."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-transcribe",
+      "provider": "aws",
+      "usageKind": "speech-ai",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "audio",
+          "label": "Batch/streaming audio",
+          "dimension": "audioMinutes",
+          "unit": "audio minute",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.006
+            }
+          ],
+          "source": "USE1-TranscribeAudio (second)"
+        }
+      ],
+      "caveats": [
+        "Billed per second with a 15-second minimum per request."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-cognito",
+      "provider": "aws",
+      "usageKind": "auth",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "mau",
+          "label": "Monthly active users (Essentials)",
+          "dimension": "mau",
+          "unit": "MAU",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 10000,
+              "unitPriceUsd": 0.015
+            }
+          ],
+          "source": "USE1-CognitoEssentialsMAU (CognitoUserPoolsMAU)"
+        }
+      ],
+      "caveats": [
+        "Essentials tier; the Lite tier is $0.0055/MAU. SAML/OIDC federated users and Plus tier cost more."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-secrets-manager",
+      "provider": "aws",
+      "usageKind": "secrets",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "secrets",
+          "label": "Secrets stored",
+          "dimension": "monthlyUnits",
+          "unit": "secret-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.4
+            }
+          ],
+          "source": "USE1-AWSSecretsManager-Secrets (Secrets)"
+        },
+        {
+          "key": "api",
+          "label": "API calls",
+          "dimension": "requests",
+          "unit": "10K calls",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.05
+            }
+          ],
+          "source": "USE1-AWSSecretsManagerAPIRequest (API Requests)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-kms",
+      "provider": "aws",
+      "usageKind": "kms",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "keys",
+          "label": "Customer managed keys",
+          "dimension": "monthlyUnits",
+          "unit": "key-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            }
+          ],
+          "source": "us-east-1-KMS-Keys (Keys)"
+        },
+        {
+          "key": "requests",
+          "label": "API requests",
+          "dimension": "requests",
+          "unit": "10K requests",
+          "unitQuantity": 10000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 2,
+              "unitPriceUsd": 0.03
+            }
+          ],
+          "source": "us-east-1-KMS-Requests (Requests)"
+        }
+      ],
+      "caveats": [
+        "AWS-managed keys are free."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-ses",
+      "provider": "aws",
+      "usageKind": "email",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "emails",
+          "label": "Outbound email recipients",
+          "dimension": "emails",
+          "unit": "1K emails",
+          "unitQuantity": 1000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "Recipients (Count)"
+        }
+      ],
+      "caveats": [
+        "Dedicated IPs and Virtual Deliverability Manager are extra; attachments add $0.12/GB."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-cloudwatch",
+      "provider": "aws",
+      "usageKind": "observability",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "logs-ingest",
+          "label": "Log ingestion",
+          "dimension": "logsGb",
+          "unit": "GB",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.5
+            }
+          ],
+          "source": "DataProcessing-Bytes (GB)"
+        },
+        {
+          "key": "logs-storage",
+          "label": "Log storage",
+          "dimension": "logStorageGb",
+          "unit": "GB-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.03
+            }
+          ],
+          "source": "TimedStorage-ByteHrs (GB-Mo)"
+        },
+        {
+          "key": "metrics",
+          "label": "Custom metrics",
+          "dimension": "metrics",
+          "unit": "metric-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.3
+            },
+            {
+              "fromUnits": 10000,
+              "unitPriceUsd": 0.1
+            },
+            {
+              "fromUnits": 250000,
+              "unitPriceUsd": 0.05
+            },
+            {
+              "fromUnits": 1000000,
+              "unitPriceUsd": 0.02
+            }
+          ],
+          "source": "CW:MetricMonitorUsage (Metrics)"
+        },
+        {
+          "key": "alarms",
+          "label": "Standard alarms",
+          "dimension": "alarms",
+          "unit": "alarm-month",
+          "unitQuantity": 1,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.1
+            }
+          ],
+          "source": "CW:AlarmMonitorUsage (Alarms)"
+        }
+      ],
+      "caveats": [
+        "Always-free allowance (5 GB logs, 10 metrics, 10 alarms) not applied."
+      ],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-xray",
+      "provider": "aws",
+      "usageKind": "tracing",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "traces",
+          "label": "Traces recorded",
+          "dimension": "traces",
+          "unit": "1M traces",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0
+            },
+            {
+              "fromUnits": 0.1,
+              "unitPriceUsd": 5
+            }
+          ],
+          "source": "USE1-XRay-TracesStored (traces)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    },
+    {
+      "id": "aws-iot-core",
+      "provider": "aws",
+      "usageKind": "iot",
+      "region": "us-east-1",
+      "meters": [
+        {
+          "key": "messages",
+          "label": "Messages (5 KB units)",
+          "dimension": "messages",
+          "unit": "1M messages",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 1
+            },
+            {
+              "fromUnits": 1000,
+              "unitPriceUsd": 0.8
+            },
+            {
+              "fromUnits": 5000,
+              "unitPriceUsd": 0.7
+            }
+          ],
+          "source": "USE1-Messages (Messages)"
+        },
+        {
+          "key": "connectivity",
+          "label": "Connection minutes",
+          "dimension": "connectionMinutes",
+          "unit": "1M minutes",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.08
+            }
+          ],
+          "source": "USE1-ConnectionMinutes (Minutes)"
+        },
+        {
+          "key": "rules",
+          "label": "Rules triggered",
+          "dimension": "events",
+          "unit": "1M rules",
+          "unitQuantity": 1000000,
+          "tiers": [
+            {
+              "fromUnits": 0,
+              "unitPriceUsd": 0.15
+            }
+          ],
+          "source": "USE1-RulesTriggered (RulesTriggered)"
+        }
+      ],
+      "caveats": [],
+      "sourceLabel": "AWS Price List API (on-demand, us-east-1)",
+      "sourceUrl": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/index.json",
+      "snapshotDate": "2026-11-28"
+    }
+  ]
+}
