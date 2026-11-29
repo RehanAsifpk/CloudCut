@@ -54,7 +54,6 @@ export function AgentHandoffStream({
   const fromCls = light ? "font-medium text-slate-900" : "font-medium text-slate-200";
   const toCls = light ? "text-slate-800" : "text-slate-300";
   const arrowCls = light ? "text-teal-700" : "text-sky-400";
-  const metaCls = light ? "text-slate-600" : "text-slate-400";
   const titleCls = light ? "text-slate-800" : "text-slate-300";
   const bodyCls = light ? "text-slate-700" : "text-slate-400";
   const toolCls = light ? "text-emerald-800" : "text-emerald-300/90";
