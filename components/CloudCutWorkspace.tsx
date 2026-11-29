@@ -30,6 +30,7 @@ import {
   clearSession,
   loadSession,
   saveSession,
+  type PersistedSession,
 } from "@/lib/session-storage";
 import type { CampusBuildingId } from "@/src/campus/buildings";
 import type { CloudCutEvent, FinalArchitectureReport } from "@/src/types";
@@ -64,24 +65,40 @@ export function CloudCutWorkspace() {
     () => false,
   );
   const [restored, setRestored] = useState(false);
+  const [recoverySession, setRecoverySession] = useState<PersistedSession | null>(
+    null,
+  );
 
-  // One-time client restore after hydration (state adjusted during render, not in an effect).
+  function applyPersistedSession(saved: PersistedSession) {
+    setSessionId(saved.sessionId);
+    setEvents(saved.events);
+    setReport(saved.report);
+    const toolCalls = saved.events.filter((e) => e.type === "tool_call").length;
+    if (saved.status === "needs_clarification") {
+      setPhase("clarification");
+    } else if (saved.report) {
+      setPhase("results");
+      saveReportForNewTab(saved.sessionId, saved.report, toolCalls);
+    } else if (saved.status === "failed") {
+      setPhase("error");
+    } else if (saved.events.length > 0) {
+      setPhase("running");
+    } else {
+      setPhase("setup");
+    }
+  }
+
+  // Hydrate view preference only — never jump straight into a previous review.
   if (hydrated && !restored) {
     setRestored(true);
     const storedView = window.sessionStorage.getItem(VIEW_MODE_KEY);
     if (storedView === "simple" || storedView === "3d") {
       setViewMode(storedView);
     }
+    setSessionId(crypto.randomUUID());
     const saved = loadSession();
-    if (saved) {
-      setSessionId(saved.sessionId);
-      setEvents(saved.events);
-      setReport(saved.report);
-      if (saved.report) {
-        setPhase("results");
-      }
-    } else {
-      setSessionId(crypto.randomUUID());
+    if (saved && (saved.report || saved.events.length > 0)) {
+      setRecoverySession(saved);
     }
   }
 
@@ -90,17 +107,6 @@ export function CloudCutWorkspace() {
       window.sessionStorage.setItem(VIEW_MODE_KEY, viewMode);
     }
   }, [restored, viewMode]);
-
-  useEffect(() => {
-    const saved = loadSession();
-    if (saved?.report) {
-      saveReportForNewTab(
-        saved.sessionId,
-        saved.report,
-        saved.events.filter((e) => e.type === "tool_call").length,
-      );
-    }
-  }, []);
 
   const persist = useCallback(
     (
@@ -190,8 +196,22 @@ export function CloudCutWorkspace() {
     [persist, sessionId],
   );
 
+  function handleResumePrevious() {
+    if (!recoverySession) {
+      return;
+    }
+    applyPersistedSession(recoverySession);
+    setRecoverySession(null);
+  }
+
+  function handleDismissRecovery() {
+    clearSession();
+    setRecoverySession(null);
+  }
+
   function handleNewReview() {
     clearSession();
+    setRecoverySession(null);
     setSessionId(crypto.randomUUID());
     setPhase("setup");
     setEvents([]);
@@ -317,6 +337,34 @@ export function CloudCutWorkspace() {
           </div>
         </div>
       </header>
+
+      {phase === "setup" && recoverySession ? (
+        <div className="shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-950 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p>
+              A previous workspace session is saved in this tab
+              {recoverySession.report ? " (completed review)" : ""}. Start fresh or
+              open it again.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleResumePrevious}
+                className="rounded-md bg-amber-800 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-900"
+              >
+                Resume previous
+              </button>
+              <button
+                type="button"
+                onClick={handleDismissRecovery}
+                className="rounded-md border border-amber-300 bg-white px-3 py-1 text-xs font-medium text-amber-950 hover:bg-amber-100"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {isFullscreen3d ? (
         <Campus3DWorkspace

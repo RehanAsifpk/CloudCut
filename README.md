@@ -15,7 +15,7 @@ AI cloud architecture review board for the SSI Agent-A-Thon 2026. One Next.js ap
 
 - SaaS homepage at `/` (sample architecture + pricing methodology); workspace at `/app` with **3D/Simple**, raw intake, **live handoff stream**, catalogue cost tools
 - Report tabs: Overview, Architecture, Cost, Reviews & Risks, Assumptions, Implementation Plan
-- Download JSON / Markdown; `sessionStorage` restores last completed report in the same tab
+- Download JSON / Markdown; optional **Resume previous** in the same browser tab (not auto-loaded on `/app`)
 
 ## Phase 2 (done)
 
