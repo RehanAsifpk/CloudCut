@@ -9,7 +9,6 @@ import {
 
 /** Agent-A-Thon / Vercel Hobby (Fluid compute): up to 300s per invocation. */
 export const maxDuration = 300;
-export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   let body: unknown;
