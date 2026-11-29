@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 /** Same ceiling as production step invocations; prefer `/api/review/step` for full reviews. */
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 import { runReview } from "@/src/orchestration/run-review";
 import { parseReviewRequestBody } from "@/lib/normalize-review-request";

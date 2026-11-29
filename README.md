@@ -58,7 +58,7 @@ When `LITELLM_*` is set, it takes precedence over `LLM_*`.
 
 For OpenRouter, set `LLM_MAX_CONCURRENCY=1` in `.env.local` to avoid 402 in-flight credit errors during multi-agent reviews.
 
-Each workflow step shares the same wall clock locally and on Vercel (**55s** default, `REVIEW_STEP_BUDGET_MS` to override). If a step fails with `STEP_TIME_BUDGET_EXCEEDED`, retry with the returned `state` or raise the per-step budget (stay at or below your host `maxDuration`, typically 60s on Hobby).
+Each workflow step shares the same wall clock locally and on Vercel (**285s** default, `REVIEW_STEP_BUDGET_MS` to override). API routes set `maxDuration = 300` to match the hackathon guide and Vercel Hobby (Fluid compute). If a step fails with `STEP_TIME_BUDGET_EXCEEDED`, retry with the returned `state`.
 
 ## Commands
 
@@ -77,7 +77,7 @@ curl http://localhost:3000/api/health
 
 ## Production workflow (Vercel)
 
-The UI runs reviews as **chunked steps**: `POST /api/review/step` with `{ request, state }`. The browser keeps `state` between calls (no database). Each step is a separate serverless function (60s `maxDuration` on the step route). Steps: requirements → logical → design per provider → finalize → cost → reviews → critic → optional revision rounds → compose.
+The UI runs reviews as **chunked steps**: `POST /api/review/step` with `{ request, state }`. The browser keeps `state` between calls (no database). Each step is a separate serverless function (up to **300s** `maxDuration` on Hobby). Steps: requirements → logical → design per provider → finalize → cost → reviews → critic → optional revision rounds → compose.
 
 For a full review in one HTTP call (local bench), use `POST /api/review` or `/api/review/stream`.
 

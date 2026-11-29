@@ -1,4 +1,4 @@
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 import { parseReviewRequestBody } from "@/lib/normalize-review-request";
 import { runReview } from "@/src/orchestration/run-review";

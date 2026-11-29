@@ -7,8 +7,8 @@ import {
   reviewWorkflowStateSchema,
 } from "@/src/orchestration/review-workflow-state";
 
-/** Vercel Hobby / typical serverless ceiling — one workflow step per invocation. */
-export const maxDuration = 60;
+/** Agent-A-Thon / Vercel Hobby (Fluid compute): up to 300s per invocation. */
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
   let body: unknown;
