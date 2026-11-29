@@ -12,7 +12,7 @@ import {
 
 import type { CampusAgentId } from "./buildings";
 import { computeLocomotion, type LocomotionPose } from "./locomotion";
-import { campusSimulationTimeMs } from "./session-clock";
+import { campusSimulationTimeMs, maxEventTimelineMs } from "./session-clock";
 import type { CloudCutEvent } from "@/src/types";
 
 const LocomotionPosesContext = createContext<RefObject<
@@ -43,15 +43,23 @@ export function CampusLocomotionProvider({
 }: ProviderProps) {
   const posesRef = useRef(computeLocomotion(events, 0));
   const lastLabelSync = useRef(0);
+  const liveAdvanceMs = useRef(0);
 
   useEffect(() => {
-    const t = campusSimulationTimeMs(events);
+    liveAdvanceMs.current = 0;
+    const t = campusSimulationTimeMs(events, 0);
     posesRef.current = computeLocomotion(events, t);
     onLabelsSync?.(posesRef.current);
   }, [events, onLabelsSync]);
 
-  useFrame((state) => {
-    const timeMs = campusSimulationTimeMs(events);
+  useFrame((state, delta) => {
+    liveAdvanceMs.current += delta * 1000;
+    // Stop advancing long after the last event (idle between chunked steps).
+    const cap = maxEventTimelineMs(events) + 45_000;
+    if (campusSimulationTimeMs(events, liveAdvanceMs.current) > cap) {
+      liveAdvanceMs.current = cap - maxEventTimelineMs(events);
+    }
+    const timeMs = campusSimulationTimeMs(events, liveAdvanceMs.current);
     posesRef.current = computeLocomotion(events, timeMs);
     if (
       onLabelsSync &&

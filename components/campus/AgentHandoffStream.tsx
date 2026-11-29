@@ -102,7 +102,6 @@ export function AgentHandoffStream({
                     <span className={toCls}>{toName}</span>
                   </>
                 ) : null}
-                <span className={`ml-auto ${metaCls}`}>#{event.sequence}</span>
               </div>
               <p className={`mt-1 ${bodyCls}`}>
                 <span className={titleCls}>{event.title}</span>

@@ -1,25 +1,51 @@
 import { describe, expect, it } from "vitest";
 
-import { campusSimulationTimeMs, eventOffsetMs } from "@/src/campus/session-clock";
+import {
+  campusSimulationTimeMs,
+  eventOffsetMs,
+  maxEventTimelineMs,
+  sessionStartMs,
+} from "@/src/campus/session-clock";
 import type { CloudCutEvent } from "@/src/types";
 
+function evt(
+  sequence: number,
+  timestampMs: number,
+  sessionStart: number,
+): CloudCutEvent {
+  return {
+    eventId: `evt-${sequence}`,
+    sessionId: "s",
+    sequence,
+    timestamp: new Date(sessionStart + timestampMs).toISOString(),
+    type: "agent_message",
+    title: "t",
+    message: "m",
+    agentId: "orchestrator",
+  };
+}
+
 describe("session-clock", () => {
-  it("measures elapsed ms from first event timestamp", () => {
-    const t0 = Date.now() - 5_000;
-    const events: CloudCutEvent[] = [
-      {
-        eventId: "1",
-        sessionId: "s",
-        sequence: 0,
-        timestamp: new Date(t0).toISOString(),
-        type: "session_started",
-        title: "Session",
-        message: "go",
-      },
+  it("offsets events from session start", () => {
+    const sessionStart = Date.now();
+    const events = [evt(0, 0, sessionStart), evt(1, 2500, sessionStart)];
+    expect(eventOffsetMs(events[0]!, sessionStartMs(events))).toBe(0);
+    expect(eventOffsetMs(events[1]!, sessionStartMs(events))).toBe(2500);
+  });
+
+  it("maxEventTimelineMs follows the latest event, not wall clock", () => {
+    const sessionStart = Date.now() - 600_000;
+    const events = [
+      evt(0, 0, sessionStart),
+      evt(1, 12_000, sessionStart),
     ];
-    const elapsed = campusSimulationTimeMs(events);
-    expect(elapsed).toBeGreaterThanOrEqual(4_900);
-    expect(elapsed).toBeLessThan(6_000);
-    expect(eventOffsetMs(events[0], t0)).toBe(0);
+    expect(maxEventTimelineMs(events)).toBe(12_000);
+  });
+
+  it("campusSimulationTimeMs adds live advance for walk animation", () => {
+    const sessionStart = Date.now();
+    const events = [evt(0, 0, sessionStart)];
+    expect(campusSimulationTimeMs(events, 0)).toBe(0);
+    expect(campusSimulationTimeMs(events, 1800)).toBe(1800);
   });
 });
