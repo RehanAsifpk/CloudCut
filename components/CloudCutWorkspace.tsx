@@ -54,6 +54,7 @@ export function CloudCutWorkspace() {
   const [events, setEvents] = useState<CloudCutEvent[]>([]);
   const [report, setReport] = useState<FinalArchitectureReport | undefined>();
   const [error, setError] = useState<string | undefined>();
+  const [briefRejected, setBriefRejected] = useState(false);
   const [warning, setWarning] = useState<string | undefined>();
   const [clarificationQuestions, setClarificationQuestions] = useState<
     string[]
@@ -140,6 +141,7 @@ export function CloudCutWorkspace() {
       }
       setPhase("running");
       setError(undefined);
+      setBriefRejected(false);
       setWarning(undefined);
       setReport(undefined);
       setEvents([]);
@@ -179,7 +181,16 @@ export function CloudCutWorkspace() {
           return;
         }
 
+        if (result.status === "rejected") {
+          setBriefRejected(true);
+          setError(result.error ?? "This brief is not a cloud architecture request.");
+          setPhase("error");
+          persist(liveEvents, undefined, result.status);
+          return;
+        }
+
         if (result.status === "failed" || result.error) {
+          setBriefRejected(false);
           setError(result.error ?? "Review failed");
           setPhase("error");
           persist(liveEvents, undefined, result.status);
@@ -263,6 +274,7 @@ export function CloudCutWorkspace() {
     phase,
     report,
     error,
+    briefRejected,
     warning,
     summary,
     providersLabel,
@@ -380,6 +392,7 @@ export function CloudCutWorkspace() {
           events={events}
           phase={phase}
           error={error}
+          briefRejected={briefRejected}
           warning={warning}
           clarificationQuestions={clarificationQuestions}
           clarificationAnswers={clarificationAnswers}

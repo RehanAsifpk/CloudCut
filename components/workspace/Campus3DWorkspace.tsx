@@ -16,6 +16,7 @@ type Props = {
   events: CloudCutEvent[];
   phase: UiPhase;
   error?: string;
+  briefRejected?: boolean;
   warning?: string;
   clarificationQuestions: string[];
   clarificationAnswers: Record<string, string>;
@@ -36,6 +37,7 @@ export function Campus3DWorkspace({
   events,
   phase,
   error,
+  briefRejected,
   warning,
   clarificationQuestions,
   clarificationAnswers,
@@ -205,8 +207,17 @@ export function Campus3DWorkspace({
 
         {phase === "error" ? (
           <Overlay className="inset-x-0 bottom-24 z-30 flex justify-center px-4">
-            <div className="pointer-events-auto max-w-md rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
-              {error}
+            <div
+              className={`pointer-events-auto max-w-md rounded-xl border p-4 text-sm ${
+                briefRejected
+                  ? "border-amber-300 bg-amber-50 text-amber-950"
+                  : "border-rose-300 bg-rose-50 text-rose-900"
+              }`}
+            >
+              <p className="font-semibold">
+                {briefRejected ? "Brief not supported" : "Review failed"}
+              </p>
+              <p className="mt-1">{error}</p>
             </div>
           </Overlay>
         ) : null}

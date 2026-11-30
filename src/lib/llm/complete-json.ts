@@ -1,6 +1,8 @@
 import type { ZodType } from "zod";
 import OpenAI from "openai";
 
+import { sanitizeExternalErrorMessage } from "@/src/lib/guardrails/sanitize-external-error";
+
 import { requireLlmClient } from "./create-client";
 import { isRetryableLlmError, sleep, withLlmSlot } from "./request-slot";
 
@@ -58,7 +60,10 @@ export async function completeJson<T>(
         lastError = error;
         if (!isRetryableLlmError(error) || attempt === maxAttempts - 1) {
           if (error instanceof OpenAI.APIError) {
-            throw new Error(`${error.status} ${error.message}`);
+            const safe = sanitizeExternalErrorMessage(
+              `${error.status} ${error.message ?? "LLM request failed"}`,
+            );
+            throw new Error(safe);
           }
           throw error;
         }

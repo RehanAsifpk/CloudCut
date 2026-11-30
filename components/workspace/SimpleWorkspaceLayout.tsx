@@ -20,6 +20,7 @@ type Props = {
   phase: UiPhase;
   report?: FinalArchitectureReport;
   error?: string;
+  briefRejected?: boolean;
   warning?: string;
   summary?: string;
   providersLabel: string;
@@ -79,6 +80,7 @@ export function SimpleWorkspaceLayout({
   phase,
   report,
   error,
+  briefRejected,
   warning,
   summary,
   providersLabel,
@@ -218,9 +220,33 @@ export function SimpleWorkspaceLayout({
               ) : null}
 
               {phase === "error" ? (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 p-4">
-                  <h1 className="font-semibold text-rose-900">Review failed</h1>
-                  <p className="mt-2 text-sm text-rose-800">{error}</p>
+                <div
+                  className={`rounded-lg border p-4 ${
+                    briefRejected
+                      ? "border-amber-200 bg-amber-50"
+                      : "border-rose-200 bg-rose-50"
+                  }`}
+                >
+                  <h1
+                    className={`font-semibold ${
+                      briefRejected ? "text-amber-950" : "text-rose-900"
+                    }`}
+                  >
+                    {briefRejected ? "Brief not supported" : "Review failed"}
+                  </h1>
+                  <p
+                    className={`mt-2 text-sm ${
+                      briefRejected ? "text-amber-900" : "text-rose-800"
+                    }`}
+                  >
+                    {error}
+                  </p>
+                  {briefRejected ? (
+                    <p className="mt-3 text-xs text-amber-800">
+                      Edit your description above and try again — include workload, scale, budget, and
+                      AWS/Azure if you care which clouds to compare.
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
 

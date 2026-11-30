@@ -16,6 +16,10 @@ import {
 import { runReportComposer } from "@/src/agents/report-composer";
 import { runRequirementsAnalyst } from "@/src/agents/requirements-analyst";
 import { runSolutionArchitect } from "@/src/agents/solution-architect";
+import {
+  assessBriefRelevance,
+  IRRELEVANT_BRIEF_REJECTION_CODE,
+} from "@/src/lib/guardrails/brief-relevance";
 import { sanitizeProjectDescription } from "@/src/lib/guardrails/sanitize-input";
 import { LlmConfigurationError } from "@/src/lib/llm";
 import {
@@ -131,6 +135,7 @@ export async function executeReviewWorkflowStep(
       clarificationQuestions: result.clarificationQuestions,
       error: result.error,
       warning: result.warning,
+      rejectionCode: result.rejectionCode,
     };
   } catch (error) {
     const message =
@@ -188,6 +193,7 @@ type StepResult = {
   clarificationQuestions?: string[];
   error?: string;
   warning?: string;
+  rejectionCode?: "irrelevant_brief";
 };
 
 async function runStep(
@@ -247,6 +253,33 @@ async function stepRequirements(
   }
 
   const description = sanitizeProjectDescription(request.projectDescription);
+
+  rt.emitOrchestratorVisit(
+    AGENT_BUILDINGS.requirements_analyst,
+    "Visiting Requirements Lab",
+    "Checking that the brief is a cloud workload before deep analysis.",
+  );
+  assertStepTime();
+
+  const relevance = await assessBriefRelevance(description);
+  if (!relevance.ok) {
+    rt.emit({
+      type: "session_failed",
+      agentId: "orchestrator",
+      agentName: AGENT_NAMES.orchestrator,
+      buildingId: AGENT_BUILDINGS.orchestrator,
+      status: "failed",
+      title: "Brief not supported",
+      message: relevance.message,
+      data: { rejectionCode: IRRELEVANT_BRIEF_REJECTION_CODE },
+    });
+    return {
+      status: "rejected",
+      state: { ...state, nextStep: null },
+      error: relevance.message,
+      rejectionCode: IRRELEVANT_BRIEF_REJECTION_CODE,
+    };
+  }
 
   rt.emitOrchestratorVisit(
     AGENT_BUILDINGS.requirements_analyst,

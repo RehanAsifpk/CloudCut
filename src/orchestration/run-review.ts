@@ -7,12 +7,13 @@ import type { ReviewWorkflowState } from "./review-workflow-state";
 
 export type ReviewResponse = {
   sessionId: string;
-  status: "completed" | "needs_clarification" | "failed" | "partial";
+  status: "completed" | "needs_clarification" | "failed" | "partial" | "rejected";
   events: CloudCutEvent[];
   report?: FinalArchitectureReport;
   clarificationQuestions?: string[];
   error?: string;
   warning?: string;
+  rejectionCode?: "irrelevant_brief";
 };
 
 export type RunReviewOptions = {
@@ -64,6 +65,7 @@ export async function runReview(
       clarificationQuestions: step.clarificationQuestions,
       error: step.error,
       warning: step.warning,
+      rejectionCode: step.rejectionCode,
     };
   }
 

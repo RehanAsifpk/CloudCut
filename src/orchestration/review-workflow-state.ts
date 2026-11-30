@@ -98,13 +98,14 @@ export const reviewStepRequestSchema = z.object({
 export type ReviewStepResponse = {
   sessionId: string;
   step: ReviewStepId;
-  status: "continue" | "needs_clarification" | "completed" | "partial" | "failed";
+  status: "continue" | "needs_clarification" | "completed" | "partial" | "failed" | "rejected";
   state: ReviewWorkflowState;
   events: z.infer<typeof cloudCutEventSchema>[];
   report?: z.infer<typeof finalArchitectureReportSchema>;
   clarificationQuestions?: string[];
   error?: string;
   warning?: string;
+  rejectionCode?: "irrelevant_brief";
 };
 
 export function normalizeProviders(providers: Provider[]): Provider[] {

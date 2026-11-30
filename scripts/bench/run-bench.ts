@@ -13,6 +13,8 @@ for (const file of [".env.local", ".env"]) {
   }
 }
 
+process.env.SKIP_BRIEF_RELEVANCE = "1";
+
 type Case = { id: string; description: string; budget?: number; peak?: number; availability?: string };
 
 const CASES: Case[] = [

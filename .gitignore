@@ -43,3 +43,6 @@ next-env.d.ts
 
 # pricing refresh download cache
 scripts/pricing/.cache/
+
+# bench outputs may contain provider error text — keep local only
+scripts/bench/results/

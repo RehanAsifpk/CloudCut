@@ -8,12 +8,13 @@ import type { ReviewStepResponse } from "@/src/orchestration/review-workflow-sta
 
 export type ChunkedReviewResult = {
   sessionId: string;
-  status: "completed" | "needs_clarification" | "failed" | "partial";
+  status: "completed" | "needs_clarification" | "failed" | "partial" | "rejected";
   events: CloudCutEvent[];
   report?: FinalArchitectureReport;
   clarificationQuestions?: string[];
   error?: string;
   warning?: string;
+  rejectionCode?: "irrelevant_brief";
 };
 
 /**
@@ -81,6 +82,7 @@ export async function runChunkedReview(
       clarificationQuestions: payload.clarificationQuestions,
       error: payload.error,
       warning: warning ?? payload.warning,
+      rejectionCode: payload.rejectionCode,
     };
   }
 
