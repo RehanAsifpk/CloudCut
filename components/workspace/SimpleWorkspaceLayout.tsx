@@ -38,6 +38,7 @@ type Props = {
   onDownloadMarkdown: () => void;
   onOpenReportTab?: () => void;
   pricingToolCallCount?: number;
+  initialBrief?: string;
 };
 
 const card =
@@ -96,6 +97,7 @@ export function SimpleWorkspaceLayout({
   onDownloadMarkdown,
   onOpenReportTab,
   pricingToolCallCount,
+  initialBrief,
 }: Props) {
   const recommended = report?.variants.find(
     (v) => v.architecture.id === report.recommendedVariantId,
@@ -146,7 +148,11 @@ export function SimpleWorkspaceLayout({
                       cost, and reviews.
                     </p>
                   </header>
-                  <ProjectIntakeChat variant="dashboard" onSubmit={onSubmit} />
+                  <ProjectIntakeChat
+                    variant="dashboard"
+                    onSubmit={onSubmit}
+                    initialDescription={initialBrief}
+                  />
                 </>
               ) : null}
 

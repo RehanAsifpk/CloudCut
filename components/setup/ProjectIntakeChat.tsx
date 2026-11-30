@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   buildReviewIntakeFromRaw,
@@ -16,16 +16,26 @@ type Props = {
   onSubmit: (values: ReviewIntake) => void;
   /** Light dashboard styling for Simple workspace; default canvas overlay on 3D. */
   variant?: "canvas" | "dashboard";
+  /** From homepage preset chips (`/app?preset=…`). */
+  initialDescription?: string;
 };
 
 export function ProjectIntakeChat({
   disabled,
   onSubmit,
   variant = "canvas",
+  initialDescription,
 }: Props) {
   const dash = variant === "dashboard";
-  const [description, setDescription] = useState("");
-  const [focused, setFocused] = useState(false);
+  const [description, setDescription] = useState(initialDescription ?? "");
+  const [focused, setFocused] = useState(Boolean(initialDescription?.trim()));
+
+  useEffect(() => {
+    if (initialDescription?.trim()) {
+      setDescription(initialDescription);
+      setFocused(true);
+    }
+  }, [initialDescription]);
 
   const preview = useMemo(() => {
     const trimmed = description.trim();

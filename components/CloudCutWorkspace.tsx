@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -8,6 +9,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+
+import { getDemoBriefByPresetId } from "@/lib/marketing/demo-briefs";
 
 import type { ProjectFormValues } from "@/components/setup/ProjectForm";
 import { runChunkedReview } from "@/lib/chunked-review-client";
@@ -41,6 +44,11 @@ const VIEW_MODE_KEY = "cloudcut.workspaceView";
 const noopSubscribe = () => () => {};
 
 export function CloudCutWorkspace() {
+  const searchParams = useSearchParams();
+  const initialBrief = useMemo(
+    () => getDemoBriefByPresetId(searchParams.get("preset")),
+    [searchParams],
+  );
   const [sessionId, setSessionId] = useState("");
   const [phase, setPhase] = useState<UiPhase>("setup");
   const [events, setEvents] = useState<CloudCutEvent[]>([]);
@@ -291,6 +299,7 @@ export function CloudCutWorkspace() {
     },
     pricingToolCallCount,
     onOpenReportTab: handleOpenReportTab,
+    initialBrief,
   };
 
   const isFullscreen3d = viewMode === "3d";
@@ -384,6 +393,7 @@ export function CloudCutWorkspace() {
           onClarificationSkip={sharedProps.onClarificationSkip}
           pricingToolCallCount={pricingToolCallCount}
           onOpenReport={report ? handleOpenReportTab : undefined}
+          initialBrief={initialBrief}
         />
       ) : (
         <SimpleWorkspaceLayout {...sharedProps} />

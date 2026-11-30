@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Suspense } from "react";
 
 const CloudCutWorkspace = dynamic(
   () =>
@@ -18,5 +19,15 @@ const CloudCutWorkspace = dynamic(
 );
 
 export default function WorkspacePage() {
-  return <CloudCutWorkspace />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-dvh w-full items-center justify-center bg-slate-50 text-sm text-slate-600">
+          Loading workspace…
+        </div>
+      }
+    >
+      <CloudCutWorkspace />
+    </Suspense>
+  );
 }

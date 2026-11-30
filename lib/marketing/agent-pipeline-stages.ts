@@ -1,13 +1,55 @@
 /** Main forward path (orchestrator steps). */
 export const AGENT_PIPELINE_MAIN_STAGES = [
-  { id: "brief", label: "Brief", agent: "You", step: "brief" },
-  { id: "requirements", label: "Requirements", agent: "Requirements Analyst", step: "requirements" },
-  { id: "logical", label: "Logical design", agent: "Solution Architect", step: "logical" },
-  { id: "design", label: "Cloud variants", agent: "AWS / Azure Designers", step: "design_provider" },
-  { id: "cost", label: "Costing", agent: "Cost Estimator", step: "cost" },
-  { id: "reviews", label: "Review", agent: "Performance & Security", step: "reviews" },
-  { id: "critic", label: "Critic", agent: "Optimization Critic", step: "critic" },
-  { id: "report", label: "Report", agent: "Report Composer", step: "compose" },
+  { id: "brief", label: "Brief", agent: "You", agentShort: "You", step: "brief" },
+  {
+    id: "requirements",
+    label: "Requirements",
+    agent: "Requirements Analyst",
+    agentShort: "Req. analyst",
+    step: "requirements",
+  },
+  {
+    id: "logical",
+    label: "Logical design",
+    agent: "Solution Architect",
+    agentShort: "Architect",
+    step: "logical",
+  },
+  {
+    id: "design",
+    label: "Cloud variants",
+    agent: "AWS / Azure Designers",
+    agentShort: "Designers",
+    step: "design_provider",
+  },
+  {
+    id: "cost",
+    label: "Costing",
+    agent: "Cost Estimator",
+    agentShort: "Cost agent",
+    step: "cost",
+  },
+  {
+    id: "reviews",
+    label: "Review",
+    agent: "Performance & Security",
+    agentShort: "Review board",
+    step: "reviews",
+  },
+  {
+    id: "critic",
+    label: "Critic",
+    agent: "Optimization Critic",
+    agentShort: "Critic",
+    step: "critic",
+  },
+  {
+    id: "report",
+    label: "Report",
+    agent: "Report Composer",
+    agentShort: "Composer",
+    step: "compose",
+  },
 ] as const;
 
 /** Shown on the feedback loop when critic requests rework. */

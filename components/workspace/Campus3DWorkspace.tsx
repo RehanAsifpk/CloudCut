@@ -29,6 +29,7 @@ type Props = {
   onClarificationSkip: () => void;
   pricingToolCallCount?: number;
   onOpenReport?: () => void;
+  initialBrief?: string;
 };
 
 export function Campus3DWorkspace({
@@ -47,6 +48,7 @@ export function Campus3DWorkspace({
   onClarificationSubmit,
   onClarificationSkip,
   onOpenReport,
+  initialBrief,
 }: Props) {
   const [handoffsOpen, setHandoffsOpen] = useState(true);
   if (phase === "setup" && !handoffsOpen) {
@@ -72,6 +74,7 @@ export function Campus3DWorkspace({
               <ProjectIntakeChat
                 variant="dashboard"
                 onSubmit={onSubmitIntake}
+                initialDescription={initialBrief}
               />
             </div>
           </div>

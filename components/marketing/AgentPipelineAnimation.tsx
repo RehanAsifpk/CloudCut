@@ -6,7 +6,8 @@ import { ReviewOrchestrationFlow } from "@/components/marketing/ReviewOrchestrat
 export function AgentPipelineAnimation() {
   return (
     <section
-      className="border-b border-slate-200 bg-gradient-to-b from-slate-50 to-white py-6 sm:py-8"
+      id="pipeline"
+      className="border-b border-slate-200 bg-gradient-to-b from-white to-slate-50 py-8 sm:py-10"
       aria-label="CloudCut agent pipeline"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -20,6 +21,7 @@ export function AgentPipelineAnimation() {
         <div className="mt-4">
           <ReviewOrchestrationFlow
             animated
+            interactive
             caption="Each box is one orchestrated API step. The amber path drops from Review/Critic into designer rework, then re-enters at Cloud variants before costing runs again."
           />
         </div>

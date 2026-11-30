@@ -1,12 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   AGENT_PIPELINE_MAIN_STAGES,
   DESIGNER_REWORK_STAGE,
   FEEDBACK_LOOP_COPY,
 } from "@/lib/marketing/agent-pipeline-stages";
+import { PIPELINE_STAGE_HINTS } from "@/lib/marketing/pipeline-stage-hints";
 
 type Props = {
   /** When true, shows moving tokens along forward and feedback paths. */
@@ -14,28 +15,36 @@ type Props = {
   className?: string;
   /** Optional caption under the diagram. */
   caption?: string;
+  /** Show per-step hints on hover (homepage). */
+  interactive?: boolean;
 };
 
-const W = 920;
-const H = 178;
-const NODE_W = 88;
-const NODE_H = 52;
+const W = 960;
+const H = 200;
+const NODE_W = 100;
+const NODE_H = 54;
 const ROW_Y = 28;
-/** Shared drop lane for Review / Critic before the rework box. */
-const RAIL_Y = ROW_Y + NODE_H + 14;
-const LOOP_Y = RAIL_Y + 10;
-const GAP = 14;
-
-function nodeX(index: number): number {
-  return 8 + index * (NODE_W + GAP);
-}
+const RAIL_Y = ROW_Y + NODE_H + 18;
+const LOOP_Y = RAIL_Y + 22;
+const GAP = 10;
 
 export function ReviewOrchestrationFlow({
   animated = true,
   className = "",
   caption,
+  interactive = false,
 }: Props) {
   const mainNodes = AGENT_PIPELINE_MAIN_STAGES;
+  const count = mainNodes.length;
+  const contentW = count * NODE_W + (count - 1) * GAP;
+  const x0 = (W - contentW) / 2;
+
+  function nodeX(index: number): number {
+    return x0 + index * (NODE_W + GAP);
+  }
+
+  const [activeStageId, setActiveStageId] = useState<string | null>(null);
+
   const criticIndex = mainNodes.findIndex((s) => s.id === "critic");
   const reviewIndex = mainNodes.findIndex((s) => s.id === "reviews");
   const designIndex = mainNodes.findIndex((s) => s.id === "design");
@@ -59,7 +68,6 @@ export function ReviewOrchestrationFlow({
   const loopCenter = { x: loopX + loopW / 2, y: LOOP_Y + NODE_H / 2 };
   const rowBottom = ROW_Y + NODE_H;
 
-  /** Review / Critic → designer rework (under Cloud variants) → back to Cloud variants → re-cost → re-review. */
   const feedbackPathD = [
     `M ${critic.x} ${rowBottom}`,
     `L ${critic.x} ${RAIL_Y}`,
@@ -78,17 +86,27 @@ export function ReviewOrchestrationFlow({
     `L ${design.x} ${RAIL_Y}`,
   ].join(" ");
 
+  const captionText =
+    activeStageId && PIPELINE_STAGE_HINTS[activeStageId]
+      ? PIPELINE_STAGE_HINTS[activeStageId]
+      : (caption ?? FEEDBACK_LOOP_COPY);
+
   return (
     <div className={className}>
       <div className="mb-2 flex flex-wrap items-center gap-4 text-[11px] text-slate-600 sm:text-xs">
         <LegendSwatch color="#0b3d6d" dashed={false} label="Forward pass" animated={animated} />
         <LegendSwatch color="#d97706" dashed label="Designer feedback loop" animated={animated} />
+        {interactive ? (
+          <span className="text-slate-500">Hover a step for a sample trace</span>
+        ) : null}
       </div>
 
-      <div className={`overflow-x-auto pb-1 ${animated ? "review-flow-animated" : ""}`}>
+      <div
+        className={`mx-auto max-w-[960px] overflow-x-auto pb-1 ${animated ? "review-flow-animated" : ""}`}
+      >
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="h-auto min-w-[720px] w-full max-w-[920px]"
+          className="mx-auto h-auto min-w-[720px] w-full"
           role="img"
           aria-label="CloudCut orchestration flow with designer feedback loop"
         >
@@ -141,11 +159,10 @@ export function ReviewOrchestrationFlow({
             strokeDasharray="7 5"
             strokeLinecap="round"
             style={
-              animated
-                ? { animation: "pipelineDash 1.4s linear infinite reverse" }
-                : undefined
+              animated ? { animation: "pipelineDash 1.4s linear infinite reverse" } : undefined
             }
             opacity={0.95}
+            markerEnd="url(#arrowAmber)"
           >
             {animated ? (
               <animate
@@ -157,6 +174,29 @@ export function ReviewOrchestrationFlow({
               />
             ) : null}
           </path>
+
+          <defs>
+            <marker
+              id="arrowAmber"
+              markerWidth="8"
+              markerHeight="8"
+              refX="6"
+              refY="3"
+              orient="auto"
+            >
+              <path d="M0,0 L6,3 L0,6 Z" fill="#d97706" />
+            </marker>
+          </defs>
+          <polygon
+            points={`${design.x - 5},${RAIL_Y - 2} ${design.x},${RAIL_Y - 9} ${design.x + 5},${RAIL_Y - 2}`}
+            fill="#d97706"
+            opacity={0.85}
+          />
+          <polygon
+            points={`${design.x - 5},${rowBottom - 6} ${design.x},${rowBottom + 1} ${design.x + 5},${rowBottom - 6}`}
+            fill="#d97706"
+            opacity={0.85}
+          />
 
           {animated ? (
             <>
@@ -179,56 +219,80 @@ export function ReviewOrchestrationFlow({
             </>
           ) : null}
 
-          {mainNodes.map((stage, i) => (
-            <g key={stage.id}>
-              <rect
-                x={nodeX(i)}
-                y={ROW_Y}
-                width={NODE_W}
-                height={NODE_H}
-                rx="8"
-                fill="#ffffff"
-                stroke="#e2e8f0"
-                strokeWidth={1}
+          {mainNodes.map((stage, i) => {
+            const isActive = activeStageId === stage.id;
+            return (
+              <g
+                key={stage.id}
+                onMouseEnter={() => interactive && setActiveStageId(stage.id)}
+                onMouseLeave={() => interactive && setActiveStageId(null)}
+                onFocus={() => interactive && setActiveStageId(stage.id)}
+                onBlur={() => interactive && setActiveStageId(null)}
+                style={{ cursor: interactive ? "pointer" : undefined }}
               >
-                {animated &&
-                (stage.id === "critic" || stage.id === "reviews" || stage.id === "design") ? (
-                  <animate
-                    attributeName="stroke"
-                    values={
-                      stage.id === "design"
-                        ? "#e2e8f0;#d97706;#e2e8f0"
-                        : "#e2e8f0;#0b3d6d;#e2e8f0"
-                    }
-                    dur="2.6s"
-                    begin={`${i * 0.2}s`}
-                    repeatCount="indefinite"
-                  />
-                ) : null}
-              </rect>
+                <rect
+                  x={nodeX(i)}
+                  y={ROW_Y}
+                  width={NODE_W}
+                  height={NODE_H}
+                  rx="8"
+                  fill={isActive ? "#f8fafc" : "#ffffff"}
+                  stroke={isActive ? "#0b3d6d" : "#e2e8f0"}
+                  strokeWidth={isActive ? 1.75 : 1}
+                  tabIndex={interactive ? 0 : undefined}
+                >
+                  {animated &&
+                  (stage.id === "critic" || stage.id === "reviews" || stage.id === "design") ? (
+                    <animate
+                      attributeName="stroke"
+                      values={
+                        stage.id === "design"
+                          ? "#e2e8f0;#d97706;#e2e8f0"
+                          : "#e2e8f0;#0b3d6d;#e2e8f0"
+                      }
+                      dur="2.6s"
+                      begin={`${i * 0.2}s`}
+                      repeatCount="indefinite"
+                    />
+                  ) : null}
+                </rect>
+                <text
+                  x={nodeX(i) + 8}
+                  y={ROW_Y + 14}
+                  fontSize="8"
+                  fontWeight="600"
+                  fill="#94a3b8"
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </text>
+                <text
+                  x={nodeX(i) + NODE_W / 2}
+                  y={ROW_Y + 22}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="600"
+                  fill="#0b3d6d"
+                >
+                  {stage.label}
+                </text>
               <text
                 x={nodeX(i) + NODE_W / 2}
-                y={ROW_Y + 20}
+                y={ROW_Y + 38}
                 textAnchor="middle"
-                fontSize="9"
-                fontWeight="600"
-                fill="#0b3d6d"
-              >
-                {stage.label}
-              </text>
-              <text
-                x={nodeX(i) + NODE_W / 2}
-                y={ROW_Y + 36}
-                textAnchor="middle"
-                fontSize="7.5"
+                fontSize="9.5"
                 fill="#64748b"
               >
-                {stage.agent.length > 22 ? `${stage.agent.slice(0, 20)}…` : stage.agent}
+                {stage.agentShort}
               </text>
-            </g>
-          ))}
+              </g>
+            );
+          })}
 
-          <g>
+          <g
+            onMouseEnter={() => interactive && setActiveStageId(DESIGNER_REWORK_STAGE.id)}
+            onMouseLeave={() => interactive && setActiveStageId(null)}
+            style={{ cursor: interactive ? "pointer" : undefined }}
+          >
             <rect
               x={loopX}
               y={LOOP_Y}
@@ -261,28 +325,28 @@ export function ReviewOrchestrationFlow({
             </text>
             <text
               x={loopCenter.x}
-              y={LOOP_Y + 32}
+              y={LOOP_Y + 33}
               textAnchor="middle"
-              fontSize="7"
+              fontSize="8"
               fill="#b45309"
             >
-              `design_revision`
+              design_revision
             </text>
             <text
               x={loopCenter.x}
-              y={LOOP_Y + 44}
+              y={LOOP_Y + 46}
               textAnchor="middle"
-              fontSize="7"
+              fontSize="8"
               fill="#b45309"
             >
-              → Cloud variants
+              ↑ Cloud variants
             </text>
           </g>
         </svg>
       </div>
 
-      <p className="mt-2 text-center text-[11px] text-slate-500 sm:text-xs">
-        {caption ?? FEEDBACK_LOOP_COPY}
+      <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-600 sm:text-xs">
+        {captionText}
       </p>
     </div>
   );

@@ -2,9 +2,12 @@ import Link from "next/link";
 
 import { AgentPipelineAnimation } from "@/components/marketing/AgentPipelineAnimation";
 import { ArchitectureFlowDiagram } from "@/components/marketing/ArchitectureFlowDiagram";
+import { HeroHeadline } from "@/components/marketing/HeroHeadline";
+import { HeroSampleOutputPreview } from "@/components/marketing/HeroSampleOutputPreview";
 import { SampleArchitectureDiagram } from "@/components/marketing/SampleArchitectureDiagram";
 import { SystemArchitectureDiagram } from "@/components/marketing/SystemArchitectureDiagram";
 import { CostMethodology } from "@/components/report/CostMethodology";
+import { DEMO_BRIEF_PRESETS } from "@/lib/marketing/demo-briefs";
 import { AGENTS_ARCHITECTURE_GITHUB_URL } from "@/lib/marketing/site-links";
 
 const OUTCOMES = [
@@ -143,49 +146,72 @@ export function HomePage() {
       </header>
 
       <main>
-        <AgentPipelineAnimation />
-
-        <section className="border-b border-slate-200 bg-white">
-          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-20">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#0b3d6d]">
+        <section className="relative border-b border-slate-200 overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(11,61,109,0.08),transparent)]"
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.35]"
+            style={{
+              backgroundImage:
+                "radial-gradient(circle, rgb(148 163 184 / 0.35) 1px, transparent 1px)",
+              backgroundSize: "24px 24px",
+            }}
+            aria-hidden
+          />
+          <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-20">
+            <div className="lg:col-span-7">
+              <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[#0b3d6d] shadow-sm">
+                <span
+                  className="h-2 w-2 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none"
+                  aria-hidden
+                />
                 Agent-A-Thon 2026 · SSI
               </p>
-              <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.65rem] lg:leading-tight">
-                Compare AWS and Azure architectures from one project brief.
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-                CloudCut runs a fixed multi-agent review: requirements, logical design,
-                provider variants, audited cost estimates, specialist reviews, and a
-                scored recommendation. Built for teams who need a defendable starting
-                point before implementation.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+              <div className="mt-5">
+                <HeroHeadline />
+              </div>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/app"
                   className="inline-flex items-center gap-2 rounded-md bg-[#0b3d6d] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#094268]"
                 >
-                  Run a review
+                  Start architecture review
                   <span aria-hidden className="text-white/80">
                     →
                   </span>
                 </Link>
                 <Link
                   href="/architecture"
-                  className="text-sm font-medium text-slate-700 underline-offset-4 hover:text-slate-900 hover:underline"
+                  className="rounded-md border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50"
                 >
-                  Agent architecture
+                  View agent architecture
                 </Link>
                 <a
-                  href={AGENTS_ARCHITECTURE_GITHUB_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm font-medium text-slate-500 underline-offset-4 hover:text-slate-800 hover:underline"
+                  href="#pipeline"
+                  className="text-sm font-medium text-slate-600 underline-offset-4 hover:text-slate-900 hover:underline"
                 >
-                  GitHub doc
+                  Live pipeline
                 </a>
               </div>
-              <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-slate-200 pt-8">
+              <div className="mt-5">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Try a preset brief
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {DEMO_BRIEF_PRESETS.map((preset) => (
+                    <Link
+                      key={preset.id}
+                      href={`/app?preset=${preset.id}`}
+                      className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition hover:border-[#0b3d6d]/40 hover:text-[#0b3d6d]"
+                    >
+                      {preset.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-slate-200/80 pt-8">
                 <div>
                   <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
                     Agents
@@ -209,34 +235,17 @@ export function HomePage() {
               </dl>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
-              <h2 className="text-sm font-semibold text-slate-900">
-                What you get after one run
-              </h2>
-              <ul className="mt-4 space-y-3 text-sm text-slate-700">
-                <li className="flex gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b3d6d]" />
-                  Multiple architecture variants with explicit AWS or Azure services
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b3d6d]" />
-                  Monthly cost low / expected / high per variant
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b3d6d]" />
-                  Findings on performance, security, reliability, and budget fit
-                </li>
-                <li className="flex gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0b3d6d]" />
-                  A recommended option with written rationale
-                </li>
-              </ul>
-              <p className="mt-5 text-xs leading-relaxed text-slate-500">
-                Design guidance only. Not a quote, deployment runbook, or compliance sign-off.
+            <div className="lg:col-span-5">
+              <HeroSampleOutputPreview />
+              <p className="mt-3 max-w-md text-left text-[11px] leading-snug text-slate-500 sm:mx-auto sm:text-center sm:text-xs sm:leading-relaxed">
+                Design guidance only. Not a quote, deployment runbook, or compliance
+                sign-off.
               </p>
             </div>
           </div>
         </section>
+
+        <AgentPipelineAnimation />
 
         <section id="value" className="border-b border-slate-200 py-14 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
